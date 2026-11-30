@@ -1,76 +1,110 @@
 /* This page sits in a transparent overlay; only the button, note and chat are opaque. */
 html, body { background: transparent; height: 100%; overflow: hidden; }
-body { display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; gap: 10px; }
+body { display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; gap: 12px; }
+:root { --accent-2: color-mix(in srgb, var(--accent) 70%, #ff7ab6); --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+/* ---------- the little round avatar used in the header, empty state and replies */
+.avatar {
+  position: relative; display: inline-block; flex: none; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.avatar::before { content: ''; position: absolute; inset: 24%; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.55); }
+.avatar::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #fff; }
+.avatar.small { width: 22px; height: 22px; }
+.avatar.big { width: 56px; height: 56px; margin-bottom: 14px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
+.avatar.big::before { border-width: 3px; }
 
 /* ---------- dock: small note + round button */
 #dock { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: none; }
 body.left #dock { flex-direction: row-reverse; }
 
 #character {
-  width: 52px; height: 52px; flex: none; padding: 0; border-radius: 50%; cursor: pointer;
-  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-  display: grid; place-items: center; transition: transform 0.15s, box-shadow 0.15s;
+  width: 54px; height: 54px; flex: none; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, rgba(0, 0, 0, 0.25)), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  display: grid; place-items: center; transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.18s;
+  animation: glow 4s ease-in-out infinite;
 }
-#character:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24); }
-#character:active { transform: scale(0.96); }
+#character:hover { transform: translateY(-2px) scale(1.05); }
+#character:active { transform: scale(0.95); }
 #stage { width: 30px; height: 30px; }
 #stage svg { width: 100%; height: 100%; display: block; }
+@keyframes glow { 50% { box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 60%, rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.25); } }
 
-.mark .ring { fill: none; stroke: var(--accent); stroke-width: 3.5; opacity: 0.35; }
-.mark .spin { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 26 70; opacity: 0; transform-origin: 24px 24px; }
-.mark .dot { fill: var(--accent); transition: transform 0.2s; transform-origin: 24px 24px; }
+.mark .ring { fill: none; stroke: #fff; stroke-width: 3.5; opacity: 0.45; }
+.mark .spin { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 26 70; opacity: 0; transform-origin: 24px 24px; }
+.mark .dot { fill: #fff; transition: transform 0.2s; transform-origin: 24px 24px; }
 .mark.busy .spin { opacity: 1; animation: spin 0.9s linear infinite; }
 .mark.busy .dot { animation: pulse 1.2s ease-in-out infinite; }
-.mark.error .ring, .mark.error .spin { stroke: #e5484d; }
-.mark.error .dot { fill: #e5484d; }
+.mark.error .ring, .mark.error .spin { stroke: #ffd0d2; }
+.mark.error .dot { fill: #ffd0d2; }
+#character:has(.mark.error) { background: linear-gradient(135deg, #e5484d, #ff7a7f); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes pulse { 50% { transform: scale(0.75); } }
 
 #bubble {
-  max-width: 250px; padding: 8px 12px; background: var(--surface); color: var(--text);
-  border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
-  font-size: 12.5px; line-height: 1.4; animation: fadein 0.2s ease-out;
+  max-width: 250px; padding: 9px 13px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  font-size: 12.5px; line-height: 1.45; animation: fadein 0.22s ease-out;
 }
 #bubble[hidden] { display: none; }
-@keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 
 /* ---------- chat */
 #chat {
   flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25); overflow: hidden; animation: open 0.2s ease-out;
 }
 #chat[hidden] { display: none; }
-#chat header { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; }
+@keyframes open { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+#chat header { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
 #chat header .muted { color: var(--muted); font-size: 11px; }
-#model { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ghost { border: 0; border-radius: 8px; padding: 4px 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.chip { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip:not(:empty) { flex: 0 1 auto; padding: 2px 8px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: 10.5px; }
+#total { flex: 1; text-align: right; }
+.ghost { border: 0; border-radius: 10px; padding: 5px 9px; background: transparent; color: var(--muted); cursor: pointer; }
 .ghost:hover { background: var(--surface-2); color: var(--text); }
 
-#empty { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px 40px; }
+#empty { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px 24px; }
 #empty[hidden] { display: none; }
-#empty h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+#empty h2 { margin: 0 0 6px; font-size: 21px; font-weight: 650; }
 #empty p { margin: 0; color: var(--muted); line-height: 1.5; }
+#suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 18px; }
+#suggestions button {
+  padding: 7px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
+  color: var(--text); cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s;
+}
+#suggestions button:hover { border-color: var(--accent); background: var(--accent-soft); }
 
-#messages { flex: 1; overflow-y: auto; margin: 0; padding: 4px 16px 12px; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+#messages { flex: 1; overflow-y: auto; margin: 0; padding: 14px 16px 12px; list-style: none; display: flex; flex-direction: column; gap: 14px; }
 #messages:empty { display: none; }
 #messages li { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; line-height: 1.55; }
-#messages li.user { align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); }
-#messages li.assistant { align-self: stretch; }
-#messages li.error { color: #e5484d; font-size: 13px; }
-#messages li.notice, #messages li.action { color: var(--muted); font-size: 11.5px; }
-#messages li.action { margin-bottom: -6px; }
+#messages li.user {
+  align-self: flex-end; max-width: 85%; padding: 9px 13px; border-radius: 18px 18px 6px 18px;
+  background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+/* Replies get the little avatar on the left. */
+#messages li.assistant { align-self: stretch; position: relative; padding-left: 32px; min-height: 22px; }
+#messages li.assistant::before {
+  content: ''; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 18%, transparent 19%), linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+#messages li.error { padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #e5484d 12%, transparent); color: #e5484d; font-size: 13px; }
+#messages li.notice, #messages li.action { padding-left: 32px; color: var(--muted); font-size: 11.5px; }
+#messages li.action { margin-bottom: -8px; }
 #messages li .usage { display: block; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
 
-#composer { margin: 0 10px 10px; padding: 8px 8px 6px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
-#composer:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+#composer { margin: 0 10px 10px; padding: 9px 9px 7px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); transition: border-color 0.15s, box-shadow 0.15s; }
+#composer:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); box-shadow: 0 0 0 3px var(--accent-soft); }
 #composer textarea { width: 100%; max-height: 140px; resize: none; border: 0; padding: 4px 0; background: transparent; outline: none; line-height: 1.45; }
 .composer-row { display: flex; justify-content: space-between; align-items: center; }
 #send {
-  width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); color: #fff;
-  font-size: 16px; font-weight: 700; cursor: pointer;
+  width: 32px; height: 32px; border: 0; border-radius: 50%; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); transition: transform 0.15s;
 }
+#send:hover { transform: scale(1.08); }
 #send.stop { font-size: 11px; }
-.toggle { border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; background: transparent; cursor: pointer; opacity: 0.5; }
-.toggle:hover { opacity: 0.8; }
-.toggle[aria-pressed='true'] { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.toggle { border: 1px solid transparent; border-radius: 10px; padding: 3px 7px; background: transparent; cursor: pointer; opacity: 0.5; }
+.toggle:hover { opacity: 0.85; background: var(--surface-2); }
+.toggle[aria-pressed='true'] { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }

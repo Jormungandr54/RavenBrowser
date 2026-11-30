@@ -131,6 +131,10 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 #recent li .dot { background: var(--surface-2); }
 #recent li .t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 #recent li .when { color: var(--muted); font-size: 11px; flex: none; }
+/* Ask Raven spans the whole row, as wide as the three cards above. */
+.card.ask { grid-column: 1 / -1; min-height: 0; }
+#ask-form { display: flex; }
+#ask-input { padding: 11px 14px !important; font-size: 14px; border-radius: 10px !important; }
 .pill.accent { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
 .hint { display: block; margin: 8px 0 10px; color: var(--muted); }
 

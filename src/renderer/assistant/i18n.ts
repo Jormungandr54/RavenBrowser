@@ -41,5 +41,25 @@ const STRINGS = {
   }
 }
 
+/** Starter ideas on the empty chat. `page` = also send the page's text. */
+const SUGGESTIONS = {
+  ca: [
+    { text: '📝 Resumeix aquesta pàgina', page: true },
+    { text: '💡 Explica’m el text que he seleccionat', page: false },
+    { text: '🔎 Busca’m una recepta fàcil per sopar', page: false }
+  ],
+  es: [
+    { text: '📝 Resume esta página', page: true },
+    { text: '💡 Explícame el texto que he seleccionado', page: false },
+    { text: '🔎 Búscame una receta fácil para cenar', page: false }
+  ],
+  en: [
+    { text: '📝 Summarize this page', page: true },
+    { text: '💡 Explain the text I selected', page: false },
+    { text: '🔎 Find me an easy dinner recipe', page: false }
+  ]
+}
+
 const lang = navigator.language.toLowerCase()
+export const suggestions = lang.startsWith('ca') ? SUGGESTIONS.ca : lang.startsWith('es') ? SUGGESTIONS.es : SUGGESTIONS.en
 export const t = lang.startsWith('ca') ? STRINGS.ca : lang.startsWith('es') ? STRINGS.es : STRINGS.en

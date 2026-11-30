@@ -1,7 +1,7 @@
 import type { AssistantMode, Settings, TokenUsage } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 import { createCharacter } from './character'
-import { t } from './i18n'
+import { suggestions, t } from './i18n'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
 const { raven } = window
@@ -140,6 +140,19 @@ function send(text: string): void {
   setBusy(true)
   void raven.ai.chat(id, text, { includePage })
 }
+
+$('suggestions').replaceChildren(
+  ...suggestions.map((s) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = s.text
+    b.addEventListener('click', () => {
+      setIncludePage(s.page)
+      send(s.text.replace(/^\S+\s/, '')) // without the emoji
+    })
+    return b
+  })
+)
 
 $('character').addEventListener('click', () => setOpen(chat.hidden))
 $('minimize').addEventListener('click', () => setOpen(false))

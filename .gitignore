@@ -11,3 +11,7 @@ Thumbs.db
 !.vscode/extensions.json
 .claude/settings.local.json
 *.tsbuildinfo
+.vs/
+*.slnx
+*.suo
+*.user

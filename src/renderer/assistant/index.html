@@ -13,15 +13,18 @@
   <body>
     <section id="chat" hidden>
       <header>
+        <span class="avatar small" aria-hidden="true"></span>
         <strong>Raven</strong>
-        <span id="model" class="muted"></span>
+        <span id="model" class="chip"></span>
         <span id="total" class="muted"></span>
         <button id="clear" class="ghost"></button>
         <button id="minimize" class="ghost" aria-label="Close">&#10005;</button>
       </header>
       <div id="empty">
+        <span class="avatar big" aria-hidden="true"></span>
         <h2 id="empty-title"></h2>
         <p id="empty-hint"></p>
+        <div id="suggestions"></div>
       </div>
       <ol id="messages" aria-live="polite"></ol>
       <form id="composer">

@@ -141,15 +141,18 @@ export class TabManager {
   close(id: number): void {
     const tab = this.tabs.get(id)
     if (!tab) return
+    // Forget the tab before telling anyone: the extension system reacts by
+    // asking us to close it again, and that second call must be a no-op.
+    this.tabs.delete(id)
+    const idx = this.order.indexOf(id)
+    if (idx >= 0) this.order.splice(idx, 1)
+
     const url = tab.view.webContents.getURL()
     if (!tab.isNewTab && url) this.closed.push(url)
     if (this.closed.length > 25) this.closed.shift()
     this.win.contentView.removeChildView(tab.view)
     this.tabEvents.closed?.(tab.view.webContents)
-    tab.view.webContents.close()
-    this.tabs.delete(id)
-    const idx = this.order.indexOf(id)
-    this.order.splice(idx, 1)
+    if (!tab.view.webContents.isDestroyed()) tab.view.webContents.close()
     if (this.activeId === id) {
       const next = this.order[Math.min(idx, this.order.length - 1)]
       this.activeId = null
