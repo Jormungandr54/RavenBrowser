@@ -1,4 +1,5 @@
 import { type BrowserWindow, WebContentsView } from 'electron'
+import { IPC } from '@shared/types'
 import { loadUiPage, preloadPath } from './paths'
 import { settingsStore } from './settings/store'
 
@@ -35,6 +36,15 @@ export class AssistantOverlay {
   setExpanded(expanded: boolean): void {
     this.expanded = expanded
     this.layout()
+  }
+
+  /** Open the chat and send a question (from the right-click menu). */
+  ask(text: string, includePage = false): void {
+    if (!settingsStore().get().assistant.visible) settingsStore().update({ assistant: { ...settingsStore().get().assistant, visible: true } })
+    this.raise()
+    this.setExpanded(true)
+    this.view.webContents.send(IPC.assistantAsk, { text, includePage })
+    this.view.webContents.focus()
   }
 
   /** Put the overlay above the page views (call after a tab is raised). */

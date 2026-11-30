@@ -1,12 +1,34 @@
-import { type BrowserWindow, WebContentsView, shell } from 'electron'
-import { CHROME_HEIGHT, IPC, SEARCH_ENGINES, type TabInfo, type TabsState } from '@shared/types'
+import { type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
+import {
+  CHROME_HEIGHT,
+  IPC,
+  SEARCH_ENGINES,
+  type TabInfo,
+  type TabsState
+} from '@shared/types'
 import { preloadPath } from '../paths'
 import { BROWSING_PARTITION } from '../privacy/session'
+import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
 
 interface Tab {
   view: WebContentsView
   bannersRejected: number
+  /** Showing Raven's new tab page (drawn by the chrome UI) instead of a site. */
+  isNewTab: boolean
+  favicon?: string
+}
+
+const ZOOM_STEPS = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500]
+
+export const pageWebPreferences = {
+  partition: BROWSING_PARTITION,
+  preload: preloadPath('page'),
+  sandbox: true,
+  contextIsolation: true,
+  nodeIntegration: false,
+  webviewTag: false,
+  spellcheck: false
 }
 
 /**
@@ -18,61 +40,100 @@ export class TabManager {
   private tabs = new Map<number, Tab>()
   private order: number[] = []
   private activeId: number | null = null
+  private panelOpen = false
+  /** Recently closed tabs' URLs, newest last (for Ctrl+Shift+T). */
+  private closed: string[] = []
+
+  /** Called after a tab is raised so overlays (the assistant) stay on top. */
+  onTopViews: () => void = () => {}
+  /** Called for every new page WebContents (tabs and popups): shortcuts, context menu. */
+  onNewContents: (wc: WebContents) => void = () => {}
 
   constructor(private readonly win: BrowserWindow) {
     win.on('resize', () => this.layout())
   }
 
-  create(url?: string): number {
-    const view = new WebContentsView({
-      webPreferences: {
-        partition: BROWSING_PARTITION,
-        preload: preloadPath('page'),
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false,
-        webviewTag: false,
-        spellcheck: false
-      }
-    })
+  /** Open a tab. No URL = the new tab page. */
+  create(url?: string, opts: { background?: boolean } = {}): number {
+    const view = new WebContentsView({ webPreferences: pageWebPreferences })
     const wc = view.webContents
     const id = wc.id
-    this.tabs.set(id, { view, bannersRejected: 0 })
-    this.order.push(id)
+    const tab: Tab = { view, bannersRejected: 0, isNewTab: !url }
+    this.tabs.set(id, tab)
+    const activeIdx = this.activeId === null ? -1 : this.order.indexOf(this.activeId)
+    // Like Chrome: tabs opened from a page go right after the current one.
+    if (url && activeIdx >= 0) this.order.splice(activeIdx + 1, 0, id)
+    else this.order.push(id)
 
     const push = (): void => this.broadcast()
     wc.on('page-title-updated', push)
     wc.on('did-start-loading', push)
     wc.on('did-stop-loading', push)
-    wc.on('did-navigate', () => {
-      const tab = this.tabs.get(id)
-      if (tab) tab.bannersRejected = 0
+    wc.on('did-navigate', (_e, navUrl) => {
+      tab.bannersRejected = 0
+      if (navUrl !== 'about:blank') this.setNewTab(tab, false)
       push()
     })
     wc.on('did-navigate-in-page', push)
     wc.on('page-favicon-updated', (_e, favicons) => {
-      this.favicons.set(id, favicons[0])
+      tab.favicon = favicons[0]
       push()
     })
-    // Links that want a new window open as a new tab instead.
-    wc.setWindowOpenHandler(({ url: target }) => {
-      if (/^https?:/i.test(target)) this.activate(this.create(target))
-      else if (/^mailto:/i.test(target)) void shell.openExternal(target)
+    wc.on('found-in-page', (_e, result) => {
+      if (id === this.activeId && !this.win.isDestroyed())
+        this.win.webContents.send(IPC.tabsFindResult, {
+          active: result.activeMatchOrdinal,
+          matches: result.matches
+        })
+    })
+    this.handleWindowOpen(wc)
+    applyGoogleSignInFix(wc)
+    this.onNewContents(wc)
+
+    if (url) void wc.loadURL(url)
+    if (!opts.background) this.activate(id)
+    else this.broadcast()
+    return id
+  }
+
+  /** Popups (e.g. "Sign in with Google") keep their link to the opener; links open as tabs. */
+  private handleWindowOpen(wc: WebContents): void {
+    wc.setWindowOpenHandler(({ url, disposition }) => {
+      if (/^mailto:|^tel:/i.test(url)) {
+        void shell.openExternal(url)
+        return { action: 'deny' }
+      }
+      if (disposition === 'new-window') {
+        return {
+          action: 'allow',
+          overrideBrowserWindowOptions: {
+            width: 520,
+            height: 680,
+            autoHideMenuBar: true,
+            parent: this.win,
+            webPreferences: pageWebPreferences
+          }
+        }
+      }
+      if (/^https?:/i.test(url)) this.create(url, { background: disposition === 'background-tab' })
       return { action: 'deny' }
     })
-
-    void wc.loadURL(url ?? settingsStore().get().homepage)
-    this.activate(id)
-    return id
+    wc.on('did-create-window', (child) => {
+      this.handleWindowOpen(child.webContents)
+      applyGoogleSignInFix(child.webContents)
+      this.onNewContents(child.webContents)
+    })
   }
 
   close(id: number): void {
     const tab = this.tabs.get(id)
     if (!tab) return
+    const url = tab.view.webContents.getURL()
+    if (!tab.isNewTab && url) this.closed.push(url)
+    if (this.closed.length > 25) this.closed.shift()
     this.win.contentView.removeChildView(tab.view)
     tab.view.webContents.close()
     this.tabs.delete(id)
-    this.favicons.delete(id)
     const idx = this.order.indexOf(id)
     this.order.splice(idx, 1)
     if (this.activeId === id) {
@@ -84,29 +145,135 @@ export class TabManager {
     this.broadcast()
   }
 
+  reopenClosed(): void {
+    const url = this.closed.pop()
+    if (url) this.create(url)
+  }
+
   activate(id: number): void {
     const tab = this.tabs.get(id)
     if (!tab) return
     if (this.activeId !== null && this.activeId !== id) {
-      const prev = this.tabs.get(this.activeId)
-      if (prev) prev.view.setVisible(false)
+      this.tabs.get(this.activeId)?.view.setVisible(false)
+      this.tabs.get(this.activeId)?.view.webContents.stopFindInPage('clearSelection')
     }
     this.activeId = id
-    // (Re)adding moves the view to the top of the stack, under any overlay
-    // the caller re-adds afterwards (see onTopViews).
+    // (Re)adding moves the view to the top; overlays are re-raised after.
     this.win.contentView.addChildView(tab.view)
-    tab.view.setVisible(!this.panelOpen)
+    this.updateVisibility()
     this.layout()
     this.onTopViews()
+    if (!tab.isNewTab) tab.view.webContents.focus()
     this.broadcast()
   }
 
+  /** Ctrl+Tab / Ctrl+Shift+Tab. */
+  cycle(step: 1 | -1): void {
+    if (this.activeId === null || this.order.length < 2) return
+    const idx = this.order.indexOf(this.activeId)
+    this.activate(this.order[(idx + step + this.order.length) % this.order.length])
+  }
+
+  /** Ctrl+1..8 go to that tab, Ctrl+9 to the last one. */
+  activateIndex(n: number): void {
+    const id = n === 9 ? this.order[this.order.length - 1] : this.order[n - 1]
+    if (id !== undefined) this.activate(id)
+  }
+
   navigate(id: number, input: string): void {
-    this.tabs.get(id)?.view.webContents.loadURL(toUrl(input))
+    const tab = this.tabs.get(id)
+    if (!tab) return
+    this.setNewTab(tab, false)
+    void tab.view.webContents.loadURL(toUrl(input))
+  }
+
+  /** Home: the configured homepage, or the new tab page. */
+  goHome(id: number): void {
+    const tab = this.tabs.get(id)
+    if (!tab) return
+    const home = settingsStore().get().homepage
+    if (home) this.navigate(id, home)
+    else {
+      void tab.view.webContents.loadURL('about:blank').then(() => this.setNewTab(tab, true))
+    }
+  }
+
+  zoom(id: number, direction: 1 | -1 | 0): void {
+    const wc = this.tabs.get(id)?.view.webContents
+    if (!wc) return
+    const current = Math.round(wc.getZoomFactor() * 100)
+    let next = 100
+    if (direction > 0) next = ZOOM_STEPS.find((z) => z > current) ?? current
+    if (direction < 0) next = [...ZOOM_STEPS].reverse().find((z) => z < current) ?? current
+    wc.setZoomFactor(next / 100)
+    this.broadcast()
+  }
+
+  find(id: number, text: string, forward: boolean, findNext: boolean): void {
+    const wc = this.tabs.get(id)?.view.webContents
+    if (!wc || !text) return
+    wc.findInPage(text, { forward, findNext })
+  }
+
+  stopFind(id: number): void {
+    this.tabs.get(id)?.view.webContents.stopFindInPage('keepSelection')
+  }
+
+  toggleDevTools(id: number): void {
+    const wc = this.tabs.get(id)?.view.webContents
+    if (!wc) return
+    if (wc.isDevToolsOpened()) wc.closeDevTools()
+    else wc.openDevTools({ mode: 'detach' })
+  }
+
+  inspectElement(wc: WebContents, x: number, y: number): void {
+    if (!wc.isDevToolsOpened()) wc.openDevTools({ mode: 'detach' })
+    wc.inspectElement(x, y)
+  }
+
+  /** Ctrl+U: open the page's HTML source in a new tab. */
+  async viewSource(id: number): Promise<void> {
+    const wc = this.tabs.get(id)?.view.webContents
+    const url = wc?.getURL()
+    if (!wc || !url || !/^https?:/i.test(url)) return
+    let source: string
+    try {
+      source = await (await wc.session.fetch(url)).text()
+    } catch (err) {
+      source = `Could not load the source: ${err instanceof Error ? err.message : String(err)}`
+    }
+    const escape = (s: string): string =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    const lines = source
+      .split('\n')
+      .map((line) => `<li>${escape(line) || ' '}</li>`)
+      .join('')
+    const html = `<!doctype html><meta charset="utf-8"><title>Source of ${escape(url)}</title>
+<style>
+  body{margin:0;font:12px/1.5 ui-monospace,Consolas,monospace;background:#fff;color:#222}
+  @media (prefers-color-scheme:dark){body{background:#16151c;color:#ddd} ol{color:#777}}
+  ol{margin:0;padding:8px 8px 8px 56px;color:#999} li{white-space:pre-wrap;word-break:break-all}
+  li>*{color:initial}
+</style><ol>${lines}</ol>`
+    this.create(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`)
+  }
+
+  /** Hide the page while a full-window panel of the chrome UI (Settings) is open. */
+  setPanelOpen(open: boolean): void {
+    this.panelOpen = open
+    this.updateVisibility()
   }
 
   active(): WebContentsView | undefined {
     return this.activeId === null ? undefined : this.tabs.get(this.activeId)?.view
+  }
+
+  activeTabId(): number | null {
+    return this.activeId
+  }
+
+  activeInfo(): TabInfo | undefined {
+    return this.state().tabs.find((t) => t.id === this.activeId)
   }
 
   get(id: number): WebContentsView | undefined {
@@ -120,36 +287,39 @@ export class TabManager {
     this.broadcast()
   }
 
-  /** Hide the page while a full-window panel of the chrome UI (Settings) is open. */
-  setPanelOpen(open: boolean): void {
-    this.panelOpen = open
-    this.active()?.setVisible(!open)
-  }
-
-  private panelOpen = false
-
-  /** Called after a tab is raised so overlays (the assistant) stay on top. */
-  onTopViews: () => void = () => {}
-
   state(): TabsState {
     const tabs: TabInfo[] = this.order.map((id) => {
-      const { view, bannersRejected } = this.tabs.get(id)!
-      const wc = view.webContents
+      const tab = this.tabs.get(id)!
+      const wc = tab.view.webContents
+      const url = wc.getURL()
       return {
         id,
-        title: wc.getTitle() || 'New tab',
-        url: wc.getURL(),
+        title: tab.isNewTab ? 'New tab' : wc.getTitle() || url || 'Loading…',
+        url: tab.isNewTab ? '' : url,
+        isNewTab: tab.isNewTab,
         loading: wc.isLoading(),
         canGoBack: wc.navigationHistory.canGoBack(),
         canGoForward: wc.navigationHistory.canGoForward(),
-        favicon: this.favicons.get(id),
-        bannersRejected
+        favicon: tab.isNewTab ? undefined : tab.favicon,
+        bannersRejected: tab.bannersRejected,
+        zoom: Math.round(wc.getZoomFactor() * 100)
       }
     })
     return { tabs, activeId: this.activeId }
   }
 
-  private favicons = new Map<number, string>()
+  private setNewTab(tab: Tab, isNewTab: boolean): void {
+    if (tab.isNewTab === isNewTab) return
+    tab.isNewTab = isNewTab
+    if (isNewTab) tab.favicon = undefined
+    this.updateVisibility()
+    this.broadcast()
+  }
+
+  private updateVisibility(): void {
+    const tab = this.activeId === null ? undefined : this.tabs.get(this.activeId)
+    if (tab) tab.view.setVisible(!this.panelOpen && !tab.isNewTab)
+  }
 
   private layout(): void {
     const view = this.active()
@@ -169,7 +339,11 @@ export function toUrl(input: string): string {
   if (/^(https?|file|about|data):/i.test(text)) return text
   if (/^localhost(:\d+)?(\/|$)/i.test(text)) return `http://${text}`
   if (!/\s/.test(text) && /^[^\s/]+\.[a-z]{2,}(:\d+)?(\/.*)?$/i.test(text)) return `https://${text}`
+  return searchUrl(text)
+}
+
+export function searchUrl(query: string): string {
   const settings = settingsStore().get()
   const engine = SEARCH_ENGINES.find((e) => e.id === settings.searchEngine) ?? SEARCH_ENGINES[0]
-  return engine.url.replace('%s', encodeURIComponent(text))
+  return engine.url.replace('%s', encodeURIComponent(query))
 }

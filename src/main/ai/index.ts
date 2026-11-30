@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import type { AIProviderInfo } from '@shared/types'
+import type { AIProviderInfo, TokenUsage } from '@shared/types'
 import { settingsStore } from '../settings/store'
 import { ClaudeProvider } from './claude'
 import type { AIProvider, ChatRequest } from './provider'
@@ -16,11 +16,14 @@ export function listProviders(): AIProviderInfo[] {
   }))
 }
 
-export async function chat(providerId: string, req: ChatRequest): Promise<void> {
+export async function chat(
+  providerId: string,
+  req: ChatRequest
+): Promise<{ text: string; usage?: TokenUsage }> {
   const provider = providers.find((p) => p.id === providerId)
   if (!provider) throw new Error(`Unknown AI provider "${providerId}"`)
   try {
-    await provider.chat(req, settingsStore().getApiKey(provider.id))
+    return await provider.chat(req, settingsStore().getApiKey(provider.id))
   } catch (err) {
     throw new Error(friendlyError(err))
   }

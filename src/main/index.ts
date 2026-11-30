@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
 import { AssistantOverlay } from './assistant'
-import { TabManager } from './browser/tabs'
+import { attachContextMenu, attachShortcuts } from './browser/commands'
+import { TabManager, toUrl } from './browser/tabs'
 import { registerIpc } from './ipc'
 import { loadUiPage, preloadPath } from './paths'
 import { browsingSession, hardenSession } from './privacy/session'
@@ -33,8 +34,16 @@ function createWindow(): void {
   const tabs = new TabManager(win)
   const assistant = new AssistantOverlay(win)
   tabs.onTopViews = () => assistant.raise()
+  const ctx = { win, tabs, assistant }
+  tabs.onNewContents = (wc) => {
+    attachShortcuts(wc, ctx)
+    attachContextMenu(wc, ctx)
+  }
+  attachShortcuts(win.webContents, ctx)
+  attachShortcuts(assistant.view.webContents, ctx)
 
   registerIpc({
+    win,
     tabs,
     assistant,
     trusted: () =>
@@ -48,7 +57,8 @@ function createWindow(): void {
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
-  void loadUiPage(win.webContents, 'chrome').then(() => tabs.create())
+  const home = settingsStore().get().homepage
+  void loadUiPage(win.webContents, 'chrome').then(() => tabs.create(home ? toUrl(home) : undefined))
 
   app.on('second-instance', () => {
     if (win.isMinimized()) win.restore()

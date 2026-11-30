@@ -23,10 +23,36 @@
         <form id="address-form">
           <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" />
         </form>
+        <button id="zoom" class="pill" title="Reset zoom (Ctrl+0)" hidden></button>
+        <button id="star" class="icon" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites">&#9734;</button>
         <span id="shield" title="Cookie banners rejected on this page">🛡 <b id="shield-count">0</b></span>
-        <button id="open-settings" class="icon" title="Settings" aria-label="Settings">&#9881;</button>
+        <button id="open-settings" class="icon" title="Settings (Ctrl+,)" aria-label="Settings">&#9881;</button>
       </nav>
+      <form id="findbar" hidden>
+        <input id="find-input" type="text" spellcheck="false" placeholder="Find in page" />
+        <span id="find-count"></span>
+        <button id="find-prev" type="button" class="icon" title="Previous (Shift+Enter)" aria-label="Previous">&#8593;</button>
+        <button id="find-next" type="submit" class="icon" title="Next (Enter)" aria-label="Next">&#8595;</button>
+        <button id="find-close" type="button" class="icon" title="Close (Esc)" aria-label="Close find">&#10005;</button>
+      </form>
     </header>
+
+    <!-- New tab page: drawn here while the tab's web view is hidden. -->
+    <section id="newtab" hidden>
+      <div class="newtab-inner">
+        <div class="logo">Raven</div>
+        <form id="newtab-search">
+          <input id="newtab-input" type="text" spellcheck="false" autocomplete="off" placeholder="Search privately or enter address" />
+        </form>
+        <div id="favorites"></div>
+        <form id="fav-form" hidden>
+          <input id="fav-title" type="text" placeholder="Name" required />
+          <input id="fav-url" type="text" placeholder="example.com" required />
+          <button type="submit">Add</button>
+          <button type="button" id="fav-cancel">Cancel</button>
+        </form>
+      </div>
+    </section>
 
     <section id="settings" hidden>
       <div class="panel">
@@ -46,7 +72,7 @@
         <label>Accent color <input id="s-accent" type="color" /></label>
 
         <h2>Browsing</h2>
-        <label>Homepage <input id="s-homepage" type="url" /></label>
+        <label>Homepage <input id="s-homepage" type="text" placeholder="Empty = new tab page with your favorites" /></label>
         <label>Search engine <select id="s-search"></select></label>
         <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
 
@@ -75,6 +101,23 @@
           </span>
           <small id="s-key-status"></small>
         </label>
+        <label>Reply length
+          <select id="s-length">
+            <option value="short">Short (fewest tokens)</option>
+            <option value="normal">Normal</option>
+            <option value="long">Long</option>
+          </select>
+        </label>
+        <label>Conversation memory
+          <select id="s-memory">
+            <option value="6">Last 6 messages (fewest tokens)</option>
+            <option value="12">Last 12 messages</option>
+            <option value="24">Last 24 messages</option>
+            <option value="0">Whole conversation</option>
+          </select>
+          <small>Older messages are forgotten. Shorter memory = cheaper messages.</small>
+        </label>
+        <small class="hint">Saving tokens: Haiku is the cheapest model. Page text is only sent when you press 📄 in the chat. Repeated parts of a conversation are cached and cost ~10%.</small>
         <label>Extra instructions for the assistant
           <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Spanish. Keep it short."></textarea>
         </label>

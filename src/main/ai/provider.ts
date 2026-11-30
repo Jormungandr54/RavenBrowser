@@ -1,18 +1,11 @@
-import type { ChatMessage } from '@shared/types'
-
-/** What the assistant knows about the page the user is looking at. */
-export interface PageContext {
-  url: string
-  title: string
-  /** Text the user selected on the page, if any. */
-  selection?: string
-}
+import type { ChatMessage, ReplyLength, TokenUsage } from '@shared/types'
 
 export interface ChatRequest {
   model: string
+  /** The whole conversation as sent so far, ending with the new user message. */
   messages: ChatMessage[]
-  page?: PageContext
   customInstructions?: string
+  replyLength: ReplyLength
   signal: AbortSignal
   onDelta: (text: string) => void
 }
@@ -26,20 +19,34 @@ export interface AIProvider {
   readonly name: string
   /** Models offered in Settings; the first one is the default. */
   readonly models: string[]
-  /** Streams the reply through onDelta and resolves when it is complete. */
-  chat(req: ChatRequest, apiKey: string | undefined): Promise<void>
+  /** Streams the reply through onDelta; returns the full text and token usage. */
+  chat(req: ChatRequest, apiKey: string | undefined): Promise<{ text: string; usage?: TokenUsage }>
 }
 
-export function systemPrompt(page?: PageContext, custom?: string): string {
+export const MAX_TOKENS: Record<ReplyLength, number> = {
+  short: 1024,
+  normal: 4096,
+  long: 16000
+}
+
+const LENGTH_HINT: Record<ReplyLength, string> = {
+  short: 'Keep every reply to a few sentences unless the user explicitly asks for more.',
+  normal: 'Keep replies concise: short paragraphs and lists, no filler.',
+  long: 'Give complete, detailed answers when useful.'
+}
+
+/**
+ * The system prompt depends only on settings, never on the page or time, so
+ * it stays byte-identical between turns and the prompt cache keeps hitting.
+ * Page details travel inside the user message instead (see conversation.ts).
+ */
+export function systemPrompt(replyLength: ReplyLength, custom?: string): string {
   const parts = [
     'You are Raven, the assistant built into the RavenBrowser web browser.',
     'You help the user understand what they are looking at and get things done on the web.',
-    'Be concise and friendly; your replies appear in a small chat bubble, so prefer short paragraphs and lists.'
+    'Your replies appear in a small chat bubble. ' + LENGTH_HINT[replyLength],
+    'User messages may start with a <page> block describing the page the user had open when they asked; use it when relevant.'
   ]
   if (custom?.trim()) parts.push(`User preferences: ${custom.trim()}`)
-  if (page) {
-    parts.push(`The user is currently on "${page.title}" (${page.url}).`)
-    if (page.selection) parts.push(`They have selected this text on the page:\n"""\n${page.selection}\n"""`)
-  }
   return parts.join('\n\n')
 }

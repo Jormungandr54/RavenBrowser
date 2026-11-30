@@ -15,10 +15,13 @@
       <header>
         <strong>Raven</strong>
         <span id="model" class="muted"></span>
-        <button id="clear" class="ghost" title="New conversation">New</button>
+        <span id="total" class="muted" title="Tokens used in this conversation"></span>
+        <button id="clear" class="ghost" title="Start a new conversation (also frees its tokens)">New</button>
       </header>
       <ol id="messages" aria-live="polite"></ol>
       <form id="composer">
+        <button id="page-toggle" type="button" class="toggle" aria-pressed="false"
+          title="Include this page's text in the next message (costs more tokens)">📄</button>
         <textarea id="input" rows="2" placeholder="Ask about this page, or select text first…"></textarea>
         <button id="send" type="submit">Send</button>
       </form>

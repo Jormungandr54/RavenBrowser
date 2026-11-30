@@ -1,5 +1,6 @@
 import { session, type Session } from 'electron'
 import { settingsStore } from '../settings/store'
+import { applyUserAgent, googleSignInHeaders } from './userAgent'
 
 /**
  * Privacy defaults for the browsing session:
@@ -17,6 +18,8 @@ export function browsingSession(): Session {
 }
 
 export function hardenSession(ses: Session): void {
+  applyUserAgent(ses)
+
   ses.setPermissionRequestHandler((_wc, permission, callback) => {
     callback(ALLOWED_PERMISSIONS.has(permission))
   })
@@ -28,6 +31,7 @@ export function hardenSession(ses: Session): void {
       headers['Sec-GPC'] = '1'
       headers['DNT'] = '1'
     }
+    googleSignInHeaders(details.url, headers)
     callback({ requestHeaders: headers })
   })
 

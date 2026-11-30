@@ -10,11 +10,15 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 
 | Feature | Status |
 |---|---|
-| Tabs, address bar, back/forward/reload | ✅ basic |
+| Tabs, address bar, back/forward/reload, find in page, zoom, reopen closed tab | ✅ |
+| New tab page with favorite sites, ☆ to add the current page | ✅ |
+| Right-click menu, DevTools / Inspect, view page source, print | ✅ |
+| Google sign-in (and "Sign in with Google" popups) | ✅ |
 | Privacy defaults: permissions denied by default, Global Privacy Control + DNT headers, no telemetry | ✅ |
 | Automatic cookie-banner rejection (known consent platforms + multilingual text matching) | ✅ first version |
 | AI assistant with switchable providers (Claude built in) | ✅ chat with page context |
-| Assistant character in the bottom corner | 🟡 placeholder; 3D model planned |
+| Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
+| Assistant character in the bottom corner, reacting to the chat | 🟡 placeholder with moods; 3D model planned |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 
 ## Development
@@ -30,6 +34,22 @@ npm run dist       # installers for the current OS into dist/
 ```
 
 `npm run dist:win`, `dist:linux` and `dist:mac` build for a specific OS. Building for macOS only works on a Mac.
+
+### Keyboard shortcuts
+
+`Ctrl` is `Cmd` on macOS.
+
+| Keys | Action |
+|---|---|
+| Ctrl+T / Ctrl+W / Ctrl+Shift+T | New tab / close tab / reopen closed tab |
+| Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1…9 | Switch tabs |
+| Ctrl+L, Alt+D, F6 | Address bar |
+| Ctrl+R, F5 / Ctrl+Shift+R | Reload / reload without cache |
+| Alt+← / Alt+→ / Alt+Home | Back / forward / home |
+| Ctrl+F, Ctrl+D, Ctrl+P | Find, favorite, print |
+| Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |
+| F12, Ctrl+Shift+I, Ctrl+U | DevTools, view source |
+| F11, Ctrl+, | Full screen, settings |
 
 ### AI setup
 

@@ -2,7 +2,10 @@ import { contextBridge, ipcRenderer } from 'electron'
 import {
   type AIProviderInfo,
   type ChatEvent,
-  type ChatMessage,
+  type ChatOptions,
+  type ChromeCommand,
+  type Favorite,
+  type FindResult,
   IPC,
   type Settings,
   type TabsState
@@ -26,7 +29,17 @@ const api = {
     forward: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsForward, id),
     reload: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsReload, id),
     state: (): Promise<TabsState> => ipcRenderer.invoke(IPC.tabsState),
-    onState: (fn: (s: TabsState) => void) => subscribe(IPC.tabsState, fn)
+    onState: (fn: (s: TabsState) => void) => subscribe(IPC.tabsState, fn),
+    find: (id: number, text: string, forward: boolean, findNext: boolean): Promise<void> =>
+      ipcRenderer.invoke(IPC.tabsFind, id, text, forward, findNext),
+    stopFind: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsStopFind, id),
+    zoom: (id: number, direction: 1 | -1 | 0): Promise<void> => ipcRenderer.invoke(IPC.tabsZoom, id, direction),
+    onFindResult: (fn: (r: FindResult) => void) => subscribe(IPC.tabsFindResult, fn)
+  },
+  favorites: {
+    toggleCurrent: (): Promise<void> => ipcRenderer.invoke(IPC.favoritesToggle),
+    add: (fav: Favorite): Promise<void> => ipcRenderer.invoke(IPC.favoritesAdd, fav),
+    remove: (url: string): Promise<void> => ipcRenderer.invoke(IPC.favoritesRemove, url)
   },
   settings: {
     get: (): Promise<Settings> => ipcRenderer.invoke(IPC.settingsGet),
@@ -37,16 +50,19 @@ const api = {
     providers: (): Promise<AIProviderInfo[]> => ipcRenderer.invoke(IPC.aiProviders),
     setKey: (provider: string, key: string | null): Promise<void> =>
       ipcRenderer.invoke(IPC.aiSetKey, provider, key),
-    chat: (requestId: string, messages: ChatMessage[]): Promise<void> =>
-      ipcRenderer.invoke(IPC.aiChat, requestId, messages),
+    chat: (requestId: string, text: string, options: ChatOptions): Promise<void> =>
+      ipcRenderer.invoke(IPC.aiChat, requestId, text, options),
     cancel: (requestId: string): Promise<void> => ipcRenderer.invoke(IPC.aiCancel, requestId),
+    reset: (): Promise<void> => ipcRenderer.invoke(IPC.aiReset),
     onEvent: (fn: (e: ChatEvent) => void) => subscribe(IPC.aiEvent, fn)
   },
   chrome: {
-    setPanelOpen: (open: boolean): Promise<void> => ipcRenderer.invoke(IPC.chromePanel, open)
+    setPanelOpen: (open: boolean): Promise<void> => ipcRenderer.invoke(IPC.chromePanel, open),
+    onCommand: (fn: (c: ChromeCommand) => void) => subscribe(IPC.chromeCommand, fn)
   },
   assistant: {
-    setExpanded: (expanded: boolean): Promise<void> => ipcRenderer.invoke(IPC.assistantExpand, expanded)
+    setExpanded: (expanded: boolean): Promise<void> => ipcRenderer.invoke(IPC.assistantExpand, expanded),
+    onAsk: (fn: (q: { text: string; includePage: boolean }) => void) => subscribe(IPC.assistantAsk, fn)
   }
 }
 

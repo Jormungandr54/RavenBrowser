@@ -1,8 +1,10 @@
-import { ipcMain, type WebContents } from 'electron'
+import { ipcMain, type BrowserWindow, type WebContents } from 'electron'
 import Anthropic from '@anthropic-ai/sdk'
-import { type ChatEvent, type ChatMessage, IPC, type Settings } from '@shared/types'
+import { type ChatEvent, type ChatOptions, type Favorite, IPC, type Settings } from '@shared/types'
 import { chat, listProviders } from './ai'
+import { Conversation, PAGE_TEXT_LIMIT, type PageContext } from './ai/conversation'
 import type { AssistantOverlay } from './assistant'
+import { toggleFavorite } from './browser/commands'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
 
@@ -12,21 +14,22 @@ import { settingsStore } from './settings/store'
  * consent:* channels.
  */
 export function registerIpc(opts: {
+  win: BrowserWindow
   tabs: TabManager
   assistant: AssistantOverlay
   trusted: () => WebContents[]
-  onDispose?: (fn: () => void) => void
+  onDispose: (fn: () => void) => void
 }): void {
   const { tabs, assistant } = opts
   const store = settingsStore()
 
-  const isTrusted = (sender: WebContents): boolean => opts.trusted().some((wc) => wc.id === sender.id)
   // Re-registering (macOS re-creates the window on dock click) replaces old handlers.
   for (const channel of Object.values(IPC)) {
     ipcMain.removeHandler(channel)
     ipcMain.removeAllListeners(channel)
   }
 
+  const isTrusted = (sender: WebContents): boolean => opts.trusted().some((wc) => wc.id === sender.id)
   const handle = <A extends unknown[], R>(channel: string, fn: (...args: A) => R): void => {
     ipcMain.handle(channel, (event, ...args) => {
       if (!isTrusted(event.sender)) throw new Error('Untrusted sender')
@@ -43,28 +46,49 @@ export function registerIpc(opts: {
   handle(IPC.tabsForward, (id: number) => tabs.get(id)?.webContents.navigationHistory.goForward())
   handle(IPC.tabsReload, (id: number) => tabs.get(id)?.webContents.reload())
   handle(IPC.tabsState, () => tabs.state())
+  handle(IPC.tabsFind, (id: number, text: string, forward: boolean, findNext: boolean) =>
+    tabs.find(id, text, forward, findNext)
+  )
+  handle(IPC.tabsStopFind, (id: number) => tabs.stopFind(id))
+  handle(IPC.tabsZoom, (id: number, direction: 1 | -1 | 0) => tabs.zoom(id, direction))
+
+  // ---- favorites
+  const ctx = { win: opts.win, tabs, assistant }
+  handle(IPC.favoritesToggle, () => toggleFavorite(ctx))
+  handle(IPC.favoritesAdd, (fav: Favorite) => {
+    const { favorites } = store.get()
+    if (!favorites.some((f) => f.url === fav.url)) store.update({ favorites: [...favorites, fav] })
+  })
+  handle(IPC.favoritesRemove, (url: string) =>
+    store.update({ favorites: store.get().favorites.filter((f) => f.url !== url) })
+  )
 
   // ---- settings
   handle(IPC.settingsGet, () => store.get())
   handle(IPC.settingsSet, (patch: Partial<Settings>) => store.update(patch))
-  const unsubscribe = store.onChange((s) => {
-    for (const wc of opts.trusted()) wc.send(IPC.settingsChanged, s)
-  })
-  opts.onDispose?.(unsubscribe)
+  opts.onDispose(
+    store.onChange((s) => {
+      for (const wc of opts.trusted()) wc.send(IPC.settingsChanged, s)
+    })
+  )
 
-  // ---- assistant overlay
+  // ---- assistant overlay + chrome UI
   handle(IPC.assistantExpand, (expanded: boolean) => assistant.setExpanded(expanded))
   handle(IPC.chromePanel, (open: boolean) => tabs.setPanelOpen(open))
 
   // ---- AI
+  const conversation = new Conversation()
   const running = new Map<string, AbortController>()
   handle(IPC.aiProviders, () => listProviders())
   handle(IPC.aiSetKey, (provider: string, key: string | null) => store.setApiKey(provider, key))
   handle(IPC.aiCancel, (requestId: string) => running.get(requestId)?.abort())
+  handle(IPC.aiReset, () => {
+    for (const c of running.values()) c.abort()
+    conversation.reset()
+  })
 
-  ipcMain.handle(IPC.aiChat, async (event, requestId: string, messages: ChatMessage[]) => {
-    if (!isTrusted(event.sender)) throw new Error('Untrusted sender')
-    const sender = event.sender
+  handle(IPC.aiChat, async (requestId: string, text: string, options: ChatOptions) => {
+    const sender = assistant.view.webContents
     const send = (e: ChatEvent): void => {
       if (!sender.isDestroyed()) sender.send(IPC.aiEvent, e)
     }
@@ -73,21 +97,34 @@ export function registerIpc(opts: {
 
     const controller = new AbortController()
     running.set(requestId, controller)
-    const page = tabs.active()?.webContents
-    const selection = page
-      ? await page.executeJavaScript('String(window.getSelection() ?? "")', false).catch(() => '')
-      : ''
+    const page = await pageContext(tabs, options.includePage)
+    if (page?.trimmed)
+      send({
+        requestId,
+        type: 'notice',
+        text: `This page is long, so only its first ${PAGE_TEXT_LIMIT.toLocaleString()} characters were sent.`
+      })
+
+    const messages = conversation.addUser(text, page?.context, ai.memory)
+    let streamed = ''
     try {
-      await chat(ai.provider, {
+      const reply = await chat(ai.provider, {
         model: ai.model,
         messages,
         customInstructions: ai.customInstructions,
-        page: page ? { url: page.getURL(), title: page.getTitle(), selection: selection || undefined } : undefined,
+        replyLength: ai.replyLength,
         signal: controller.signal,
-        onDelta: (text) => send({ requestId, type: 'delta', text })
+        onDelta: (delta) => {
+          streamed += delta
+          send({ requestId, type: 'delta', text: delta })
+        }
       })
-      send({ requestId, type: 'done' })
+      conversation.addAssistant(reply.text)
+      send({ requestId, type: 'done', usage: reply.usage })
     } catch (err) {
+      // Keep a partial reply (user pressed Stop mid-answer); otherwise forget the question.
+      if (streamed) conversation.addAssistant(streamed)
+      else conversation.dropLastUser()
       if (controller.signal.aborted || err instanceof Anthropic.APIUserAbortError) send({ requestId, type: 'done' })
       else send({ requestId, type: 'error', message: err instanceof Error ? err.message : String(err) })
     } finally {
@@ -108,4 +145,24 @@ export function registerIpc(opts: {
     event.returnValue = { enabled: cookieRejection.enabled && !allowed }
   })
   ipcMain.on(IPC.consentRejected, (event) => tabs.recordBannerRejected(event.sender.id))
+}
+
+/** What the assistant gets to know about the current page. Page text only when asked. */
+async function pageContext(
+  tabs: TabManager,
+  includeText: boolean
+): Promise<{ context: PageContext; trimmed: boolean } | undefined> {
+  const info = tabs.activeInfo()
+  const wc = tabs.active()?.webContents
+  if (!info || info.isNewTab || !wc || !/^https?:/i.test(info.url)) return undefined
+  const read = (code: string): Promise<string> =>
+    wc.executeJavaScript(code, false).then(String, () => '')
+  const selection = (await read('String(window.getSelection() ?? "")')).trim()
+  let text = includeText ? (await read('document.body ? document.body.innerText : ""')).replace(/\n{3,}/g, '\n\n').trim() : ''
+  const trimmed = text.length > PAGE_TEXT_LIMIT
+  if (trimmed) text = text.slice(0, PAGE_TEXT_LIMIT)
+  return {
+    context: { url: info.url, title: info.title, selection: selection || undefined, text: text || undefined },
+    trimmed
+  }
 }

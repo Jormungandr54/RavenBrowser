@@ -15,13 +15,41 @@ body.left { align-items: flex-start; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   animation: bob 3s ease-in-out infinite;
 }
-.placeholder::before, .placeholder::after {
-  content: ''; position: absolute; top: 32px; width: 10px; height: 12px; border-radius: 50%; background: #fff;
+.placeholder .eye {
+  position: absolute; top: 30px; width: 10px; height: 13px; border-radius: 50%; background: #fff;
+  transition: height 0.12s, top 0.12s, transform 0.2s;
 }
-.placeholder::before { left: 26px; }
-.placeholder::after { right: 26px; }
+.placeholder .eye.left { left: 25px; }
+.placeholder .eye.right { right: 25px; }
+.placeholder .mouth {
+  position: absolute; left: 50%; top: 54px; width: 16px; height: 3px; margin-left: -8px;
+  border-radius: 3px; background: #fff; transition: all 0.12s;
+}
+.placeholder.blink .eye { height: 2px; top: 36px; }
+
+/* Moods */
+.placeholder.listening .eye { transform: translateY(4px); }           /* looks down at what you type */
+.placeholder.listening { animation-duration: 2s; }
 .placeholder.thinking { animation: bob 0.6s ease-in-out infinite; }
+.placeholder.thinking .eye { transform: translate(4px, -4px); }       /* looks up, pondering */
+.placeholder.thinking .mouth { width: 8px; margin-left: -4px; }
+.placeholder.talking .mouth { height: 5px; border-radius: 3px 3px 6px 6px; }
+.placeholder.talking.open .mouth { height: 11px; width: 14px; margin-left: -7px; border-radius: 50%; }
+.placeholder.happy { animation: hop 0.5s ease-out 2; }
+.placeholder.happy .eye { height: 6px; top: 33px; border-radius: 10px 10px 2px 2px; }
+.placeholder.happy .mouth { height: 8px; width: 20px; margin-left: -10px; background: transparent; border: 3px solid #fff; border-top: 0; border-radius: 0 0 12px 12px; }
+.placeholder.sad { animation: shake 0.4s ease-in-out 2; filter: saturate(0.4); }
+.placeholder.sad .mouth { top: 56px; height: 8px; background: transparent; border: 3px solid #fff; border-bottom: 0; border-radius: 12px 12px 0 0; }
+
 @keyframes bob { 50% { transform: translateY(-5px); } }
+@keyframes hop { 40% { transform: translateY(-12px) scale(1.04); } }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+#messages li .usage { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); }
+#messages li.notice { align-self: stretch; background: transparent; color: var(--muted); font-size: 11px; padding: 0 4px; }
+#chat header #total { flex: none; }
+.toggle { border: 1px solid var(--border) !important; background: transparent !important; color: inherit !important; padding: 0 8px !important; opacity: 0.55; }
+.toggle[aria-pressed='true'] { opacity: 1; border-color: var(--accent) !important; background: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
 
 #chat {
   flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
