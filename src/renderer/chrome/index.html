@@ -27,10 +27,19 @@
         <button id="add-extension" class="pill accent" hidden>🧩 Add to Raven</button>
         <button id="zoom" class="pill" title="Reset zoom (Ctrl+0)" hidden></button>
         <button id="star" class="icon" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites">&#9734;</button>
+        <button id="downloads-btn" class="icon" title="Downloads (Ctrl+J)" aria-label="Downloads" hidden><span class="ring"></span><span class="arrow">&#8595;</span></button>
         <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
         <span id="shield" title="Cookie banners rejected on this page">🛡 <b id="shield-count">0</b></span>
         <button id="menu" class="icon" title="Menu" aria-label="Menu">&#8942;</button>
       </nav>
+      <div id="bookmarks" hidden></div>
+      <div id="infobar" hidden>
+        <span class="key">🔑</span>
+        <span id="infobar-text" class="grow"></span>
+        <button id="pw-save" type="button" class="primary">Save</button>
+        <button id="pw-never" type="button">Never for this site</button>
+        <button id="pw-dismiss" type="button" class="icon" title="Not now" aria-label="Not now">&#10005;</button>
+      </div>
       <form id="findbar" hidden>
         <input id="find-input" type="text" spellcheck="false" placeholder="Find in page" />
         <span id="find-count"></span>
@@ -85,6 +94,8 @@
     <section id="hub" hidden>
       <aside class="hub-nav">
         <button data-section="settings">⚙️ Settings</button>
+        <button data-section="downloads">⬇️ Downloads</button>
+        <button data-section="passwords">🔑 Passwords</button>
         <button data-section="accounts">👤 Accounts</button>
         <button data-section="extensions">🧩 Extensions</button>
         <button id="close-hub" class="close-hub">✕ Close</button>
@@ -108,6 +119,14 @@
           <h2>Browsing</h2>
           <label>Homepage <input id="s-homepage" type="text" placeholder="Empty = Raven's start page" /></label>
           <label>Search engine <select id="s-search"></select></label>
+          <label>On startup
+            <select id="s-startup">
+              <option value="restore">Continue where I left off</option>
+              <option value="newtab">Open the start page</option>
+            </select>
+          </label>
+          <label class="check"><input id="s-bookmarks-bar" type="checkbox" /> Show favorites in a bar under the toolbar (Ctrl+Shift+B)</label>
+          <label class="check"><input id="s-ask-download" type="checkbox" /> Ask where to save each download</label>
           <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
           <label class="check"><input id="s-history" type="checkbox" /> Remember visited pages (only on this computer)</label>
 
@@ -156,6 +175,25 @@
           <label>Extra instructions for the assistant
             <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Catalan. Keep it short."></textarea>
           </label>
+        </div>
+
+        <!-- Downloads -->
+        <div class="panel" data-panel="downloads" hidden>
+          <h1>Downloads</h1>
+          <p class="muted">Files you download in Raven. This list is kept only on this computer. <button id="clear-downloads" class="link" type="button">Clear list</button></p>
+          <ul id="downloads" class="list"></ul>
+        </div>
+
+        <!-- Passwords -->
+        <div class="panel" data-panel="passwords" hidden>
+          <h1>Passwords</h1>
+          <p class="muted">Logins you saved in Raven, encrypted with your operating system's keychain and kept only on this computer. To fill one in, click a login field on the site and pick the account.</p>
+          <p id="pw-insecure" class="warn" hidden>Your system has no keychain Raven can use, so saving passwords is turned off. On Linux, install and start gnome-keyring, KWallet or KeePassXC (with Secret Service enabled), then restart Raven.</p>
+          <label class="check"><input id="s-offer-passwords" type="checkbox" /> Offer to save passwords</label>
+          <input id="pw-search" type="search" placeholder="Search saved logins" autocomplete="off" />
+          <ul id="passwords" class="list"></ul>
+          <h2>Never saved</h2>
+          <ul id="never-save" class="list compact"></ul>
         </div>
 
         <!-- Accounts -->

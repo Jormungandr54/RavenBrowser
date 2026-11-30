@@ -1,6 +1,8 @@
 import { BANNER_WORDS, CMP_RULES, REJECT_WORDS } from './rules'
 
 interface Options {
+  /** Running inside an iframe (some consent platforms draw their banner in one). */
+  inFrame: boolean
   onRejected: () => void
 }
 
@@ -11,14 +13,14 @@ const WATCH_MS = 15_000
  * Watches the page for a cookie banner and clicks its reject button.
  * It never clicks "accept": if no reject option is found it does nothing.
  */
-export function startConsentRejecter({ onRejected }: Options): void {
+export function startConsentRejecter({ inFrame, onRejected }: Options): void {
   let done = false
   let scheduled = false
 
   const attempt = (): void => {
     scheduled = false
     if (done || !document.body) return
-    if (tryKnownPlatforms() || tryGeneric()) {
+    if (tryKnownPlatforms() || tryGeneric(inFrame)) {
       done = true
       observer.disconnect()
       onRejected()
@@ -57,8 +59,8 @@ function tryKnownPlatforms(): boolean {
 }
 
 /** For banners not from a known platform: find a visible dialog about cookies with a reject button. */
-function tryGeneric(): boolean {
-  const candidates = document.querySelectorAll<HTMLElement>(
+function tryGeneric(inFrame: boolean): boolean {
+  const candidates: HTMLElement[] = [...document.querySelectorAll<HTMLElement>(
     [
       '[role="dialog"]',
       '[role="alertdialog"]',
@@ -70,7 +72,10 @@ function tryGeneric(): boolean {
       '[id*="gdpr" i]',
       '[class*="gdpr" i]'
     ].join(',')
-  )
+  )]
+  // A banner drawn in its own iframe: the whole frame is the dialog. Only small
+  // frames qualify, so an embedded article or app is never treated as a banner.
+  if (inFrame && document.body && (document.body.innerText || '').length < 3000) candidates.push(document.body)
   for (const container of candidates) {
     if (!isVisible(container)) continue
     const text = (container.innerText || '').toLowerCase()

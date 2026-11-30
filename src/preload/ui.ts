@@ -9,9 +9,13 @@ import {
   type ChatEvent,
   type ChatOptions,
   type ChromeCommand,
+  type DownloadAction,
+  type DownloadInfo,
   type Favorite,
   type FindResult,
   IPC,
+  type PasswordOffer,
+  type PasswordsInfo,
   type Settings,
   type TabsState
 } from '@shared/types'
@@ -44,6 +48,18 @@ const api = {
   history: {
     list: (limit?: number): Promise<HistoryEntry[]> => ipcRenderer.invoke(IPC.historyList, limit),
     clear: (): Promise<void> => ipcRenderer.invoke(IPC.historyClear)
+  },
+  downloads: {
+    list: (): Promise<DownloadInfo[]> => ipcRenderer.invoke(IPC.downloadsList),
+    act: (id: string, action: DownloadAction): Promise<void> => ipcRenderer.invoke(IPC.downloadsAction, id, action),
+    onChange: (fn: (list: DownloadInfo[]) => void) => subscribe(IPC.downloadsChanged, fn)
+  },
+  passwords: {
+    list: (): Promise<PasswordsInfo> => ipcRenderer.invoke(IPC.passwordsList),
+    reveal: (id: string): Promise<string | undefined> => ipcRenderer.invoke(IPC.passwordsReveal, id),
+    remove: (id: string): Promise<void> => ipcRenderer.invoke(IPC.passwordsRemove, id),
+    decide: (decision: 'save' | 'never' | 'dismiss'): Promise<void> => ipcRenderer.invoke(IPC.passwordsDecide, decision),
+    onOffer: (fn: (offer: PasswordOffer | null) => void) => subscribe(IPC.passwordsOffer, fn)
   },
   accounts: {
     list: (): Promise<AccountsInfo> => ipcRenderer.invoke(IPC.accountsList),
@@ -79,6 +95,7 @@ const api = {
   chrome: {
     setPanelOpen: (open: boolean): Promise<void> => ipcRenderer.invoke(IPC.chromePanel, open),
     openMenu: (): Promise<void> => ipcRenderer.invoke(IPC.chromeMenu),
+    setHeight: (px: number): Promise<void> => ipcRenderer.invoke(IPC.chromeHeight, px),
     onCommand: (fn: (c: ChromeCommand) => void) => subscribe(IPC.chromeCommand, fn)
   },
   assistant: {

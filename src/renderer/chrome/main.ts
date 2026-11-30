@@ -1,4 +1,4 @@
-import { SEARCH_ENGINES, type Settings, type TabsState, type Task } from '@shared/types'
+import { type DownloadInfo, SEARCH_ENGINES, type SavedPassword, type Settings, type TabsState, type Task } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
@@ -70,6 +70,8 @@ function render(): void {
   star.disabled = !active || active.isNewTab
   star.title = isFav ? 'Remove from favorites (Ctrl+D)' : 'Add to favorites (Ctrl+D)'
 
+  renderBookmarks()
+
   const showStart = !!active?.isNewTab
   const wasHidden = $('newtab').hidden
   $('newtab').hidden = !showStart
@@ -139,8 +141,239 @@ raven.chrome.onCommand((command) => {
     if (activeTab()?.isNewTab) $('newtab-input').focus()
     else address.focus()
   } else if (command === 'find') openFind()
-  else if (command === 'settings' || command === 'accounts' || command === 'extensions') openHub(command)
+  else openHub(command)
 })
+
+// ---------- height: tell main how tall the toolbar area is (bars come and go)
+
+new ResizeObserver(() => {
+  const h = Math.round($('chrome').getBoundingClientRect().height)
+  document.documentElement.style.setProperty('--chrome-h', `${h}px`)
+  void raven.chrome.setHeight(h)
+}).observe($('chrome'))
+
+// ---------- favorites bar
+
+function renderBookmarks(): void {
+  const bar = $('bookmarks')
+  bar.hidden = !settings?.bookmarksBar
+  if (bar.hidden) return
+  const favs = settings?.favorites ?? []
+  if (!favs.length) {
+    bar.replaceChildren(el('span', 'empty', 'Press ☆ or Ctrl+D to add the page you are on.'))
+    return
+  }
+  bar.replaceChildren(
+    ...favs.map((fav) => {
+      const a = el('a')
+      a.href = fav.url
+      a.title = `${fav.title}\n${fav.url}`
+      a.addEventListener('click', (e) => {
+        e.preventDefault()
+        openUrl(fav.url, e)
+      })
+      a.addEventListener('auxclick', (e) => {
+        if (e.button === 1) {
+          e.preventDefault()
+          void raven.tabs.create(fav.url)
+        }
+      })
+      const name = fav.title || hostname(fav.url)
+      const dot = el('span', 'dot', name.charAt(0).toUpperCase())
+      if (fav.icon) {
+        const img = el('img')
+        img.src = fav.icon
+        img.alt = ''
+        img.addEventListener('error', () => img.replaceWith(dot))
+        a.append(img)
+      } else a.append(dot)
+      a.append(el('span', '', name))
+      return a
+    })
+  )
+}
+
+// ---------- "Save password?" bar
+
+raven.passwords.onOffer((offer) => {
+  $('infobar').hidden = !offer
+  if (!offer) return
+  const who = offer.username ? ` for ${offer.username}` : ''
+  $('infobar-text').textContent = offer.update
+    ? `Update the saved password${who} on ${offer.host}?`
+    : `Save the password${who} on ${offer.host} in Raven?`
+  $('pw-save').textContent = offer.update ? 'Update' : 'Save'
+})
+$('pw-save').addEventListener('click', () => void raven.passwords.decide('save'))
+$('pw-never').addEventListener('click', () => void raven.passwords.decide('never'))
+$('pw-dismiss').addEventListener('click', () => void raven.passwords.decide('dismiss'))
+
+// ---------- downloads (toolbar button + panel)
+
+let downloadList: DownloadInfo[] = []
+let seenDone = new Set<string>()
+
+function renderDownloadButton(): void {
+  const button = $('downloads-btn')
+  button.hidden = downloadList.length === 0
+  const running = downloadList.filter((d) => d.state === 'progressing' || d.state === 'paused')
+  const total = running.reduce((n, d) => n + d.total, 0)
+  const received = running.reduce((n, d) => n + d.received, 0)
+  button.style.setProperty('--p', running.length && total ? String(received / total) : '0')
+  button.title = running.length ? `Downloading ${running.length} file${running.length === 1 ? '' : 's'} (Ctrl+J)` : 'Downloads (Ctrl+J)'
+  // Bounce once when a download finishes.
+  const finished = downloadList.filter((d) => d.state === 'completed' && !seenDone.has(d.id))
+  if (finished.length) {
+    button.classList.remove('done')
+    void button.offsetWidth
+    button.classList.add('done')
+  }
+  seenDone = new Set(downloadList.filter((d) => d.state === 'completed').map((d) => d.id))
+}
+
+function size(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  const units = ['KB', 'MB', 'GB', 'TB']
+  let n = bytes / 1024
+  let i = 0
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024
+    i++
+  }
+  return `${n.toFixed(n < 10 ? 1 : 0)} ${units[i]}`
+}
+
+function renderDownloads(): void {
+  if ($('downloads').closest<HTMLElement>('.panel')!.hidden) return
+  $('downloads').replaceChildren(
+    ...(downloadList.length
+      ? downloadList.map((d) => {
+          const li = el('li', d.state === 'cancelled' || d.state === 'interrupted' ? 'gone' : '')
+          const text = el('div', 'grow')
+          const status = {
+            progressing: d.total ? `${size(d.received)} of ${size(d.total)}` : size(d.received),
+            paused: `Paused · ${size(d.received)}${d.total ? ` of ${size(d.total)}` : ''}`,
+            completed: `${size(d.total || d.received)} · ${hostname(d.url)}`,
+            cancelled: 'Cancelled',
+            interrupted: 'Failed or interrupted'
+          }[d.state]
+          text.append(el('div', 'title', d.filename), el('div', 'sub', status))
+          if (d.state === 'progressing' || d.state === 'paused') {
+            const bar = el('div', 'bar')
+            const fill = el('span')
+            fill.style.width = d.total ? `${Math.round((d.received / d.total) * 100)}%` : '30%'
+            bar.append(fill)
+            text.append(bar)
+          }
+          const actions = el('div', 'actions')
+          const button = (label: string, action: Parameters<typeof raven.downloads.act>[1]): void => {
+            const b = el('button', '', label)
+            b.addEventListener('click', () => void raven.downloads.act(d.id, action))
+            actions.append(b)
+          }
+          if (d.state === 'completed') {
+            button('Open', 'open')
+            button('Show in folder', 'show')
+          }
+          if (d.state === 'progressing') button('Pause', 'pause')
+          if (d.state === 'paused') button('Resume', 'resume')
+          if (d.state === 'progressing' || d.state === 'paused') button('Cancel', 'cancel')
+          if (d.state !== 'progressing' && d.state !== 'paused') {
+            const remove = el('button', 'icon', '✕')
+            remove.title = 'Remove from list'
+            remove.addEventListener('click', () => void raven.downloads.act(d.id, 'remove'))
+            actions.append(remove)
+          }
+          li.append(avatar(d.filename.split('.').pop() || d.filename), text, actions)
+          return li
+        })
+      : [el('li', 'muted', 'Files you download will show up here.')])
+  )
+}
+
+raven.downloads.onChange((list) => {
+  downloadList = list
+  renderDownloadButton()
+  renderDownloads()
+})
+$('downloads-btn').addEventListener('click', () => openHub('downloads'))
+$('clear-downloads').addEventListener('click', () => void raven.downloads.act('', 'clear'))
+
+// ---------- passwords panel
+
+let passwordEntries: SavedPassword[] = []
+
+async function renderPasswords(): Promise<void> {
+  const info = await raven.passwords.list()
+  passwordEntries = info.entries
+  $('pw-insecure').hidden = info.secure
+  field.offerPasswords.checked = settings?.passwords.offerToSave ?? true
+  drawPasswords()
+  const never = settings?.passwords.neverSave ?? []
+  $('never-save').replaceChildren(
+    ...(never.length
+      ? never.map((origin) => {
+          const li = el('li')
+          const text = el('div', 'grow', hostname(origin))
+          const undo = el('button', '', 'Allow again')
+          undo.addEventListener('click', () => {
+            if (settings)
+              void raven.settings.update({
+                passwords: { ...settings.passwords, neverSave: settings.passwords.neverSave.filter((o) => o !== origin) }
+              })
+          })
+          li.append(text, undo)
+          return li
+        })
+      : [el('li', 'muted', 'No sites.')])
+  )
+}
+
+function drawPasswords(): void {
+  const q = $<HTMLInputElement>('pw-search').value.trim().toLowerCase()
+  const shown = passwordEntries.filter((p) => !q || p.origin.toLowerCase().includes(q) || p.username.toLowerCase().includes(q))
+  $('passwords').replaceChildren(
+    ...(shown.length
+      ? shown.map((p) => {
+          const li = el('li')
+          const text = el('div', 'grow')
+          const secret = el('code', '', '••••••••')
+          const sub = el('div', 'sub')
+          sub.append(p.username || '(no username)', ' · ', secret)
+          text.append(el('div', 'title', hostname(p.origin)), sub)
+          const actions = el('div', 'actions')
+          const show = el('button', '', 'Show')
+          show.addEventListener('click', async () => {
+            if (show.textContent === 'Hide') {
+              secret.textContent = '••••••••'
+              show.textContent = 'Show'
+              return
+            }
+            secret.textContent = (await raven.passwords.reveal(p.id)) ?? '(could not decrypt)'
+            show.textContent = 'Hide'
+          })
+          const copy = el('button', '', 'Copy')
+          copy.addEventListener('click', async () => {
+            const pw = await raven.passwords.reveal(p.id)
+            if (pw === undefined) return
+            await navigator.clipboard.writeText(pw)
+            copy.textContent = 'Copied'
+            setTimeout(() => (copy.textContent = 'Copy'), 1500)
+          })
+          const del = el('button', '', 'Delete')
+          del.addEventListener('click', async () => {
+            if (!confirm(`Delete the saved login for ${p.username || 'this account'} on ${hostname(p.origin)}?`)) return
+            await raven.passwords.remove(p.id)
+            void renderPasswords()
+          })
+          actions.append(show, copy, del)
+          li.append(avatar(hostname(p.origin)), text, actions)
+          return li
+        })
+      : [el('li', 'muted', q ? 'No matches.' : 'No saved passwords yet. Raven offers to save them when you sign in to a site.')])
+  )
+}
+$('pw-search').addEventListener('input', drawPasswords)
 
 // ---------- find in page
 
@@ -392,7 +625,7 @@ $('ask-form').addEventListener('submit', (e) => {
 
 // ---------- hub: settings / accounts / extensions
 
-type Section = 'settings' | 'accounts' | 'extensions'
+type Section = 'settings' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
 
 function showSection(section: Section): void {
   for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-section]'))
@@ -401,6 +634,8 @@ function showSection(section: Section): void {
   if (section === 'settings') void fillSettings()
   if (section === 'accounts') void renderAccounts()
   if (section === 'extensions') void renderExtensions()
+  if (section === 'downloads') renderDownloads()
+  if (section === 'passwords') void renderPasswords()
 }
 
 function openHub(section: Section): void {
@@ -553,7 +788,11 @@ const field = {
   keyStatus: $('s-key-status'),
   length: $<HTMLSelectElement>('s-length'),
   memory: $<HTMLSelectElement>('s-memory'),
-  instructions: $<HTMLTextAreaElement>('s-instructions')
+  instructions: $<HTMLTextAreaElement>('s-instructions'),
+  startup: $<HTMLSelectElement>('s-startup'),
+  bookmarksBar: $<HTMLInputElement>('s-bookmarks-bar'),
+  askDownload: $<HTMLInputElement>('s-ask-download'),
+  offerPasswords: $<HTMLInputElement>('s-offer-passwords')
 }
 
 field.search.replaceChildren(...SEARCH_ENGINES.map((e) => new Option(e.name, e.id)))
@@ -587,6 +826,10 @@ async function fillSettings(): Promise<void> {
   field.memory.value = String(s.ai.memory)
   if (!field.memory.value) field.memory.value = '12'
   field.instructions.value = s.ai.customInstructions
+  field.startup.value = s.startup
+  field.bookmarksBar.checked = s.bookmarksBar
+  field.askDownload.checked = s.downloads.askWhereToSave
+  field.offerPasswords.checked = s.passwords.offerToSave
 }
 
 /** Save a setting when a field changes. `patch` builds the change from the current settings. */
@@ -622,6 +865,10 @@ bind(field.model, (s) => ({ ai: { ...s.ai, model: field.model.value } }))
 bind(field.length, (s) => ({ ai: { ...s.ai, replyLength: field.length.value as Settings['ai']['replyLength'] } }))
 bind(field.memory, (s) => ({ ai: { ...s.ai, memory: Number(field.memory.value) } }))
 bind(field.instructions, (s) => ({ ai: { ...s.ai, customInstructions: field.instructions.value } }))
+bind(field.startup, () => ({ startup: field.startup.value as Settings['startup'] }))
+bind(field.bookmarksBar, () => ({ bookmarksBar: field.bookmarksBar.checked }))
+bind(field.askDownload, (s) => ({ downloads: { ...s.downloads, askWhereToSave: field.askDownload.checked } }))
+bind(field.offerPasswords, (s) => ({ passwords: { ...s.passwords, offerToSave: field.offerPasswords.checked } }))
 
 $('s-key-save').addEventListener('click', async () => {
   const key = field.key.value.trim()
@@ -648,6 +895,10 @@ raven.settings.onChange((s) => {
   render()
   if (!$('newtab').hidden) renderStart()
   if (!$('hub').hidden && !document.querySelector<HTMLElement>('[data-panel="settings"]')!.hidden) void fillSettings()
+  if (!$('hub').hidden && !document.querySelector<HTMLElement>('[data-panel="passwords"]')!.hidden) {
+    field.offerPasswords.checked = s.passwords.offerToSave
+    void renderPasswords()
+  }
 })
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if (settings) applyTheme(settings)
@@ -658,4 +909,7 @@ void (async () => {
   applyTheme(settings)
   state = await raven.tabs.state()
   render()
+  downloadList = await raven.downloads.list()
+  seenDone = new Set(downloadList.filter((d) => d.state === 'completed').map((d) => d.id))
+  renderDownloadButton()
 })()

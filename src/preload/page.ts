@@ -1,13 +1,21 @@
-// Preload injected into every website. It runs in an isolated world: it can
-// see and click the page's DOM, but the page cannot see or call it.
+// Preload injected into every website and every frame inside it. It runs in
+// an isolated world: it can see and click the page's DOM, but the page cannot
+// see or call it.
 import { ipcRenderer } from 'electron'
 import { IPC } from '@shared/types'
 import { startConsentRejecter } from './consent/engine'
+import { startPasswordHelper } from './passwords'
 
-const config = ipcRenderer.sendSync(IPC.consentConfig) as { enabled: boolean }
+const inFrame = window.top !== window
 
-if (config.enabled) {
-  startConsentRejecter({
-    onRejected: () => ipcRenderer.send(IPC.consentRejected)
-  })
+// Empty frames (ads, trackers' about:blank) have nothing to do.
+if (/^https?:$/.test(location.protocol)) {
+  const config = ipcRenderer.sendSync(IPC.consentConfig) as { enabled: boolean }
+  if (config.enabled) {
+    startConsentRejecter({
+      inFrame,
+      onRejected: () => ipcRenderer.send(IPC.consentRejected)
+    })
+  }
+  startPasswordHelper()
 }

@@ -1,4 +1,6 @@
-import { type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
+import { app, type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
+import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   CHROME_HEIGHT,
   IPC,
@@ -29,7 +31,29 @@ export const pageWebPreferences = {
   contextIsolation: true,
   nodeIntegration: false,
   webviewTag: false,
-  spellcheck: false
+  spellcheck: false,
+  // Run the page preload in iframes too, so cookie banners and login forms
+  // inside frames are handled. Pages are sandboxed: this gives frames no Node.
+  nodeIntegrationInSubFrames: true
+}
+
+/** Open tabs saved for "continue where you left off". */
+export interface SavedSession {
+  urls: string[]
+  active: number
+}
+
+const sessionFile = (): string => join(app.getPath('userData'), 'session.json')
+
+export function loadSavedSession(): SavedSession | undefined {
+  try {
+    if (!existsSync(sessionFile())) return undefined
+    const data = JSON.parse(readFileSync(sessionFile(), 'utf-8')) as SavedSession
+    const urls = Array.isArray(data.urls) ? data.urls.filter((u) => typeof u === 'string' && /^(https?|file):/i.test(u)) : []
+    return urls.length ? { urls, active: Math.min(Math.max(0, Number(data.active) || 0), urls.length - 1) } : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /**
@@ -44,6 +68,11 @@ export class TabManager {
   private panelOpen = false
   /** Recently closed tabs' URLs, newest last (for Ctrl+Shift+T). */
   private closed: string[] = []
+  /** Height of the chrome UI above the page (grows with the bookmarks bar, info bars). */
+  private chromeH = CHROME_HEIGHT
+  private saveTimer: ReturnType<typeof setTimeout> | undefined
+  /** Stop saving the session once the window is closing (tabs are torn down then). */
+  private closing = false
 
   /** Called after a tab is raised so overlays (the assistant) stay on top. */
   onTopViews: () => void = () => {}
@@ -58,6 +87,29 @@ export class TabManager {
 
   constructor(private readonly win: BrowserWindow) {
     win.on('resize', () => this.layout())
+    win.on('close', () => {
+      this.saveSession(true)
+      this.closing = true
+    })
+  }
+
+  get chromeHeight(): number {
+    return this.chromeH
+  }
+
+  /** The chrome UI measured itself (bars appeared or went away). */
+  setChromeHeight(px: number): void {
+    const h = Math.round(px)
+    if (!Number.isFinite(h) || h < 40 || h > 400 || h === this.chromeH) return
+    this.chromeH = h
+    this.layout()
+    this.onTopViews()
+  }
+
+  /** Reopen the tabs from a saved session; the active one loads first. */
+  restore(saved: SavedSession): void {
+    const ids = saved.urls.map((url) => this.create(url, { background: true }))
+    this.activate(ids[saved.active] ?? ids[0])
   }
 
   /** Open a tab. No URL = the new tab page. */
@@ -343,11 +395,38 @@ export class TabManager {
     const view = this.active()
     if (!view) return
     const [width, height] = this.win.getContentSize()
-    view.setBounds({ x: 0, y: CHROME_HEIGHT, width, height: Math.max(0, height - CHROME_HEIGHT) })
+    view.setBounds({ x: 0, y: this.chromeH, width, height: Math.max(0, height - this.chromeH) })
   }
 
   private broadcast(): void {
     if (!this.win.isDestroyed()) this.win.webContents.send(IPC.tabsState, this.state())
+    this.saveSession()
+  }
+
+  /** Remember the open tabs (local file) so the next start can reopen them. */
+  private saveSession(now = false): void {
+    if (this.closing) return
+    clearTimeout(this.saveTimer)
+    const write = (): void => {
+      const tabs = this.order.map((id) => this.tabs.get(id)!)
+      const urls: string[] = []
+      let active = 0
+      for (const tab of tabs) {
+        const url = tab.view.webContents.isDestroyed() ? '' : tab.view.webContents.getURL()
+        if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
+        if (this.order[tabs.indexOf(tab)] === this.activeId) active = urls.length
+        urls.push(url)
+      }
+      try {
+        const tmp = `${sessionFile()}.tmp`
+        writeFileSync(tmp, JSON.stringify({ urls, active } satisfies SavedSession))
+        renameSync(tmp, sessionFile())
+      } catch {
+        /* not worth crashing over */
+      }
+    }
+    if (now) write()
+    else this.saveTimer = setTimeout(write, 1000)
   }
 }
 

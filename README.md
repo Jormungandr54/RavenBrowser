@@ -17,10 +17,14 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Right-click menu, DevTools / Inspect, view page source, print | ✅ |
 | Google sign-in (and "Sign in with Google" popups) | ✅ |
 | Privacy defaults: permissions denied by default, Global Privacy Control + DNT headers, no telemetry | ✅ |
-| Automatic cookie-banner rejection (known consent platforms + multilingual text matching) | ✅ first version |
+| Automatic cookie-banner rejection (known consent platforms + multilingual text matching), also inside iframes (e.g. Sourcepoint) | ✅ |
+| Downloads: progress in the toolbar, Downloads panel (open, show in folder, pause, resume, cancel) | ✅ |
+| Favorites bar under the toolbar (Ctrl+Shift+B) | ✅ |
+| Continue where you left off: reopens your tabs on start (or open the start page — your choice) | ✅ |
+| Password manager: offers to save logins, fills them when you pick the account, encrypted with your OS keychain, stays on this computer | ✅ |
 | AI assistant with switchable providers (Claude built in) | ✅ chat with page context |
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
-| Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll | ✅ |
+| Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll (also inside embedded frames) | ✅ |
 | Simple assistant button in the corner (AltGr+C); hides after 5 min with no API key | ✅ |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 
@@ -50,6 +54,7 @@ npm run dist       # installers for the current OS into dist/
 | Ctrl+R, F5 / Ctrl+Shift+R | Reload / reload without cache |
 | Alt+← / Alt+→ / Alt+Home | Back / forward / home |
 | Ctrl+F, Ctrl+D, Ctrl+P | Find, favorite, print |
+| Ctrl+J, Ctrl+Shift+B | Downloads, show/hide the favorites bar |
 | Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |
 | F12, Ctrl+Shift+I, Ctrl+U | DevTools, view source |
 | F11, Ctrl+, | Full screen, settings |
@@ -65,7 +70,9 @@ Open **Settings (⚙) → AI assistant**, choose a provider and model, and paste
 src/
   main/              Electron main process
     index.ts         app start-up, window
-    browser/tabs.ts  tabs (one WebContentsView per tab)
+    browser/tabs.ts  tabs (one WebContentsView per tab), session restore
+    browser/downloads.ts  downloads list + progress
+    passwords/       saved logins (encrypted with the OS keychain) + their IPC
     assistant.ts     the transparent overlay the assistant lives in
     privacy/         session hardening (permissions, GPC/DNT headers)
     ai/              AI providers: provider.ts (interface), claude.ts, index.ts (registry)
@@ -73,7 +80,8 @@ src/
     ipc.ts           messages between the UI and the main process
   preload/
     ui.ts            `window.raven` API for Raven's own UI
-    page.ts          runs inside every website: cookie-banner rejection
+    page.ts          runs inside every website and frame: cookie-banner rejection, password helper
+    passwords.ts     fill saved logins, offer to save after signing in
     consent/         rejection engine + rules
   renderer/
     chrome/          tab strip, toolbar, settings

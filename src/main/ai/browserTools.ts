@@ -1,4 +1,4 @@
-import type { WebContents } from 'electron'
+import type { WebContents, WebFrameMain } from 'electron'
 import { toUrl, type TabManager } from '../browser/tabs'
 
 /**
@@ -35,6 +35,9 @@ export interface Toolset {
 
 const TEXT_LIMIT = 6000
 const ELEMENT_LIMIT = 150
+/** Embedded frames (forms, consent dialogs, widgets) read per read_page, and their text cap. */
+const FRAME_LIMIT = 6
+const FRAME_TEXT_LIMIT = 1500
 
 const obj = (properties: Record<string, unknown>, required: string[] = []): ToolDef['input_schema'] => ({
   type: 'object',
@@ -58,7 +61,7 @@ const DEFINITIONS: ToolDef[] = [
   {
     name: 'read_page',
     description:
-      'Read the current page: its text plus a numbered list of interactive elements [ref]. Call this before click/type, and again after the page changes; refs from older reads are invalid.',
+      'Read the current page: its text plus a numbered list of interactive elements [ref], including those inside embedded frames. Call this before click/type, and again after the page changes; refs from older reads are invalid.',
     input_schema: obj({})
   },
   {
@@ -136,9 +139,12 @@ function validate(name: string, i: Record<string, unknown>): string | null {
 
 const WORLD = 1987
 
-/** Numbers every visible interactive element (data-raven-ref) and returns a compact snapshot. */
-const SNAPSHOT = `(() => {
-  const TEXT_LIMIT = ${TEXT_LIMIT}, ELEMENT_LIMIT = ${ELEMENT_LIMIT};
+/**
+ * Numbers every visible interactive element (data-raven-ref) and returns a
+ * compact snapshot. Refs start after `start`, so frames continue the numbering.
+ */
+const snapshot = (start: number, textLimit: number, elementLimit: number): string => `(() => {
+  const START = ${start}, TEXT_LIMIT = ${textLimit}, ELEMENT_LIMIT = ${elementLimit};
   for (const el of document.querySelectorAll('[data-raven-ref]')) el.removeAttribute('data-raven-ref');
   const clean = (s, n = 80) => (s || '').replace(/\\s+/g, ' ').trim().slice(0, n);
   const visible = (el) => {
@@ -163,7 +169,7 @@ const SNAPSHOT = `(() => {
     if (!visible(el)) continue;
     total++;
     if (n >= ELEMENT_LIMIT) continue;
-    const ref = ++n;
+    const ref = START + ++n;
     el.setAttribute('data-raven-ref', String(ref));
     const tag = el.tagName.toLowerCase();
     const role = el.getAttribute('role');
@@ -186,7 +192,74 @@ const SNAPSHOT = `(() => {
   let text = (document.body ? document.body.innerText : '').replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();
   const cut = text.length > TEXT_LIMIT;
   if (cut) text = text.slice(0, TEXT_LIMIT);
-  return { text, cut, lines, more: total - n, scroll: Math.round(scrollY), height: document.documentElement.scrollHeight, viewport: innerHeight };
+  return { text, cut, lines, count: n, more: total - n, scroll: Math.round(scrollY), height: document.documentElement.scrollHeight, viewport: innerHeight };
+})()`
+
+interface Snapshot {
+  text: string
+  cut: boolean
+  lines: string[]
+  count: number
+  more: number
+  scroll: number
+  height: number
+  viewport: number
+}
+
+const findRef = (ref: number): string => `const el = document.querySelector('[data-raven-ref="${ref}"]');
+  if (!el) return { error: 'No element [${ref}]. The page may have changed: call read_page again.' };`
+
+const selectOption = (ref: number, option: string): string => `(() => {
+  const el = document.querySelector('[data-raven-ref="${ref}"]');
+  if (!el || el.tagName !== 'SELECT') return { error: 'Element [${ref}] is not a <select>. For custom dropdowns, click it and then click the option.' };
+  const want = ${JSON.stringify(option.toLowerCase())};
+  const opt = [...el.options].find((o) => o.text.trim().toLowerCase() === want || o.value.toLowerCase() === want)
+    || [...el.options].find((o) => o.text.toLowerCase().includes(want));
+  if (!opt) return { error: 'No option matching ' + JSON.stringify(want) };
+  el.value = opt.value;
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  return { chosen: opt.text.trim() };
+})()`
+
+/**
+ * Inside an iframe, mouse and keyboard input can't be aimed from outside (the
+ * frame's position on screen isn't known), so these act on the element itself.
+ */
+const frameClick = (ref: number): string => `(() => {
+  ${findRef(ref)}
+  el.scrollIntoView({ block: 'center', inline: 'center' });
+  if (typeof el.focus === 'function') el.focus();
+  const opts = { bubbles: true, cancelable: true, composed: true, view: window, button: 0 };
+  el.dispatchEvent(new PointerEvent('pointerdown', opts));
+  el.dispatchEvent(new MouseEvent('mousedown', opts));
+  el.dispatchEvent(new PointerEvent('pointerup', opts));
+  el.dispatchEvent(new MouseEvent('mouseup', opts));
+  el.click();
+  return { label: ((el.innerText || el.value || el.getAttribute('aria-label') || '') + '').trim().slice(0, 40) };
+})()`
+
+const frameType = (ref: number, text: string, submit: boolean): string => `(() => {
+  ${findRef(ref)}
+  const text = ${JSON.stringify(text)};
+  el.scrollIntoView({ block: 'center' });
+  el.focus();
+  if (el.isContentEditable) document.execCommand('selectAll');
+  else if (typeof el.select === 'function') el.select();
+  const ok = text ? document.execCommand('insertText', false, text) : document.execCommand('delete');
+  if (!el.isContentEditable && (!ok || el.value !== text)) {
+    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, text);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+  if (${submit}) {
+    const key = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true };
+    const go = el.dispatchEvent(new KeyboardEvent('keydown', key));
+    el.dispatchEvent(new KeyboardEvent('keyup', key));
+    if (go && el.form) el.form.requestSubmit();
+  }
+  return {};
 })()`
 
 const locate = (ref: number, prepare: string): string => `(() => {
@@ -213,6 +286,45 @@ export function browserToolset(tabs: TabManager): Toolset {
   }
   const run = <T>(wc: WebContents, code: string): Promise<T> =>
     wc.executeJavaScriptInIsolatedWorld(WORLD, [{ code }]) as Promise<T>
+
+  /** Refs from the latest read_page that live inside an iframe. */
+  const frameRefs = new Map<number, WebFrameMain>()
+
+  const frameFor = (ref: number): WebFrameMain | undefined => {
+    const frame = frameRefs.get(ref)
+    if (frame?.isDestroyed() || frame?.detached) throw new Error('That frame is gone. Call read_page again.')
+    return frame
+  }
+
+  // Frames are reached through the page's main world (Electron can't target an
+  // isolated world in a subframe). Their content is untrusted like any page text.
+  const runInFrame = <T>(frame: WebFrameMain, code: string): Promise<T> =>
+    withTimeout(frame.executeJavaScript(code, true) as Promise<T>, 3000)
+
+  /** Snapshot of the visible frames inside the page, numbered after the page's own refs. */
+  const readFrames = async (wc: WebContents, firstRef: number): Promise<string[]> => {
+    const parts: string[] = []
+    let next = firstRef
+    for (const frame of wc.mainFrame.framesInSubtree) {
+      if (parts.length >= FRAME_LIMIT || next >= ELEMENT_LIMIT) break
+      if (!frame.parent || frame.isDestroyed() || frame.detached || !/^https?:/i.test(frame.url)) continue
+      let f: Snapshot
+      try {
+        f = await runInFrame<Snapshot>(frame, snapshot(next, FRAME_TEXT_LIMIT, ELEMENT_LIMIT - next))
+      } catch {
+        continue
+      }
+      // Hidden frames (trackers, ad slots) have no visible text or elements.
+      if (!f || (!f.count && !f.text)) continue
+      for (let ref = next + 1; ref <= next + f.count; ref++) frameRefs.set(ref, frame)
+      next += f.count
+      parts.push(
+        `FRAME ${host(frame.url)}${f.cut ? ` (text cut at ${FRAME_TEXT_LIMIT} chars)` : ''}:\n${f.text || '(no text)'}\n` +
+          `ELEMENTS:\n${f.lines.join('\n') || '(none)'}`
+      )
+    }
+    return parts
+  }
 
   const summary = (wc: WebContents): string => `Now on "${wc.getTitle()}" (${wc.getURL().slice(0, 200)})`
 
@@ -290,24 +402,25 @@ export function browserToolset(tabs: TabManager): Toolset {
           }
           case 'read_page': {
             const wc = page()
-            const s = await run<{
-              text: string
-              cut: boolean
-              lines: string[]
-              more: number
-              scroll: number
-              height: number
-              viewport: number
-            }>(wc, SNAPSHOT)
+            frameRefs.clear()
+            const s = await run<Snapshot>(wc, snapshot(0, TEXT_LIMIT, ELEMENT_LIMIT))
             const parts = [
               `${summary(wc)}. Scrolled ${s.scroll}px of ${s.height}px (screen ${s.viewport}px).`,
               `TEXT${s.cut ? ` (first ${TEXT_LIMIT} chars)` : ''}:\n${s.text || '(none)'}`,
               `ELEMENTS:\n${s.lines.join('\n') || '(none)'}${s.more > 0 ? `\n…and ${s.more} more (scroll and read again)` : ''}`
             ]
+            parts.push(...(await readFrames(wc, s.count)))
             return { content: parts.join('\n\n') }
           }
           case 'click': {
             const wc = page()
+            const frame = frameFor(Number(input.ref))
+            if (frame) {
+              const r = await runInFrame<{ label?: string; error?: string }>(frame, frameClick(Number(input.ref)))
+              if (r.error) return { content: r.error, isError: true }
+              await settle(wc)
+              return { content: `Clicked [${input.ref}] "${r.label}" (in a frame). ${summary(wc)}` }
+            }
             const at = await run<Located>(wc, locate(Number(input.ref), ''))
             if (at.error) return { content: at.error, isError: true }
             await sleep(150)
@@ -317,6 +430,13 @@ export function browserToolset(tabs: TabManager): Toolset {
           }
           case 'type_text': {
             const wc = page()
+            const frame = frameFor(Number(input.ref))
+            if (frame) {
+              const r = await runInFrame<{ error?: string }>(frame, frameType(Number(input.ref), String(input.text), !!input.submit))
+              if (r.error) return { content: r.error, isError: true }
+              if (input.submit) await settle(wc)
+              return { content: `Typed into [${input.ref}] (in a frame).${input.submit ? ` Pressed Enter. ${summary(wc)}` : ''}` }
+            }
             const at = await run<Located>(
               wc,
               locate(
@@ -340,22 +460,11 @@ export function browserToolset(tabs: TabManager): Toolset {
           }
           case 'select_option': {
             const wc = page()
-            const want = JSON.stringify(String(input.option).toLowerCase())
-            const result = await run<{ error?: string; chosen?: string }>(
-              wc,
-              `(() => {
-                const el = document.querySelector('[data-raven-ref="${Number(input.ref)}"]');
-                if (!el || el.tagName !== 'SELECT') return { error: 'Element [${Number(input.ref)}] is not a <select>. For custom dropdowns, click it and then click the option.' };
-                const want = ${want};
-                const opt = [...el.options].find((o) => o.text.trim().toLowerCase() === want || o.value.toLowerCase() === want)
-                  || [...el.options].find((o) => o.text.toLowerCase().includes(want));
-                if (!opt) return { error: 'No option matching ' + want };
-                el.value = opt.value;
-                el.dispatchEvent(new Event('input', { bubbles: true }));
-                el.dispatchEvent(new Event('change', { bubbles: true }));
-                return { chosen: opt.text.trim() };
-              })()`
-            )
+            const code = selectOption(Number(input.ref), String(input.option))
+            const frame = frameFor(Number(input.ref))
+            const result = frame
+              ? await runInFrame<{ error?: string; chosen?: string }>(frame, code)
+              : await run<{ error?: string; chosen?: string }>(wc, code)
             if (result.error) return { content: result.error, isError: true }
             return { content: `Selected "${result.chosen}" in [${input.ref}].` }
           }
@@ -390,6 +499,10 @@ export function browserToolset(tabs: TabManager): Toolset {
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([promise, sleep(ms).then(() => Promise.reject(new Error('The frame did not answer.')))])
+}
 
 function waitForLoad(wc: WebContents, timeout: number): Promise<void> {
   if (!wc.isLoading()) return Promise.resolve()

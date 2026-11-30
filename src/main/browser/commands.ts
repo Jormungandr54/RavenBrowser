@@ -30,6 +30,11 @@ export function toggleFavorite(ctx: Ctx): void {
   })
 }
 
+/** Ctrl+Shift+B: show or hide favorites under the toolbar. */
+export function toggleBookmarksBar(): void {
+  settingsStore().update({ bookmarksBar: !settingsStore().get().bookmarksBar })
+}
+
 /**
  * Browser keyboard shortcuts, handled in the main process so they work
  * wherever focus is: in a page, the toolbar or the assistant.
@@ -86,6 +91,8 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
     if (key === 'F12' || (mod && input.shift && (key === 'i' || key === 'j' || key === 'c')))
       return run(() => id !== null && ctx.tabs.toggleDevTools(id))
     if (mod && !input.shift && key === 'u') return run(() => id !== null && void ctx.tabs.viewSource(id))
+    if (mod && input.shift && key === 'b') return run(() => toggleBookmarksBar())
+    if (mod && !input.shift && key === 'j') return run(() => sendChromeCommand(ctx, 'downloads'))
     if (mod && key === 'd') return run(() => toggleFavorite(ctx))
     if (mod && key === 'p') return run(() => page?.print())
     if (key === 'F11') return run(() => ctx.win.setFullScreen(!ctx.win.isFullScreen()))
@@ -100,14 +107,23 @@ export function showMainMenu(ctx: Ctx): void {
     { label: 'New tab', accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
     { label: 'Reopen closed tab', accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
     { type: 'separator' },
+    { label: 'Downloads', accelerator: `${mod}+J`, click: () => sendChromeCommand(ctx, 'downloads') },
+    { label: 'Passwords', click: () => sendChromeCommand(ctx, 'passwords') },
     { label: 'Accounts', click: () => sendChromeCommand(ctx, 'accounts') },
     { label: 'Extensions', click: () => sendChromeCommand(ctx, 'extensions') },
     { label: 'Settings', accelerator: `${mod}+,`, click: () => sendChromeCommand(ctx, 'settings') },
     { type: 'separator' },
+    {
+      label: 'Show bookmarks bar',
+      type: 'checkbox',
+      checked: settingsStore().get().bookmarksBar,
+      accelerator: `${mod}+Shift+B`,
+      click: () => toggleBookmarksBar()
+    },
     { label: 'Find in page…', accelerator: `${mod}+F`, click: () => sendChromeCommand(ctx, 'find') },
     { label: 'Print…', accelerator: `${mod}+P`, click: () => id !== null && ctx.tabs.get(id)?.webContents.print() },
     { label: 'Developer tools', accelerator: 'F12', click: () => id !== null && ctx.tabs.toggleDevTools(id) },
-    { label: 'Call Raven', accelerator: 'Ctrl+Alt+C', click: () => ctx.assistant.toggle() }
+    { label: 'Call Raven (AltGr+C)', click: () => ctx.assistant.toggle() }
   ]).popup({ window: ctx.win })
 }
 

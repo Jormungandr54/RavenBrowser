@@ -1,8 +1,10 @@
 body { overflow: hidden; user-select: none; }
 
-#chrome { height: 84px; display: flex; flex-direction: column; background: var(--surface-2); border-bottom: 1px solid var(--border); }
+/* --chrome-h is the measured height of #chrome (tab strip + toolbar + bars), set by main.ts. */
+:root { --chrome-h: 84px; }
+#chrome { display: flex; flex-direction: column; background: var(--surface-2); border-bottom: 1px solid var(--border); }
 
-#tabstrip { height: 38px; display: flex; align-items: flex-end; gap: 4px; padding: 0 8px; -webkit-app-region: drag; }
+#tabstrip { height: 38px; flex: none; display: flex; align-items: flex-end; gap: 4px; padding: 0 8px; -webkit-app-region: drag; }
 #tabs { display: flex; gap: 2px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .tab {
   -webkit-app-region: no-drag;
@@ -19,7 +21,7 @@ body { overflow: hidden; user-select: none; }
 .tab .close { width: 20px; height: 20px; font-size: 11px; }
 @keyframes pulse { to { opacity: 0.3; } }
 
-#toolbar { height: 46px; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--surface); }
+#toolbar { height: 45px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--surface); }
 #address-form { flex: 1; }
 #address {
   width: 100%; height: 32px; padding: 0 14px; border-radius: 16px;
@@ -37,7 +39,7 @@ button.icon:hover { background: var(--surface-2); }
 button.icon:disabled { opacity: 0.35; cursor: default; background: transparent; }
 
 /* Hub (settings / accounts / extensions) covers the window below the toolbar; the page view is hidden meanwhile. */
-#hub { position: fixed; inset: 84px 0 0 0; display: flex; background: var(--bg); user-select: text; }
+#hub { position: fixed; inset: var(--chrome-h) 0 0 0; display: flex; background: var(--bg); user-select: text; }
 #hub[hidden] { display: none; }
 .hub-nav { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 20px 10px; border-right: 1px solid var(--border); background: var(--surface); }
 .hub-nav button { text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13.5px; }
@@ -80,7 +82,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .switch input:checked + span::before { transform: translateX(16px); }
 
 /* Start page / work center */
-#newtab { position: fixed; inset: 84px 0 0 0; overflow: auto; background: var(--bg); user-select: none; }
+#newtab { position: fixed; inset: var(--chrome-h) 0 0 0; overflow: auto; background: var(--bg); user-select: none; }
 .start { max-width: 980px; margin: 0 auto; padding: 7vh 20px 64px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .start-head { text-align: center; }
 #clock { font-size: 52px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
@@ -144,7 +146,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
   background: var(--bg); font-size: 11px; cursor: pointer;
 }
 
-/* Find bar floats over the right end of the toolbar (the page view starts below 84px). */
+/* Find bar floats over the right end of the toolbar (the page view starts below #chrome). */
 #findbar {
   position: fixed; top: 41px; right: 8px; height: 40px; display: flex; align-items: center; gap: 4px;
   padding: 0 4px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
@@ -156,3 +158,49 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 #find-count { min-width: 48px; color: var(--muted); font-size: 12px; text-align: center; }
 
 
+
+/* Favorites bar under the toolbar */
+#bookmarks { height: 30px; flex: none; display: flex; align-items: center; gap: 2px; padding: 0 8px 4px; background: var(--surface); overflow: hidden; }
+#bookmarks[hidden] { display: none; }
+#bookmarks a {
+  display: flex; align-items: center; gap: 6px; max-width: 180px; height: 24px; padding: 0 8px; border-radius: 6px;
+  color: var(--text); text-decoration: none; font-size: 12px; flex: none;
+}
+#bookmarks a:hover { background: var(--surface-2); }
+#bookmarks a img, #bookmarks a .dot { width: 14px; height: 14px; flex: none; border-radius: 3px; }
+#bookmarks a .dot { display: grid; place-items: center; background: var(--surface-2); color: var(--accent); font-size: 9px; font-weight: 700; }
+#bookmarks a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#bookmarks .empty { color: var(--muted); font-size: 12px; padding: 0 6px; }
+
+/* "Save password?" bar */
+#infobar {
+  height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-top: 1px solid var(--border);
+}
+#infobar[hidden] { display: none; }
+#infobar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#infobar button:not(.icon) { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+#infobar button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+
+/* Downloads button: a ring shows the progress of running downloads */
+#downloads-btn { position: relative; }
+#downloads-btn[hidden] { display: none; }
+#downloads-btn .ring {
+  position: absolute; inset: 5px; border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 1turn), transparent 0);
+  -webkit-mask: radial-gradient(circle, transparent 9px, #000 9.5px);
+  mask: radial-gradient(circle, transparent 9px, #000 9.5px);
+}
+#downloads-btn .arrow { position: relative; }
+#downloads-btn.done .arrow { color: var(--accent); animation: bump 0.5s 2; }
+@keyframes bump { 50% { transform: translateY(3px); } }
+
+/* Downloads + passwords panels */
+.list .actions { display: flex; gap: 6px; flex: none; }
+.list .bar { height: 4px; margin-top: 6px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+.list .bar span { display: block; height: 100%; background: var(--accent); }
+.list .gone .title { text-decoration: line-through; color: var(--muted); }
+.list code { font: 12px ui-monospace, Consolas, monospace; user-select: all; }
+.panel .warn { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #e5a000 14%, transparent); }
+.panel .warn[hidden] { display: none; }
+#pw-search { width: 100%; margin: 10px 0; }

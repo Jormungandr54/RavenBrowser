@@ -1,14 +1,24 @@
 import { dialog, ipcMain, type BrowserWindow, type WebContents } from 'electron'
 import Anthropic from '@anthropic-ai/sdk'
-import { type AssistantMode, type ChatEvent, type ChatOptions, type Favorite, IPC, type Settings } from '@shared/types'
+import {
+  type AssistantMode,
+  type ChatEvent,
+  type ChatOptions,
+  type DownloadAction,
+  type Favorite,
+  IPC,
+  type Settings
+} from '@shared/types'
 import { chat, listProviders, resetConversations } from './ai'
 import { browserToolset } from './ai/browserTools'
 import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
 import type { AssistantOverlay } from './assistant'
 import { listAccounts, signOut } from './browser/accounts'
 import { showMainMenu, toggleFavorite } from './browser/commands'
+import { downloads } from './browser/downloads'
 import { history } from './browser/history'
 import type { ExtensionManager } from './extensions/manager'
+import { registerPasswordIpc } from './passwords/ipc'
 import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
@@ -62,6 +72,18 @@ export function registerIpc(opts: {
   handle(IPC.historyList, (limit?: number) => history().list(limit))
   handle(IPC.historyClear, () => history().clear())
 
+  // ---- downloads
+  handle(IPC.downloadsList, () => downloads().all())
+  handle(IPC.downloadsAction, (id: string, action: DownloadAction) => downloads().act(id, action))
+  opts.onDispose(
+    downloads().onChange((list) => {
+      if (!opts.win.isDestroyed()) opts.win.webContents.send(IPC.downloadsChanged, list)
+    })
+  )
+
+  // ---- passwords
+  registerPasswordIpc({ handle, chrome: () => (opts.win.isDestroyed() ? undefined : opts.win.webContents) })
+
   // ---- accounts (signed-in sites)
   handle(IPC.accountsList, () => listAccounts(browsingSession()))
   handle(IPC.accountsSignOut, (site: string) => signOut(browsingSession(), site))
@@ -105,6 +127,7 @@ export function registerIpc(opts: {
   handle(IPC.assistantLeave, () => assistant.leave())
   handle(IPC.chromePanel, (open: boolean) => tabs.setPanelOpen(open))
   handle(IPC.chromeMenu, () => showMainMenu(ctx))
+  handle(IPC.chromeHeight, (px: number) => tabs.setChromeHeight(px))
   handle(IPC.assistantAskFromUi, (text: string) => assistant.ask(text))
 
   // ---- AI

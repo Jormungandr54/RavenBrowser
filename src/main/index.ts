@@ -1,7 +1,7 @@
 import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
 import { AssistantOverlay } from './assistant'
 import { attachContextMenu, attachShortcuts } from './browser/commands'
-import { TabManager, toUrl } from './browser/tabs'
+import { loadSavedSession, TabManager, toUrl } from './browser/tabs'
 import type { ElectronChromeExtensions } from 'electron-chrome-extensions'
 import { setupChromeExtensions } from './extensions/chromeApi'
 import { ExtensionManager } from './extensions/manager'
@@ -12,6 +12,19 @@ import { settingsStore } from './settings/store'
 
 // One window per app instance; a second launch focuses the existing one.
 if (!app.requestSingleInstanceLock()) app.quit()
+
+// Chromium only uses the Linux keychain on desktops it recognizes (GNOME, KDE,
+// XFCE…). On others, like Hyprland or Sway, it silently falls back to a fixed
+// key, which would leave saved passwords and API keys unprotected. Outside KDE
+// (kwallet), ask for the Secret Service (gnome-keyring, KeePassXC…) unless the
+// user picked a store with --password-store.
+if (
+  process.platform === 'linux' &&
+  !app.commandLine.hasSwitch('password-store') &&
+  !/kde/i.test(process.env.XDG_CURRENT_DESKTOP ?? '')
+) {
+  app.commandLine.appendSwitch('password-store', 'gnome-libsecret')
+}
 
 function applyTheme(): void {
   nativeTheme.themeSource = settingsStore().get().theme
@@ -41,6 +54,7 @@ function createWindow(): void {
   const tabs = new TabManager(win)
   const assistant = new AssistantOverlay(win)
   tabs.onTopViews = () => assistant.raise()
+  assistant.chromeHeight = () => tabs.chromeHeight
   const ctx = { win, tabs, assistant }
   tabs.onNewContents = (wc) => {
     attachShortcuts(wc, ctx)
@@ -74,8 +88,12 @@ function createWindow(): void {
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
-  const home = settingsStore().get().homepage
-  void loadUiPage(win.webContents, 'chrome').then(() => tabs.create(home ? toUrl(home) : undefined))
+  const { homepage: home, startup } = settingsStore().get()
+  const saved = startup === 'restore' ? loadSavedSession() : undefined
+  void loadUiPage(win.webContents, 'chrome').then(() => {
+    if (saved) tabs.restore(saved)
+    else tabs.create(home ? toUrl(home) : undefined)
+  })
 
   app.on('second-instance', () => {
     if (win.isMinimized()) win.restore()

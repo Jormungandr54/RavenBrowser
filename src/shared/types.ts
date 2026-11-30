@@ -81,6 +81,20 @@ export interface Settings {
     visible: boolean
     corner: 'bottom-right' | 'bottom-left'
   }
+  /** What to open when Raven starts: the start page, or the tabs from last time. */
+  startup: 'newtab' | 'restore'
+  /** Show favorites in a bar under the toolbar. */
+  bookmarksBar: boolean
+  downloads: {
+    /** Ask where to save each file; otherwise save to the Downloads folder. */
+    askWhereToSave: boolean
+  }
+  passwords: {
+    /** Offer to save passwords after signing in. */
+    offerToSave: boolean
+    /** Origins where Raven never offers to save. */
+    neverSave: string[]
+  }
 }
 
 export const SETTINGS_VERSION = 2
@@ -108,7 +122,11 @@ export const DEFAULT_SETTINGS: Settings = {
     replyLength: 'normal',
     memory: 12
   },
-  assistant: { visible: true, corner: 'bottom-right' }
+  assistant: { visible: true, corner: 'bottom-right' },
+  startup: 'restore',
+  bookmarksBar: false,
+  downloads: { askWhereToSave: false },
+  passwords: { offerToSave: true, neverSave: [] }
 }
 
 export interface TabInfo {
@@ -171,7 +189,46 @@ export interface FindResult {
 }
 
 /** Commands the main process asks the chrome UI to perform (from shortcuts/menus). */
-export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'accounts' | 'extensions'
+export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'accounts' | 'extensions' | 'downloads' | 'passwords'
+
+export type DownloadState = 'progressing' | 'paused' | 'completed' | 'cancelled' | 'interrupted'
+
+export interface DownloadInfo {
+  id: string
+  filename: string
+  url: string
+  /** Where the file is (or will be) saved. */
+  path: string
+  state: DownloadState
+  received: number
+  /** 0 when the size is unknown. */
+  total: number
+  /** ms since epoch. */
+  started: number
+}
+
+/** A saved login. The password itself is only sent to Raven's UI when you ask to see it. */
+export interface SavedPassword {
+  id: string
+  origin: string
+  username: string
+  created: number
+  lastUsed?: number
+}
+
+export interface PasswordsInfo {
+  entries: SavedPassword[]
+  /** False when the OS has no real keychain (Linux without gnome-keyring/kwallet): saving is off. */
+  secure: boolean
+}
+
+/** A login the user just submitted, waiting for "Save password?". */
+export interface PasswordOffer {
+  host: string
+  username: string
+  /** True when a saved password for this login exists and would be replaced. */
+  update: boolean
+}
 
 export interface HistoryEntry {
   url: string
@@ -242,6 +299,20 @@ export const IPC = {
   extensionsLoadFolder: 'extensions:load-folder',
   extensionsSetEnabled: 'extensions:set-enabled',
   extensionsRemove: 'extensions:remove',
+  // downloads
+  downloadsList: 'downloads:list',
+  downloadsChanged: 'downloads:changed',
+  downloadsAction: 'downloads:action',
+  // passwords (Raven's UI)
+  passwordsList: 'passwords:list',
+  passwordsReveal: 'passwords:reveal',
+  passwordsRemove: 'passwords:remove',
+  passwordsOffer: 'passwords:offer',
+  passwordsDecide: 'passwords:decide',
+  // passwords (page preload -> main; the origin always comes from the sending frame)
+  pagePasswordsQuery: 'page-passwords:query',
+  pagePasswordsFill: 'page-passwords:fill',
+  pagePasswordsSubmitted: 'page-passwords:submitted',
   // favorites
   favoritesToggle: 'favorites:toggle',
   favoritesAdd: 'favorites:add',
@@ -271,6 +342,8 @@ export const IPC = {
   chromeCommand: 'chrome:command',
   /** chrome -> main: show the ⋮ menu. */
   chromeMenu: 'chrome:menu',
+  /** chrome -> main: the tab strip + toolbar (+ bars) is now this many px tall. */
+  chromeHeight: 'chrome:height',
   /** chrome -> main: open the assistant with a question (from the start page). */
   assistantAskFromUi: 'assistant:ask-from-ui',
   // cookie rejection (page preload -> main)
@@ -281,5 +354,11 @@ export const IPC = {
 /** collapsed = just the character, bubble = character + speech bubble, expanded = chat open. */
 export type AssistantMode = 'collapsed' | 'bubble' | 'expanded'
 
-/** Height in px of the tab strip + toolbar drawn by the chrome UI. */
+/**
+ * Height in px of the tab strip + toolbar drawn by the chrome UI. Bars under
+ * the toolbar (bookmarks, "save password?") make it taller: the chrome UI
+ * measures itself and reports the real height (IPC.chromeHeight).
+ */
 export const CHROME_HEIGHT = 84
+
+export type DownloadAction = 'open' | 'show' | 'pause' | 'resume' | 'cancel' | 'remove' | 'clear'

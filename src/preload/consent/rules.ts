@@ -7,6 +7,9 @@
  * 2. Generic heuristics (engine.ts) using REJECT_WORDS for banners that
  *    don't come from a known platform.
  *
+ * Rules run in the page and in every iframe, so a rule for a banner drawn in
+ * a frame just uses selectors from inside that frame.
+ *
  * To add a site: add a rule here, keep selectors specific, and test it with
  * `npm run dev`.
  */
@@ -37,7 +40,11 @@ export const CMP_RULES: CmpRule[] = [
   { name: 'Osano', detect: '.osano-cm-window', steps: ['.osano-cm-denyAll, .osano-cm-deny'] },
   { name: 'TrustArc', detect: '#truste-consent-track', steps: ['#truste-consent-required'] },
   { name: 'Klaro', detect: '.klaro .cookie-notice', steps: ['.klaro .cn-decline'] },
-  { name: 'Sourcepoint', detect: 'div[id^="sp_message_container_"]', steps: [] /* TODO: banner lives in an iframe; needs subframe support */ }
+  // Sourcepoint draws its banner in an iframe; the page preload also runs in
+  // frames, so this rule matches inside that frame. Choice type 13 = "Reject all"
+  // (11 is "Accept all", never clicked). Banners without a first-layer reject
+  // button fall through to the text matcher.
+  { name: 'Sourcepoint', detect: '.sp_choice_type_13, .sp_choice_type_REJECT_ALL', steps: ['.sp_choice_type_13, .sp_choice_type_REJECT_ALL'] }
 ]
 
 /** Button texts that mean "reject" / "only necessary", across languages. Lowercase. */

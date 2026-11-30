@@ -20,6 +20,8 @@ export class AssistantOverlay {
   private mode: AssistantMode = 'collapsed'
   /** Hidden for this session only (e.g. it left because no API key was set). */
   private away = false
+  /** Height of the browser's toolbar area; the overlay never covers it. */
+  chromeHeight: () => number = () => 84
 
   constructor(private readonly win: BrowserWindow) {
     this.view = new WebContentsView({
@@ -93,7 +95,7 @@ export class AssistantOverlay {
     const [winW, winH] = this.win.getContentSize()
     const size = SIZES[this.mode]
     const width = Math.min(size.width, winW - 2 * MARGIN)
-    const height = Math.min(size.height, winH - 84 - 2 * MARGIN)
+    const height = Math.min(size.height, winH - this.chromeHeight() - 2 * MARGIN)
     const left = settingsStore().get().assistant.corner === 'bottom-left'
     this.view.setBounds({
       x: left ? MARGIN : winW - width - MARGIN,

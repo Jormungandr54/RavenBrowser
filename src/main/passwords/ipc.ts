@@ -1,0 +1,88 @@
+import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type WebContents } from 'electron'
+import { IPC, type PasswordOffer, type PasswordsInfo } from '@shared/types'
+import { settingsStore } from '../settings/store'
+import { passwords } from './store'
+
+interface Pending {
+  origin: string
+  username: string
+  password: string
+}
+
+/**
+ * Password manager wiring.
+ *
+ * Websites (the page preload) can only: list the usernames saved for their own
+ * origin, ask for one login to be filled after the user clicks it, and report
+ * a submitted login. The origin always comes from the frame that sent the
+ * message, never from the message itself, so a site can't ask for another
+ * site's passwords.
+ */
+export function registerPasswordIpc(opts: {
+  /** Registers a handler that only Raven's own UI may call. */
+  handle: <A extends unknown[], R>(channel: string, fn: (...args: A) => R) => void
+  /** Raven's toolbar UI, which shows the "Save password?" bar. */
+  chrome: () => WebContents | undefined
+}): void {
+  const store = passwords()
+  const settings = settingsStore()
+  let pending: Pending | undefined
+
+  const offer = (o: PasswordOffer | null): void => {
+    const wc = opts.chrome()
+    if (wc && !wc.isDestroyed()) wc.send(IPC.passwordsOffer, o)
+  }
+
+  // ---- Raven's UI
+  opts.handle(IPC.passwordsList, async (): Promise<PasswordsInfo> => ({ entries: store.list(), secure: await store.isSecure() }))
+  opts.handle(IPC.passwordsReveal, (id: string) => store.reveal(id))
+  opts.handle(IPC.passwordsRemove, (id: string) => store.remove(id))
+  opts.handle(IPC.passwordsDecide, async (decision: 'save' | 'never' | 'dismiss') => {
+    const p = pending
+    pending = undefined
+    offer(null)
+    if (!p) return
+    if (decision === 'save') await store.save(p.origin, p.username, p.password)
+    if (decision === 'never') {
+      const { passwords: cfg } = settings.get()
+      if (!cfg.neverSave.includes(p.origin)) settings.update({ passwords: { ...cfg, neverSave: [...cfg.neverSave, p.origin] } })
+    }
+  })
+
+  // ---- websites (page preload)
+  const originOf = (event: IpcMainEvent | IpcMainInvokeEvent): string | undefined => {
+    const origin = event.senderFrame?.origin
+    return origin && /^https?:\/\//.test(origin) ? origin : undefined
+  }
+
+  ipcMain.handle(IPC.pagePasswordsQuery, (event) => {
+    const origin = originOf(event)
+    return origin ? store.forOrigin(origin).map((e) => ({ id: e.id, username: e.username })) : []
+  })
+
+  ipcMain.handle(IPC.pagePasswordsFill, async (event, id: unknown) => {
+    const origin = originOf(event)
+    const entry = typeof id === 'string' ? store.get(id) : undefined
+    if (!origin || !entry || entry.origin !== origin) return null
+    const password = await store.reveal(entry.id)
+    if (password === undefined) return null
+    store.markUsed(entry.id)
+    return { username: entry.username, password }
+  })
+
+  ipcMain.on(IPC.pagePasswordsSubmitted, (event, login: unknown) => {
+    void (async () => {
+      const origin = originOf(event)
+      if (!origin || typeof login !== 'object' || login === null) return
+      const { username, password } = login as Record<string, unknown>
+      if (typeof username !== 'string' || typeof password !== 'string') return
+      if (!password || password.length > 512 || username.length > 256) return
+      const { passwords: cfg } = settings.get()
+      if (!cfg.offerToSave || cfg.neverSave.includes(origin) || !(await store.isSecure())) return
+      const existing = store.find(origin, username)
+      if (existing && (await store.reveal(existing.id)) === password) return
+      pending = { origin, username, password }
+      offer({ host: new URL(origin).host, username, update: !!existing })
+    })()
+  })
+}

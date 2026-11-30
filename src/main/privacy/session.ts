@@ -1,4 +1,5 @@
 import { session, type Session } from 'electron'
+import { downloads } from '../browser/downloads'
 import { settingsStore } from '../settings/store'
 import { applyUserAgent, googleSignInHeaders } from './userAgent'
 
@@ -35,9 +36,6 @@ export function hardenSession(ses: Session): void {
     callback({ requestHeaders: headers })
   })
 
-  // Don't let pages start downloads silently; they still go to the default folder
-  // but the user will see them once the downloads UI exists.
-  ses.on('will-download', (_e, item) => {
-    item.setSaveDialogOptions({ title: 'Save file' })
-  })
+  // Downloads show up in the toolbar and the Downloads panel.
+  downloads().attach(ses)
 }
