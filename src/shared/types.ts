@@ -140,6 +140,8 @@ export interface AIProviderInfo {
 
 export type ChatEvent =
   | { requestId: string; type: 'delta'; text: string }
+  /** The assistant is doing something in the browser (opening a page, clicking…). */
+  | { requestId: string; type: 'action'; text: string }
   | { requestId: string; type: 'notice'; text: string }
   | { requestId: string; type: 'done'; usage?: TokenUsage }
   | { requestId: string; type: 'error'; message: string }
@@ -183,7 +185,12 @@ export const IPC = {
   aiReset: 'ai:reset',
   aiEvent: 'ai:event',
   // assistant overlay
-  assistantExpand: 'assistant:expand',
+  /** assistant -> main: resize the overlay for the character's current mode. */
+  assistantMode: 'assistant:mode',
+  /** assistant -> main: hide the character for this session (no API key). */
+  assistantLeave: 'assistant:leave',
+  /** main -> assistant: the character was summoned (AltGr+C) or shown again. */
+  assistantSummoned: 'assistant:summoned',
   /** main -> assistant: open the chat with this text ready to send. */
   assistantAsk: 'assistant:ask',
   // chrome UI
@@ -193,6 +200,9 @@ export const IPC = {
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'
 } as const
+
+/** collapsed = just the character, bubble = character + speech bubble, expanded = chat open. */
+export type AssistantMode = 'collapsed' | 'bubble' | 'expanded'
 
 /** Height in px of the tab strip + toolbar drawn by the chrome UI. */
 export const CHROME_HEIGHT = 84

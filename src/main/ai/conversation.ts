@@ -1,4 +1,7 @@
-import type { ChatMessage } from '@shared/types'
+import type Anthropic from '@anthropic-ai/sdk'
+
+type Message = Anthropic.Beta.Messages.BetaMessageParam
+type Block = Anthropic.Beta.Messages.BetaContentBlockParam
 
 export interface PageContext {
   url: string
@@ -8,51 +11,92 @@ export interface PageContext {
   text?: string
 }
 
-/** Longest page text we send. Longer pages are cut and the user is told. */
+/** Longest page text we send with a question. Longer pages are cut and the user is told. */
 export const PAGE_TEXT_LIMIT = 30_000
 
-/**
- * The conversation exactly as it was sent to the provider. Keeping the past
- * messages byte-identical is what lets the prompt cache reuse them, so old
- * turns are never rewritten; when memory is full, the oldest half is dropped
- * at once (one cache miss) instead of one message per turn (a miss every turn).
- */
-export class Conversation {
-  private messages: ChatMessage[] = []
-
-  reset(): void {
-    this.messages = []
-  }
-
-  /** Adds the user's message and returns the conversation to send. */
-  addUser(text: string, page: PageContext | undefined, memory: number): ChatMessage[] {
-    this.trim(memory)
-    this.messages.push({ role: 'user', content: withPage(text, page) })
-    return [...this.messages]
-  }
-
-  addAssistant(text: string): void {
-    this.messages.push({ role: 'assistant', content: text || '(no reply)' })
-  }
-
-  /** Remove the last user message (the request failed or was cancelled before any reply). */
-  dropLastUser(): void {
-    if (this.messages.at(-1)?.role === 'user') this.messages.pop()
-  }
-
-  private trim(memory: number): void {
-    if (memory <= 0 || this.messages.length < memory) return
-    let keep = Math.max(2, Math.floor(memory / 2))
-    if (keep % 2) keep-- // keep whole user/assistant pairs
-    this.messages = this.messages.slice(-keep)
-  }
-}
-
-function withPage(text: string, page: PageContext | undefined): string {
+/** Prepends a <page> block describing what the user is looking at. */
+export function withPage(text: string, page: PageContext | undefined): string {
   if (!page) return text
   const lines = [`<page url="${page.url}" title="${page.title.replace(/"/g, "'")}">`]
   if (page.selection) lines.push(`<selection>\n${page.selection}\n</selection>`)
   if (page.text) lines.push(`<content>\n${page.text}\n</content>`)
   lines.push('</page>', '', text)
   return lines.join('\n')
+}
+
+/**
+ * The Claude conversation exactly as sent, including thinking and tool blocks.
+ *
+ * Two rules keep it cheap and valid:
+ * - Append-only. Past messages stay byte-identical, so the prompt cache
+ *   reuses them, and Claude's thinking blocks (which are bound to the exact
+ *   history that produced them) stay valid.
+ * - When memory is full, the oldest half of the turns is dropped in one go
+ *   (one cache miss instead of one per turn). Dropping turns would invalidate
+ *   the remaining thinking blocks, so all thinking blocks are removed at the
+ *   same time, which the API allows.
+ */
+export class Conversation {
+  messages: Message[] = []
+  private signature = ''
+
+  reset(): void {
+    this.messages = []
+    this.signature = ''
+  }
+
+  /**
+   * Starts a user turn. `signature` identifies the model + system prompt; if
+   * it changed since the last turn, old thinking blocks can't be reused.
+   */
+  beginTurn(text: string, memory: number, signature: string): void {
+    if (this.signature && signature !== this.signature) this.stripThinking()
+    this.signature = signature
+    this.trim(memory)
+    const last = this.messages.at(-1)
+    // A previous turn may have ended on our tool results (stopped mid-task);
+    // add the new text to that same user message instead of a second one.
+    if (last?.role === 'user') {
+      const blocks: Block[] = typeof last.content === 'string' ? [{ type: 'text', text: last.content }] : [...last.content]
+      blocks.push({ type: 'text', text })
+      last.content = blocks
+    } else {
+      this.messages.push({ role: 'user', content: text })
+    }
+  }
+
+  append(message: Message): void {
+    this.messages.push(message)
+  }
+
+  /** Remove every thinking block (recovery if the API rejects a stale one). */
+  stripThinking(): void {
+    for (const m of this.messages) {
+      if (m.role !== 'assistant' || typeof m.content === 'string') continue
+      const kept = m.content.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking')
+      m.content = kept.length ? kept : [{ type: 'text', text: '…' }]
+    }
+  }
+
+  /** Index of each message that starts a turn (a user message that isn't only tool results). */
+  private turnStarts(): number[] {
+    const starts: number[] = []
+    this.messages.forEach((m, i) => {
+      if (m.role !== 'user') return
+      if (typeof m.content === 'string' || m.content.some((b) => b.type === 'text')) {
+        if (typeof m.content === 'string' || m.content[0]?.type !== 'tool_result') starts.push(i)
+      }
+    })
+    return starts
+  }
+
+  private trim(memory: number): void {
+    if (memory <= 0) return
+    const maxTurns = Math.max(1, Math.ceil(memory / 2))
+    const starts = this.turnStarts()
+    if (starts.length < maxTurns) return
+    const keepTurns = Math.max(1, Math.floor(maxTurns / 2))
+    this.messages = this.messages.slice(starts[starts.length - keepTurns])
+    this.stripThinking()
+  }
 }

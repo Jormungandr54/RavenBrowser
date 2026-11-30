@@ -1,20 +1,25 @@
 import { type BrowserWindow, WebContentsView } from 'electron'
-import { IPC } from '@shared/types'
+import { type AssistantMode, IPC } from '@shared/types'
 import { loadUiPage, preloadPath } from './paths'
 import { settingsStore } from './settings/store'
 
-const COLLAPSED = { width: 120, height: 120 }
-const EXPANDED = { width: 380, height: 560 }
+const SIZES: Record<AssistantMode, { width: number; height: number }> = {
+  collapsed: { width: 120, height: 124 },
+  bubble: { width: 340, height: 180 },
+  expanded: { width: 380, height: 580 }
+}
 const MARGIN = 12
 
 /**
  * The assistant lives in its own transparent view floating over the page in
- * the bottom corner. Today it shows a placeholder character; the 3D model
- * (e.g. three.js) will render inside src/renderer/assistant.
+ * the bottom corner. The view is only as big as what it shows, because even
+ * its transparent parts would block clicks on the page underneath.
  */
 export class AssistantOverlay {
   readonly view: WebContentsView
-  private expanded = false
+  private mode: AssistantMode = 'collapsed'
+  /** Hidden for this session only (e.g. it left because no API key was set). */
+  private away = false
 
   constructor(private readonly win: BrowserWindow) {
     this.view = new WebContentsView({
@@ -33,23 +38,52 @@ export class AssistantOverlay {
     this.raise()
   }
 
-  setExpanded(expanded: boolean): void {
-    this.expanded = expanded
+  private shown(): boolean {
+    return settingsStore().get().assistant.visible && !this.away
+  }
+
+  setMode(mode: AssistantMode): void {
+    this.mode = mode
     this.layout()
+  }
+
+  /** The character says goodbye and hides until AltGr+C or the next start. */
+  leave(): void {
+    this.away = true
+    this.raise()
+  }
+
+  /** AltGr+C: call the little one, or send it away. */
+  toggle(): void {
+    if (this.shown()) {
+      this.away = true
+      this.raise()
+      return
+    }
+    this.away = false
+    const { assistant } = settingsStore().get()
+    if (!assistant.visible) settingsStore().update({ assistant: { ...assistant, visible: true } })
+    this.raise()
+    this.view.webContents.send(IPC.assistantSummoned)
+    this.view.webContents.focus()
   }
 
   /** Open the chat and send a question (from the right-click menu). */
   ask(text: string, includePage = false): void {
-    if (!settingsStore().get().assistant.visible) settingsStore().update({ assistant: { ...settingsStore().get().assistant, visible: true } })
+    if (!this.shown()) {
+      this.away = false
+      const { assistant } = settingsStore().get()
+      if (!assistant.visible) settingsStore().update({ assistant: { ...assistant, visible: true } })
+    }
     this.raise()
-    this.setExpanded(true)
+    this.setMode('expanded')
     this.view.webContents.send(IPC.assistantAsk, { text, includePage })
     this.view.webContents.focus()
   }
 
   /** Put the overlay above the page views (call after a tab is raised). */
   raise(): void {
-    const { visible } = settingsStore().get().assistant
+    const visible = this.shown()
     if (visible) this.win.contentView.addChildView(this.view)
     this.view.setVisible(visible)
     this.layout()
@@ -57,13 +91,15 @@ export class AssistantOverlay {
 
   private layout(): void {
     const [winW, winH] = this.win.getContentSize()
-    const size = this.expanded ? EXPANDED : COLLAPSED
+    const size = SIZES[this.mode]
+    const width = Math.min(size.width, winW - 2 * MARGIN)
+    const height = Math.min(size.height, winH - 84 - 2 * MARGIN)
     const left = settingsStore().get().assistant.corner === 'bottom-left'
     this.view.setBounds({
-      x: left ? MARGIN : winW - size.width - MARGIN,
-      y: winH - size.height - MARGIN,
-      width: size.width,
-      height: size.height
+      x: left ? MARGIN : winW - width - MARGIN,
+      y: winH - height - MARGIN,
+      width,
+      height
     })
   }
 }

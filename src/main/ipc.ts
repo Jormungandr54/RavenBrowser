@@ -1,8 +1,9 @@
 import { ipcMain, type BrowserWindow, type WebContents } from 'electron'
 import Anthropic from '@anthropic-ai/sdk'
-import { type ChatEvent, type ChatOptions, type Favorite, IPC, type Settings } from '@shared/types'
-import { chat, listProviders } from './ai'
-import { Conversation, PAGE_TEXT_LIMIT, type PageContext } from './ai/conversation'
+import { type AssistantMode, type ChatEvent, type ChatOptions, type Favorite, IPC, type Settings } from '@shared/types'
+import { chat, listProviders, resetConversations } from './ai'
+import { browserToolset } from './ai/browserTools'
+import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
 import type { AssistantOverlay } from './assistant'
 import { toggleFavorite } from './browser/commands'
 import type { TabManager } from './browser/tabs'
@@ -73,18 +74,19 @@ export function registerIpc(opts: {
   )
 
   // ---- assistant overlay + chrome UI
-  handle(IPC.assistantExpand, (expanded: boolean) => assistant.setExpanded(expanded))
+  handle(IPC.assistantMode, (mode: AssistantMode) => assistant.setMode(mode))
+  handle(IPC.assistantLeave, () => assistant.leave())
   handle(IPC.chromePanel, (open: boolean) => tabs.setPanelOpen(open))
 
   // ---- AI
-  const conversation = new Conversation()
+  const tools = browserToolset(tabs)
   const running = new Map<string, AbortController>()
   handle(IPC.aiProviders, () => listProviders())
   handle(IPC.aiSetKey, (provider: string, key: string | null) => store.setApiKey(provider, key))
   handle(IPC.aiCancel, (requestId: string) => running.get(requestId)?.abort())
   handle(IPC.aiReset, () => {
     for (const c of running.values()) c.abort()
-    conversation.reset()
+    resetConversations()
   })
 
   handle(IPC.aiChat, async (requestId: string, text: string, options: ChatOptions) => {
@@ -105,26 +107,20 @@ export function registerIpc(opts: {
         text: `This page is long, so only its first ${PAGE_TEXT_LIMIT.toLocaleString()} characters were sent.`
       })
 
-    const messages = conversation.addUser(text, page?.context, ai.memory)
-    let streamed = ''
     try {
       const reply = await chat(ai.provider, {
         model: ai.model,
-        messages,
+        userText: withPage(text, page?.context),
         customInstructions: ai.customInstructions,
         replyLength: ai.replyLength,
+        memory: ai.memory,
+        tools,
         signal: controller.signal,
-        onDelta: (delta) => {
-          streamed += delta
-          send({ requestId, type: 'delta', text: delta })
-        }
+        onDelta: (delta) => send({ requestId, type: 'delta', text: delta }),
+        onAction: (line) => send({ requestId, type: 'action', text: line })
       })
-      conversation.addAssistant(reply.text)
       send({ requestId, type: 'done', usage: reply.usage })
     } catch (err) {
-      // Keep a partial reply (user pressed Stop mid-answer); otherwise forget the question.
-      if (streamed) conversation.addAssistant(streamed)
-      else conversation.dropLastUser()
       if (controller.signal.aborted || err instanceof Anthropic.APIUserAbortError) send({ requestId, type: 'done' })
       else send({ requestId, type: 'error', message: err instanceof Error ? err.message : String(err) })
     } finally {

@@ -46,6 +46,15 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
       fn()
     }
 
+    // AltGr+C (Option+C on macOS): call or send away the assistant.
+    // Windows reports AltGr as Ctrl+Alt; on Linux AltGr only changes the character
+    // typed (¢ or ©), so a non-letter coming from the C key means AltGr.
+    const altGr =
+      (input.control && input.alt) ||
+      (mac && input.alt) ||
+      (process.platform === 'linux' && !input.control && !input.meta && !/\p{L}/u.test(input.key) && input.key.length === 1)
+    if (input.code === 'KeyC' && altGr && !input.isAutoRepeat) return run(() => ctx.assistant.toggle())
+
     if (mod && !input.shift && key === 't') return run(() => ctx.tabs.create())
     if (mod && input.shift && key === 't') return run(() => ctx.tabs.reopenClosed())
     if (mod && !input.shift && (key === 'w' || key === 'F4')) return run(() => id !== null && ctx.tabs.close(id))

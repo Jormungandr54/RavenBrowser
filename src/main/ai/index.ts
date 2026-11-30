@@ -12,14 +12,15 @@ export function listProviders(): AIProviderInfo[] {
     id: p.id,
     name: p.name,
     models: p.models,
-    hasKey: Boolean(settingsStore().getApiKey(p.id))
+    hasKey: Boolean(settingsStore().getApiKey(p.id)) || p.hasAmbientKey()
   }))
 }
 
-export async function chat(
-  providerId: string,
-  req: ChatRequest
-): Promise<{ text: string; usage?: TokenUsage }> {
+export function resetConversations(): void {
+  for (const p of providers) p.reset()
+}
+
+export async function chat(providerId: string, req: ChatRequest): Promise<{ usage?: TokenUsage }> {
   const provider = providers.find((p) => p.id === providerId)
   if (!provider) throw new Error(`Unknown AI provider "${providerId}"`)
   try {

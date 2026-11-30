@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import {
   type AIProviderInfo,
+  type AssistantMode,
   type ChatEvent,
   type ChatOptions,
   type ChromeCommand,
@@ -61,7 +62,9 @@ const api = {
     onCommand: (fn: (c: ChromeCommand) => void) => subscribe(IPC.chromeCommand, fn)
   },
   assistant: {
-    setExpanded: (expanded: boolean): Promise<void> => ipcRenderer.invoke(IPC.assistantExpand, expanded),
+    setMode: (mode: AssistantMode): Promise<void> => ipcRenderer.invoke(IPC.assistantMode, mode),
+    leave: (): Promise<void> => ipcRenderer.invoke(IPC.assistantLeave),
+    onSummoned: (fn: () => void) => subscribe(IPC.assistantSummoned, fn),
     onAsk: (fn: (q: { text: string; includePage: boolean }) => void) => subscribe(IPC.assistantAsk, fn)
   }
 }

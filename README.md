@@ -18,7 +18,8 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Automatic cookie-banner rejection (known consent platforms + multilingual text matching) | ✅ first version |
 | AI assistant with switchable providers (Claude built in) | ✅ chat with page context |
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
-| Assistant character in the bottom corner, reacting to the chat | 🟡 placeholder with moods; 3D model planned |
+| Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll | ✅ |
+| Raven, a cute raven in the corner: greets you, reacts to the chat, falls asleep, leaves after 5 min with no API key | ✅ SVG; 3D model planned |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 
 ## Development
@@ -50,6 +51,7 @@ npm run dist       # installers for the current OS into dist/
 | Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |
 | F12, Ctrl+Shift+I, Ctrl+U | DevTools, view source |
 | F11, Ctrl+, | Full screen, settings |
+| AltGr+C (Option+C on macOS) | Call or send away Raven |
 
 ### AI setup
 

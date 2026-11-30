@@ -1,6 +1,14 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { TokenUsage } from '@shared/types'
+import { Conversation } from './conversation'
 import { type AIProvider, type ChatRequest, MAX_TOKENS, systemPrompt } from './provider'
+
+type BetaMessage = Anthropic.Beta.Messages.BetaMessage
+type ToolResultBlock = Anthropic.Beta.Messages.BetaToolResultBlockParam
+type ToolUseBlock = Anthropic.Beta.Messages.BetaToolUseBlock
+
+/** Most browser actions in one turn before the assistant stops and reports back. */
+const MAX_STEPS = 30
 
 export class ClaudeProvider implements AIProvider {
   readonly id = 'claude'
@@ -8,49 +16,126 @@ export class ClaudeProvider implements AIProvider {
   // Haiku is by far the cheapest; Opus is the most capable.
   readonly models = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2']
 
-  async chat(req: ChatRequest, apiKey: string | undefined): Promise<{ text: string; usage?: TokenUsage }> {
+  private conversation = new Conversation()
+
+  reset(): void {
+    this.conversation.reset()
+  }
+
+  hasAmbientKey(): boolean {
+    return Boolean(process.env['ANTHROPIC_API_KEY'] || process.env['ANTHROPIC_AUTH_TOKEN'])
+  }
+
+  async chat(req: ChatRequest, apiKey: string | undefined): Promise<{ usage?: TokenUsage }> {
     // With no saved key the SDK falls back to ANTHROPIC_API_KEY / `ant auth login`.
     const client = new Anthropic(apiKey ? { apiKey } : {})
+    const conv = this.conversation
+    const system = systemPrompt(req.replyLength, req.customInstructions)
+    conv.beginTurn(req.userText, req.memory, `${req.model}\n${system}`)
 
-    const stream = client.beta.messages.stream(
-      {
-        model: req.model,
-        max_tokens: MAX_TOKENS[req.replyLength],
-        system: systemPrompt(req.replyLength, req.customInstructions),
-        messages: req.messages.map((m) => ({ role: m.role, content: m.content })),
-        // Caches the conversation so far; the next turn re-reads it at ~10% of the price.
-        cache_control: { type: 'ephemeral' },
-        // Chat replies don't need deep reasoning: fewer thinking tokens.
-        output_config: { effort: 'low' },
-        // If the model declines for safety reasons, the API retries on a
-        // suitable fallback model inside the same request.
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default'
-      },
-      { signal: req.signal }
-    )
+    const tools = req.tools.definitions.map((t) => ({ ...t, eager_input_streaming: true }))
+    const usage: TokenUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+    let jsonRetries = 0
+    let thinkingRetried = false
 
-    stream.on('text', (text) => req.onDelta(text))
-    const message = await stream.finalMessage()
+    for (let step = 0; step < MAX_STEPS; step++) {
+      if (req.signal.aborted) return { usage }
 
-    let text = message.content.map((b) => (b.type === 'text' ? b.text : '')).join('')
-    const append = (note: string): void => {
-      text += note
-      req.onDelta(note)
-    }
-    if (message.stop_reason === 'refusal') append("\n\n_I can't help with that one._")
-    else if (message.stop_reason === 'max_tokens')
-      append('\n\n_(reply cut off: it hit the length limit. Choose a longer reply length in Settings.)_')
+      const stream = client.beta.messages.stream(
+        {
+          model: req.model,
+          max_tokens: MAX_TOKENS[req.replyLength],
+          system,
+          tools,
+          messages: conv.messages,
+          // Caches tools + system + conversation; the next request re-reads them at ~10% of the price.
+          cache_control: { type: 'ephemeral' },
+          // Chat and simple browsing don't need deep reasoning: fewer thinking tokens.
+          output_config: { effort: 'low' },
+          // Once the conversation is big, old page reads are cleared server-side
+          // (in chunks, so the cache isn't invalidated every turn).
+          context_management: {
+            edits: [
+              {
+                type: 'clear_tool_uses_20250919',
+                trigger: { type: 'input_tokens', value: 30_000 },
+                keep: { type: 'tool_uses', value: 3 },
+                clear_at_least: { type: 'input_tokens', value: 10_000 }
+              }
+            ]
+          },
+          // If the model declines for safety reasons, the API retries on a
+          // suitable fallback model inside the same request.
+          betas: ['server-side-fallback-2026-07-01', 'context-management-2025-06-27'],
+          fallbacks: 'default'
+        },
+        { signal: req.signal }
+      )
+      stream.on('text', (text) => req.onDelta(text))
 
-    const u = message.usage
-    return {
-      text,
-      usage: {
-        input: u.input_tokens,
-        output: u.output_tokens,
-        cacheRead: u.cache_read_input_tokens ?? 0,
-        cacheWrite: u.cache_creation_input_tokens ?? 0
+      let message: BetaMessage
+      try {
+        message = await stream.finalMessage()
+        jsonRetries = 0
+      } catch (err) {
+        if (req.signal.aborted) return { usage }
+        // A thinking block that no longer matches the history: drop them all and retry once.
+        if (err instanceof Anthropic.BadRequestError && /signature|thinking/i.test(err.message) && !thinkingRetried) {
+          thinkingRetried = true
+          conv.stripThinking()
+          step--
+          continue
+        }
+        // Unparseable streamed tool input or a dropped connection: re-issue the turn (API errors are real errors).
+        if (err instanceof Anthropic.APIError || jsonRetries++ >= 2) throw err
+        step--
+        continue
       }
+
+      const u = message.usage
+      usage.input += u.input_tokens
+      usage.output += u.output_tokens
+      usage.cacheRead += u.cache_read_input_tokens ?? 0
+      usage.cacheWrite += u.cache_creation_input_tokens ?? 0
+
+      const toolUses = message.content.filter((b): b is ToolUseBlock => b.type === 'tool_use')
+
+      if (message.stop_reason === 'pause_turn') {
+        conv.append({ role: 'assistant', content: message.content })
+        continue
+      }
+      // A refusal or a cut-off can leave a half-written tool call: never run it.
+      if (message.stop_reason === 'refusal' || message.stop_reason === 'max_tokens') {
+        const text = message.content.filter((b) => b.type === 'text')
+        conv.append({ role: 'assistant', content: text.length ? text : [{ type: 'text', text: '…' }] })
+        req.onDelta(
+          message.stop_reason === 'refusal'
+            ? "\n\n_I can't help with that one._"
+            : '\n\n_(I ran out of space for this reply. Choose a longer reply length in Settings.)_'
+        )
+        return { usage }
+      }
+
+      conv.append({ role: 'assistant', content: message.content })
+      if (!toolUses.length) return { usage }
+
+      const results: ToolResultBlock[] = []
+      for (const tool of toolUses) {
+        if (req.signal.aborted) {
+          results.push({ type: 'tool_result', tool_use_id: tool.id, is_error: true, content: 'Stopped by the user.' })
+          continue
+        }
+        const input = (tool.input ?? {}) as Record<string, unknown>
+        req.onAction(req.tools.describe(tool.name, input))
+        const result = await req.tools.run(tool.name, input)
+        results.push({ type: 'tool_result', tool_use_id: tool.id, content: result.content, is_error: result.isError })
+      }
+      conv.append({ role: 'user', content: results })
+      // Separate the text written before and after browser actions.
+      req.onDelta('\n')
     }
+
+    req.onDelta(`\n\n_(I stopped after ${MAX_STEPS} steps. Tell me if I should keep going.)_`)
+    return { usage }
   }
 }

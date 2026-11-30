@@ -15,25 +15,25 @@
       <header>
         <strong>Raven</strong>
         <span id="model" class="muted"></span>
-        <span id="total" class="muted" title="Tokens used in this conversation"></span>
-        <button id="clear" class="ghost" title="Start a new conversation (also frees its tokens)">New</button>
+        <span id="total" class="muted"></span>
+        <button id="clear" class="ghost"></button>
+        <button id="minimize" class="ghost" aria-label="Close chat">&#8964;</button>
       </header>
       <ol id="messages" aria-live="polite"></ol>
       <form id="composer">
-        <button id="page-toggle" type="button" class="toggle" aria-pressed="false"
-          title="Include this page's text in the next message (costs more tokens)">📄</button>
-        <textarea id="input" rows="2" placeholder="Ask about this page, or select text first…"></textarea>
-        <button id="send" type="submit">Send</button>
+        <button id="page-toggle" type="button" class="toggle" aria-pressed="false">📄</button>
+        <textarea id="input" rows="2"></textarea>
+        <button id="send" type="submit"></button>
       </form>
     </section>
 
-    <!--
-      The character. Today it's a CSS placeholder; the 3D model will render into
-      #stage (see character.ts). Clicking it opens/closes the chat.
-    -->
-    <button id="character" aria-label="Open the Raven assistant">
-      <div id="stage"></div>
-    </button>
+    <div id="dock">
+      <div id="bubble" role="status" hidden></div>
+      <!-- The character (SVG for now; a 3D model later renders into #stage). -->
+      <button id="character" aria-label="Raven assistant">
+        <div id="stage"></div>
+      </button>
+    </div>
 
     <script type="module" src="./main.ts"></script>
   </body>
