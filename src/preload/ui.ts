@@ -1,5 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron'
+import { injectBrowserAction } from 'electron-chrome-extensions/browser-action'
 import {
+  type AccountsInfo,
+  type ExtensionInfo,
+  type HistoryEntry,
   type AIProviderInfo,
   type AssistantMode,
   type ChatEvent,
@@ -37,6 +41,21 @@ const api = {
     zoom: (id: number, direction: 1 | -1 | 0): Promise<void> => ipcRenderer.invoke(IPC.tabsZoom, id, direction),
     onFindResult: (fn: (r: FindResult) => void) => subscribe(IPC.tabsFindResult, fn)
   },
+  history: {
+    list: (limit?: number): Promise<HistoryEntry[]> => ipcRenderer.invoke(IPC.historyList, limit),
+    clear: (): Promise<void> => ipcRenderer.invoke(IPC.historyClear)
+  },
+  accounts: {
+    list: (): Promise<AccountsInfo> => ipcRenderer.invoke(IPC.accountsList),
+    signOut: (site: string): Promise<void> => ipcRenderer.invoke(IPC.accountsSignOut, site)
+  },
+  extensions: {
+    list: (): Promise<ExtensionInfo[]> => ipcRenderer.invoke(IPC.extensionsList),
+    install: (urlOrId: string): Promise<ExtensionInfo> => ipcRenderer.invoke(IPC.extensionsInstall, urlOrId),
+    loadFolder: (): Promise<ExtensionInfo | null> => ipcRenderer.invoke(IPC.extensionsLoadFolder),
+    setEnabled: (id: string, enabled: boolean): Promise<void> => ipcRenderer.invoke(IPC.extensionsSetEnabled, id, enabled),
+    remove: (id: string): Promise<void> => ipcRenderer.invoke(IPC.extensionsRemove, id)
+  },
   favorites: {
     toggleCurrent: (): Promise<void> => ipcRenderer.invoke(IPC.favoritesToggle),
     add: (fav: Favorite): Promise<void> => ipcRenderer.invoke(IPC.favoritesAdd, fav),
@@ -59,9 +78,11 @@ const api = {
   },
   chrome: {
     setPanelOpen: (open: boolean): Promise<void> => ipcRenderer.invoke(IPC.chromePanel, open),
+    openMenu: (): Promise<void> => ipcRenderer.invoke(IPC.chromeMenu),
     onCommand: (fn: (c: ChromeCommand) => void) => subscribe(IPC.chromeCommand, fn)
   },
   assistant: {
+    askFromUi: (text: string): Promise<void> => ipcRenderer.invoke(IPC.assistantAskFromUi, text),
     setMode: (mode: AssistantMode): Promise<void> => ipcRenderer.invoke(IPC.assistantMode, mode),
     leave: (): Promise<void> => ipcRenderer.invoke(IPC.assistantLeave),
     onSummoned: (fn: () => void) => subscribe(IPC.assistantSummoned, fn),
@@ -72,3 +93,6 @@ const api = {
 export type RavenApi = typeof api
 
 contextBridge.exposeInMainWorld('raven', api)
+
+// Extension buttons (<browser-action-list>) in the toolbar, only on the browser UI page.
+if (location.pathname.endsWith('/chrome/index.html')) injectBrowserAction()

@@ -43,7 +43,15 @@ export interface AISettings {
   memory: number
 }
 
+export interface Task {
+  id: string
+  text: string
+  done: boolean
+}
+
 export interface Settings {
+  /** Settings format version, for one-time migrations. */
+  version: number
   theme: ThemeMode
   /** Accent color used across the UI (CSS color). */
   accentColor: string
@@ -59,6 +67,13 @@ export interface Settings {
   privacy: {
     /** Send the Global Privacy Control and Do Not Track headers. */
     sendGPC: boolean
+    /** Remember visited pages (shown under "Recent" on the start page). Stored only on this computer. */
+    history: boolean
+  }
+  /** The start page's work area. */
+  workspace: {
+    tasks: Task[]
+    notes: string
   }
   ai: AISettings
   assistant: {
@@ -68,7 +83,10 @@ export interface Settings {
   }
 }
 
+export const SETTINGS_VERSION = 2
+
 export const DEFAULT_SETTINGS: Settings = {
+  version: SETTINGS_VERSION,
   theme: 'system',
   accentColor: '#7c5cff',
   homepage: '',
@@ -80,7 +98,8 @@ export const DEFAULT_SETTINGS: Settings = {
     { title: 'DuckDuckGo', url: 'https://duckduckgo.com/' }
   ],
   cookieRejection: { enabled: true, allowlist: [] },
-  privacy: { sendGPC: true },
+  privacy: { sendGPC: true, history: true },
+  workspace: { tasks: [], notes: '' },
   ai: {
     enabled: true,
     provider: 'claude',
@@ -152,7 +171,49 @@ export interface FindResult {
 }
 
 /** Commands the main process asks the chrome UI to perform (from shortcuts/menus). */
-export type ChromeCommand = 'focus-address' | 'find' | 'settings'
+export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'accounts' | 'extensions'
+
+export interface HistoryEntry {
+  url: string
+  title: string
+  favicon?: string
+  /** ms since epoch of the last visit. */
+  time: number
+}
+
+/** A service the user is signed in to, detected from its login cookies. */
+export interface SignedInAccount {
+  service: string
+  /** Main domain, e.g. "google.com". */
+  domain: string
+  url: string
+  /** Account name or email when it can be read locally. */
+  user?: string
+}
+
+export interface SiteData {
+  domain: string
+  cookies: number
+}
+
+export interface AccountsInfo {
+  signedIn: SignedInAccount[]
+  /** Other sites storing cookies. */
+  others: SiteData[]
+}
+
+export interface ExtensionInfo {
+  id: string
+  name: string
+  version: string
+  description: string
+  enabled: boolean
+  source: 'store' | 'folder'
+  /** data: URL of the extension's icon. */
+  icon?: string
+  /** Set when the extension couldn't load. */
+  error?: string
+}
 
 /** Every IPC channel in one place so main, preloads and UI agree. */
 export const IPC = {
@@ -169,6 +230,18 @@ export const IPC = {
   tabsFind: 'tabs:find',
   tabsStopFind: 'tabs:stop-find',
   tabsFindResult: 'tabs:find-result',
+  // history
+  historyList: 'history:list',
+  historyClear: 'history:clear',
+  // accounts (signed-in sites)
+  accountsList: 'accounts:list',
+  accountsSignOut: 'accounts:sign-out',
+  // extensions
+  extensionsList: 'extensions:list',
+  extensionsInstall: 'extensions:install',
+  extensionsLoadFolder: 'extensions:load-folder',
+  extensionsSetEnabled: 'extensions:set-enabled',
+  extensionsRemove: 'extensions:remove',
   // favorites
   favoritesToggle: 'favorites:toggle',
   favoritesAdd: 'favorites:add',
@@ -196,6 +269,10 @@ export const IPC = {
   // chrome UI
   chromePanel: 'chrome:panel',
   chromeCommand: 'chrome:command',
+  /** chrome -> main: show the ⋮ menu. */
+  chromeMenu: 'chrome:menu',
+  /** chrome -> main: open the assistant with a question (from the start page). */
+  assistantAskFromUi: 'assistant:ask-from-ui',
   // cookie rejection (page preload -> main)
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'

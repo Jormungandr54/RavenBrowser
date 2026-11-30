@@ -1,12 +1,12 @@
 import type { AssistantMode, Settings, TokenUsage } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 import { createCharacter } from './character'
-import { greeting, t } from './i18n'
+import { t } from './i18n'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
 const { raven } = window
 
-const character = createCharacter($('stage'))
+const mark = createCharacter($('stage'))
 const chat = $('chat')
 const bubble = $('bubble')
 const list = $<HTMLOListElement>('messages')
@@ -14,15 +14,14 @@ const input = $<HTMLTextAreaElement>('input')
 const sendBtn = $<HTMLButtonElement>('send')
 const pageToggle = $<HTMLButtonElement>('page-toggle')
 
-/** With no API key, the little one waits this long and then leaves. */
+/** With no API key, the button waits this long and then hides. */
 const NO_KEY_TIMEOUT = 5 * 60_000
-/** It falls asleep after this long without anyone talking to it. */
-const SLEEP_AFTER = 3 * 60_000
 
 input.placeholder = t.placeholder
-sendBtn.textContent = t.send
 $('clear').textContent = t.newChat
 pageToggle.title = t.page
+$('empty-title').textContent = t.empty
+$('empty-hint').textContent = t.emptyHint
 
 let current: { id: string; el: HTMLLIElement; text: string } | null = null
 let total = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
@@ -37,35 +36,24 @@ function updateMode(): void {
   void raven.assistant.setMode(mode)
 }
 
-// ---------- speech bubble
+// ---------- small note next to the button
 
-let bubbleTimer: ReturnType<typeof setTimeout> | undefined
-function say(text: string, ms = 6000): void {
+let noteTimer: ReturnType<typeof setTimeout> | undefined
+function note(text: string, ms = 8000): void {
   if (!chat.hidden) return
   bubble.textContent = text
   bubble.hidden = false
   updateMode()
-  clearTimeout(bubbleTimer)
-  bubbleTimer = setTimeout(hush, ms)
+  clearTimeout(noteTimer)
+  noteTimer = setTimeout(hideNote, ms)
 }
-function hush(): void {
-  clearTimeout(bubbleTimer)
+function hideNote(): void {
+  clearTimeout(noteTimer)
   bubble.hidden = true
   updateMode()
 }
 
-// ---------- sleeping when nobody talks to it
-
-let sleepTimer: ReturnType<typeof setTimeout> | undefined
-function poke(): void {
-  if (character.mood() === 'sleepy') character.setMood('idle')
-  clearTimeout(sleepTimer)
-  sleepTimer = setTimeout(() => {
-    if (!current && chat.hidden && character.mood() === 'idle') character.setMood('sleepy')
-  }, SLEEP_AFTER)
-}
-
-// ---------- API key check: wait 5 minutes, then say goodbye
+// ---------- API key check: no key for 5 minutes -> hide
 
 let keyTimer: ReturnType<typeof setTimeout> | undefined
 async function hasKey(): Promise<boolean> {
@@ -73,30 +61,19 @@ async function hasKey(): Promise<boolean> {
   const providers = await raven.ai.providers()
   return !!providers.find((p) => p.id === s.ai.provider)?.hasKey
 }
-function startKeyWatch(): void {
+async function checkKey(): Promise<void> {
   clearTimeout(keyTimer)
+  if (await hasKey()) return
+  note(t.noKey, 10_000)
   keyTimer = setTimeout(async () => {
     if (await hasKey()) return
     setOpen(false)
-    character.wave()
-    say(t.leaving, 4000)
-    setTimeout(() => character.setMood('leaving'), 1500)
+    note(t.leaving, 3500)
     setTimeout(() => {
-      hush()
-      character.setMood('idle')
+      hideNote()
       void raven.assistant.leave()
-    }, 4000)
+    }, 3500)
   }, NO_KEY_TIMEOUT)
-}
-
-async function hello(text: string): Promise<void> {
-  character.wave()
-  if (await hasKey()) {
-    say(text)
-  } else {
-    say(t.noKey, 12_000)
-    startKeyWatch()
-  }
 }
 
 // ---------- chat
@@ -107,6 +84,7 @@ function addLine(role: 'user' | 'assistant' | 'error' | 'notice' | 'action', tex
   li.textContent = text
   if (before) list.insertBefore(li, before)
   else list.append(li)
+  $('empty').hidden = true
   list.scrollTop = list.scrollHeight
   return li
 }
@@ -129,38 +107,41 @@ function showUsage(li: HTMLLIElement, u: TokenUsage): void {
 }
 
 function setOpen(open: boolean): void {
-  if (open) hush()
+  if (open) hideNote()
   chat.hidden = !open
   updateMode()
   if (open) setTimeout(() => input.focus(), 50)
+}
+
+function setBusy(busy: boolean): void {
+  sendBtn.textContent = busy ? '■' : '↑'
+  sendBtn.classList.toggle('stop', busy)
+  sendBtn.setAttribute('aria-label', busy ? t.stop : t.send)
+  mark.setMood(busy ? 'busy' : 'idle')
 }
 
 function setIncludePage(on: boolean): void {
   pageToggle.setAttribute('aria-pressed', String(on))
 }
 
+function autosize(): void {
+  input.style.height = 'auto'
+  input.style.height = `${Math.min(input.scrollHeight, 140)}px`
+}
+
 function send(text: string): void {
   if (current) return
-  poke()
   const includePage = pageToggle.getAttribute('aria-pressed') === 'true'
   addLine('user', includePage ? `📄 ${text}` : text)
   setIncludePage(false) // page text is opt-in per message
 
   const id = crypto.randomUUID()
   current = { id, el: addLine('assistant', '…'), text: '' }
-  sendBtn.textContent = t.stop
-  character.setMood('thinking')
+  setBusy(true)
   void raven.ai.chat(id, text, { includePage })
 }
 
-$('character').addEventListener('click', () => {
-  poke()
-  setOpen(chat.hidden)
-})
-$('character').addEventListener('mouseenter', () => {
-  poke()
-  if (chat.hidden && !current && character.mood() === 'idle') character.wave()
-})
+$('character').addEventListener('click', () => setOpen(chat.hidden))
 $('minimize').addEventListener('click', () => setOpen(false))
 pageToggle.addEventListener('click', () => setIncludePage(pageToggle.getAttribute('aria-pressed') !== 'true'))
 
@@ -168,9 +149,9 @@ $('clear').addEventListener('click', () => {
   if (current) void raven.ai.cancel(current.id)
   void raven.ai.reset()
   list.replaceChildren()
+  $('empty').hidden = false
   total = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
   $('total').textContent = ''
-  character.setMood('idle')
 })
 
 $('composer').addEventListener('submit', (e) => {
@@ -182,9 +163,11 @@ $('composer').addEventListener('submit', (e) => {
   const text = input.value.trim()
   if (!text) return
   input.value = ''
+  autosize()
   send(text)
 })
 
+input.addEventListener('input', autosize)
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
@@ -192,16 +175,8 @@ input.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') setOpen(false)
 })
-// It watches you type.
-input.addEventListener('input', () => {
-  poke()
-  if (!current) character.setMood(input.value ? 'listening' : 'idle')
-})
-input.addEventListener('blur', () => {
-  if (!current && !input.value && character.mood() === 'listening') character.setMood('idle')
-})
 
-// "Ask Raven about this" from the right-click menu.
+// "Ask Raven" from the right-click menu or the start page.
 raven.assistant.onAsk(({ text, includePage }) => {
   setOpen(true)
   setIncludePage(includePage)
@@ -209,11 +184,7 @@ raven.assistant.onAsk(({ text, includePage }) => {
 })
 
 // AltGr+C brought it back.
-raven.assistant.onSummoned(() => {
-  character.setMood('happy')
-  void hello(t.summoned)
-  poke()
-})
+raven.assistant.onSummoned(() => void checkKey())
 
 raven.ai.onEvent((event) => {
   if (!current || event.requestId !== current.id) return
@@ -223,33 +194,26 @@ raven.ai.onEvent((event) => {
     return
   }
   if (event.type === 'action') {
-    // Show browser actions above the reply that's being written.
-    if (!c.text.trim()) c.el.textContent = '…'
     addLine('action', event.text === '👀 …' ? `👀 ${t.reading}` : event.text, c.el)
-    character.setMood('working')
     return
   }
   if (event.type === 'delta') {
-    if (!c.text.trim() && event.text.trim()) character.setMood('talking')
     c.text += event.text
     c.el.textContent = c.text.trim() || '…'
-    character.speak()
     list.scrollTop = list.scrollHeight
     return
   }
   if (event.type === 'error') {
     c.el.remove()
     addLine('error', event.message)
-    character.setMood('sad')
+    mark.setMood('error')
   } else {
     if (!c.text.trim()) c.el.remove()
     else if (event.usage) showUsage(c.el, event.usage)
-    character.setMood(c.text.trim() ? 'happy' : 'idle')
-    if (chat.hidden && c.text.trim()) say(t.done, 3000)
   }
   current = null
-  sendBtn.textContent = t.send
-  poke()
+  setBusy(false)
+  if (event.type === 'error') mark.setMood('error')
 })
 
 function applySettings(s: Settings): void {
@@ -260,7 +224,4 @@ function applySettings(s: Settings): void {
 
 raven.settings.onChange(applySettings)
 void raven.settings.get().then(applySettings)
-
-// Say hi a moment after the browser opens.
-setTimeout(() => void hello(greeting()), 1200)
-poke()
+setTimeout(() => void checkKey(), 1500)

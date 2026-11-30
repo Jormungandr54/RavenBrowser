@@ -1,11 +1,15 @@
-import { ipcMain, type BrowserWindow, type WebContents } from 'electron'
+import { dialog, ipcMain, type BrowserWindow, type WebContents } from 'electron'
 import Anthropic from '@anthropic-ai/sdk'
 import { type AssistantMode, type ChatEvent, type ChatOptions, type Favorite, IPC, type Settings } from '@shared/types'
 import { chat, listProviders, resetConversations } from './ai'
 import { browserToolset } from './ai/browserTools'
 import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
 import type { AssistantOverlay } from './assistant'
-import { toggleFavorite } from './browser/commands'
+import { listAccounts, signOut } from './browser/accounts'
+import { showMainMenu, toggleFavorite } from './browser/commands'
+import { history } from './browser/history'
+import type { ExtensionManager } from './extensions/manager'
+import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
 
@@ -18,6 +22,7 @@ export function registerIpc(opts: {
   win: BrowserWindow
   tabs: TabManager
   assistant: AssistantOverlay
+  extensions: ExtensionManager
   trusted: () => WebContents[]
   onDispose: (fn: () => void) => void
 }): void {
@@ -53,6 +58,28 @@ export function registerIpc(opts: {
   handle(IPC.tabsStopFind, (id: number) => tabs.stopFind(id))
   handle(IPC.tabsZoom, (id: number, direction: 1 | -1 | 0) => tabs.zoom(id, direction))
 
+  // ---- history
+  handle(IPC.historyList, (limit?: number) => history().list(limit))
+  handle(IPC.historyClear, () => history().clear())
+
+  // ---- accounts (signed-in sites)
+  handle(IPC.accountsList, () => listAccounts(browsingSession()))
+  handle(IPC.accountsSignOut, (site: string) => signOut(browsingSession(), site))
+
+  // ---- extensions
+  handle(IPC.extensionsList, () => opts.extensions.list())
+  handle(IPC.extensionsInstall, (input: string) => opts.extensions.installFromStore(input))
+  handle(IPC.extensionsLoadFolder, async () => {
+    const pick = await dialog.showOpenDialog(opts.win, {
+      title: 'Choose an unpacked extension folder (with manifest.json)',
+      properties: ['openDirectory']
+    })
+    if (pick.canceled || !pick.filePaths[0]) return null
+    return opts.extensions.loadFolder(pick.filePaths[0])
+  })
+  handle(IPC.extensionsSetEnabled, (id: string, enabled: boolean) => opts.extensions.setEnabled(id, enabled))
+  handle(IPC.extensionsRemove, (id: string) => opts.extensions.remove(id))
+
   // ---- favorites
   const ctx = { win: opts.win, tabs, assistant }
   handle(IPC.favoritesToggle, () => toggleFavorite(ctx))
@@ -77,6 +104,8 @@ export function registerIpc(opts: {
   handle(IPC.assistantMode, (mode: AssistantMode) => assistant.setMode(mode))
   handle(IPC.assistantLeave, () => assistant.leave())
   handle(IPC.chromePanel, (open: boolean) => tabs.setPanelOpen(open))
+  handle(IPC.chromeMenu, () => showMainMenu(ctx))
+  handle(IPC.assistantAskFromUi, (text: string) => assistant.ask(text))
 
   // ---- AI
   const tools = browserToolset(tabs)

@@ -11,7 +11,9 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Feature | Status |
 |---|---|
 | Tabs, address bar, back/forward/reload, find in page, zoom, reopen closed tab | ✅ |
-| New tab page with favorite sites, ☆ to add the current page | ✅ |
+| Start page / work center: clock, search, favorites, tasks, notes, recent pages, Ask Raven | ✅ |
+| Accounts: see which services you're signed in to (Google with email, GitHub with user…) and sign out | ✅ |
+| Chrome extensions: install from the Chrome Web Store ("🧩 Add to Raven") or a folder, toolbar buttons and popups | ✅ most extensions |
 | Right-click menu, DevTools / Inspect, view page source, print | ✅ |
 | Google sign-in (and "Sign in with Google" popups) | ✅ |
 | Privacy defaults: permissions denied by default, Global Privacy Control + DNT headers, no telemetry | ✅ |
@@ -19,7 +21,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | AI assistant with switchable providers (Claude built in) | ✅ chat with page context |
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
 | Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll | ✅ |
-| Raven, a cute raven in the corner: greets you, reacts to the chat, falls asleep, leaves after 5 min with no API key | ✅ SVG; 3D model planned |
+| Simple assistant button in the corner (AltGr+C); hides after 5 min with no API key | ✅ |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 
 ## Development

@@ -10,6 +10,7 @@ import { preloadPath } from '../paths'
 import { BROWSING_PARTITION } from '../privacy/session'
 import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
+import { history } from './history'
 
 interface Tab {
   view: WebContentsView
@@ -48,6 +49,12 @@ export class TabManager {
   onTopViews: () => void = () => {}
   /** Called for every new page WebContents (tabs and popups): shortcuts, context menu. */
   onNewContents: (wc: WebContents) => void = () => {}
+  /** Tab lifecycle, for the extension system (chrome.tabs). */
+  tabEvents: {
+    created?: (wc: WebContents) => void
+    activated?: (wc: WebContents) => void
+    closed?: (wc: WebContents) => void
+  } = {}
 
   constructor(private readonly win: BrowserWindow) {
     win.on('resize', () => this.layout())
@@ -66,17 +73,22 @@ export class TabManager {
     else this.order.push(id)
 
     const push = (): void => this.broadcast()
-    wc.on('page-title-updated', push)
+    wc.on('page-title-updated', (_e, title) => {
+      history().update(wc.getURL(), { title })
+      push()
+    })
     wc.on('did-start-loading', push)
     wc.on('did-stop-loading', push)
     wc.on('did-navigate', (_e, navUrl) => {
       tab.bannersRejected = 0
       if (navUrl !== 'about:blank') this.setNewTab(tab, false)
+      history().visit(navUrl, wc.getTitle())
       push()
     })
     wc.on('did-navigate-in-page', push)
     wc.on('page-favicon-updated', (_e, favicons) => {
       tab.favicon = favicons[0]
+      history().update(wc.getURL(), { favicon: favicons[0] })
       push()
     })
     wc.on('found-in-page', (_e, result) => {
@@ -89,6 +101,7 @@ export class TabManager {
     this.handleWindowOpen(wc)
     applyGoogleSignInFix(wc)
     this.onNewContents(wc)
+    this.tabEvents.created?.(wc)
 
     if (url) void wc.loadURL(url)
     if (!opts.background) this.activate(id)
@@ -132,6 +145,7 @@ export class TabManager {
     if (!tab.isNewTab && url) this.closed.push(url)
     if (this.closed.length > 25) this.closed.shift()
     this.win.contentView.removeChildView(tab.view)
+    this.tabEvents.closed?.(tab.view.webContents)
     tab.view.webContents.close()
     this.tabs.delete(id)
     const idx = this.order.indexOf(id)
@@ -163,6 +177,7 @@ export class TabManager {
     this.updateVisibility()
     this.layout()
     this.onTopViews()
+    this.tabEvents.activated?.(tab.view.webContents)
     if (!tab.isNewTab) tab.view.webContents.focus()
     this.broadcast()
   }

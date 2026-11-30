@@ -2,6 +2,9 @@ import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
 import { AssistantOverlay } from './assistant'
 import { attachContextMenu, attachShortcuts } from './browser/commands'
 import { TabManager, toUrl } from './browser/tabs'
+import type { ElectronChromeExtensions } from 'electron-chrome-extensions'
+import { setupChromeExtensions } from './extensions/chromeApi'
+import { ExtensionManager } from './extensions/manager'
 import { registerIpc } from './ipc'
 import { loadUiPage, preloadPath } from './paths'
 import { browsingSession, hardenSession } from './privacy/session'
@@ -13,6 +16,10 @@ if (!app.requestSingleInstanceLock()) app.quit()
 function applyTheme(): void {
   nativeTheme.themeSource = settingsStore().get().theme
 }
+
+let extensions: ExtensionManager
+let chromeExtensions: ElectronChromeExtensions
+let current: { win: BrowserWindow; tabs: TabManager } | undefined
 
 function createWindow(): void {
   const win = new BrowserWindow({
@@ -39,6 +46,15 @@ function createWindow(): void {
     attachShortcuts(wc, ctx)
     attachContextMenu(wc, ctx)
   }
+  current = { win, tabs }
+  win.on('closed', () => {
+    if (current?.win === win) current = undefined
+  })
+  tabs.tabEvents = {
+    created: (wc) => chromeExtensions.addTab(wc, win),
+    activated: (wc) => chromeExtensions.selectTab(wc),
+    closed: (wc) => chromeExtensions.removeTab(wc)
+  }
   attachShortcuts(win.webContents, ctx)
   attachShortcuts(assistant.view.webContents, ctx)
 
@@ -46,6 +62,7 @@ function createWindow(): void {
     win,
     tabs,
     assistant,
+    extensions,
     trusted: () =>
       win.isDestroyed()
         ? []
@@ -66,11 +83,15 @@ function createWindow(): void {
   })
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   applyTheme()
   settingsStore().onChange(applyTheme)
   hardenSession(browsingSession())
+  // Extensions must be loaded before pages open so their scripts run on them.
+  chromeExtensions = setupChromeExtensions(browsingSession(), () => current)
+  extensions = new ExtensionManager(browsingSession())
+  await extensions.loadAll()
   createWindow()
 
   app.on('activate', () => {

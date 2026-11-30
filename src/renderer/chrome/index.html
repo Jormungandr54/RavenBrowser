@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http: crx:"
     />
     <title>RavenBrowser</title>
     <link rel="stylesheet" href="../theme.css" />
@@ -20,13 +20,16 @@
         <button id="back" class="icon" title="Back" aria-label="Back">&#8592;</button>
         <button id="forward" class="icon" title="Forward" aria-label="Forward">&#8594;</button>
         <button id="reload" class="icon" title="Reload (Ctrl+R)" aria-label="Reload">&#8635;</button>
+        <button id="home" class="icon" title="Start page (Alt+Home)" aria-label="Start page">&#8962;</button>
         <form id="address-form">
           <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" />
         </form>
+        <button id="add-extension" class="pill accent" hidden>🧩 Add to Raven</button>
         <button id="zoom" class="pill" title="Reset zoom (Ctrl+0)" hidden></button>
         <button id="star" class="icon" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites">&#9734;</button>
+        <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
         <span id="shield" title="Cookie banners rejected on this page">🛡 <b id="shield-count">0</b></span>
-        <button id="open-settings" class="icon" title="Settings (Ctrl+,)" aria-label="Settings">&#9881;</button>
+        <button id="menu" class="icon" title="Menu" aria-label="Menu">&#8942;</button>
       </nav>
       <form id="findbar" hidden>
         <input id="find-input" type="text" spellcheck="false" placeholder="Find in page" />
@@ -37,12 +40,15 @@
       </form>
     </header>
 
-    <!-- New tab page: drawn here while the tab's web view is hidden. -->
+    <!-- Start page / work center: drawn here while the tab's web view is hidden. -->
     <section id="newtab" hidden>
-      <div class="newtab-inner">
-        <div class="logo">Raven</div>
+      <div class="start">
+        <div class="start-head">
+          <div id="clock"></div>
+          <div id="date"></div>
+        </div>
         <form id="newtab-search">
-          <input id="newtab-input" type="text" spellcheck="false" autocomplete="off" placeholder="Search privately or enter address" />
+          <input id="newtab-input" type="text" spellcheck="false" autocomplete="off" />
         </form>
         <div id="favorites"></div>
         <form id="fav-form" hidden>
@@ -51,76 +57,130 @@
           <button type="submit">Add</button>
           <button type="button" id="fav-cancel">Cancel</button>
         </form>
+
+        <div class="cards">
+          <article class="card">
+            <h3>Tasks <span id="task-count" class="muted"></span></h3>
+            <form id="task-form"><input id="task-input" type="text" placeholder="Add a task and press Enter" autocomplete="off" /></form>
+            <ul id="tasks"></ul>
+          </article>
+          <article class="card">
+            <h3>Notes</h3>
+            <textarea id="notes" placeholder="Quick notes, saved automatically on this computer"></textarea>
+          </article>
+          <article class="card">
+            <h3>Recent <button id="clear-history" class="link" type="button">Clear</button></h3>
+            <ul id="recent"></ul>
+          </article>
+          <article class="card ask">
+            <h3>Ask Raven</h3>
+            <form id="ask-form"><input id="ask-input" type="text" placeholder="Ask a question or give a task…" autocomplete="off" /></form>
+            <small class="muted">Raven can also open pages, fill in forms and click for you.</small>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="settings" hidden>
-      <div class="panel">
-        <div class="panel-head">
+    <!-- Settings, accounts and extensions: covers the page while open. -->
+    <section id="hub" hidden>
+      <aside class="hub-nav">
+        <button data-section="settings">⚙️ Settings</button>
+        <button data-section="accounts">👤 Accounts</button>
+        <button data-section="extensions">🧩 Extensions</button>
+        <button id="close-hub" class="close-hub">✕ Close</button>
+      </aside>
+
+      <div class="hub-body">
+        <!-- Settings -->
+        <div class="panel" data-panel="settings">
           <h1>Settings</h1>
-          <button id="close-settings" class="icon" aria-label="Close settings">&#10005;</button>
+
+          <h2>Appearance</h2>
+          <label>Theme
+            <select id="s-theme">
+              <option value="system">Follow system</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </label>
+          <label>Accent color <input id="s-accent" type="color" /></label>
+
+          <h2>Browsing</h2>
+          <label>Homepage <input id="s-homepage" type="text" placeholder="Empty = Raven's start page" /></label>
+          <label>Search engine <select id="s-search"></select></label>
+          <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
+          <label class="check"><input id="s-history" type="checkbox" /> Remember visited pages (only on this computer)</label>
+
+          <h2>Cookie banners</h2>
+          <label class="check"><input id="s-cookies" type="checkbox" /> Reject cookie banners automatically</label>
+          <label>Leave banners alone on these sites (one per line)
+            <textarea id="s-allowlist" rows="3" placeholder="example.com"></textarea>
+          </label>
+
+          <h2>AI assistant</h2>
+          <label class="check"><input id="s-ai" type="checkbox" /> Enable the assistant</label>
+          <label class="check"><input id="s-assistant-visible" type="checkbox" /> Show the assistant button (AltGr+C)</label>
+          <label>Corner
+            <select id="s-corner">
+              <option value="bottom-right">Bottom right</option>
+              <option value="bottom-left">Bottom left</option>
+            </select>
+          </label>
+          <label>Provider <select id="s-provider"></select></label>
+          <label>Model <select id="s-model"></select></label>
+          <label>API key
+            <span class="row">
+              <input id="s-key" type="password" autocomplete="off" placeholder="Paste your API key" />
+              <button id="s-key-save" type="button">Save</button>
+              <button id="s-key-clear" type="button">Remove</button>
+            </span>
+            <small id="s-key-status"></small>
+          </label>
+          <label>Reply length
+            <select id="s-length">
+              <option value="short">Short (fewest tokens)</option>
+              <option value="normal">Normal</option>
+              <option value="long">Long</option>
+            </select>
+          </label>
+          <label>Conversation memory
+            <select id="s-memory">
+              <option value="6">Last 6 messages (fewest tokens)</option>
+              <option value="12">Last 12 messages</option>
+              <option value="24">Last 24 messages</option>
+              <option value="0">Whole conversation</option>
+            </select>
+            <small>Older messages are forgotten. Shorter memory = cheaper messages.</small>
+          </label>
+          <small class="hint">Saving tokens: Haiku is the cheapest model. Page text is only sent when you press 📄 in the chat. Repeated parts of a conversation are cached and cost ~10%.</small>
+          <label>Extra instructions for the assistant
+            <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Catalan. Keep it short."></textarea>
+          </label>
         </div>
 
-        <h2>Appearance</h2>
-        <label>Theme
-          <select id="s-theme">
-            <option value="system">Follow system</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
-        <label>Accent color <input id="s-accent" type="color" /></label>
+        <!-- Accounts -->
+        <div class="panel" data-panel="accounts" hidden>
+          <h1>Accounts</h1>
+          <p class="muted">Services you're signed in to in RavenBrowser, read from the browser's own data on this computer. Signing out deletes that site's cookies and stored data.</p>
+          <h2>Signed in</h2>
+          <ul id="accounts" class="list"></ul>
+          <h2>Other sites storing data <button id="refresh-accounts" class="link" type="button">Refresh</button></h2>
+          <ul id="sites" class="list compact"></ul>
+        </div>
 
-        <h2>Browsing</h2>
-        <label>Homepage <input id="s-homepage" type="text" placeholder="Empty = new tab page with your favorites" /></label>
-        <label>Search engine <select id="s-search"></select></label>
-        <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
-
-        <h2>Cookie banners</h2>
-        <label class="check"><input id="s-cookies" type="checkbox" /> Reject cookie banners automatically</label>
-        <label>Leave banners alone on these sites (one per line)
-          <textarea id="s-allowlist" rows="3" placeholder="example.com"></textarea>
-        </label>
-
-        <h2>AI assistant</h2>
-        <label class="check"><input id="s-ai" type="checkbox" /> Enable the assistant</label>
-        <label class="check"><input id="s-assistant-visible" type="checkbox" /> Show the assistant character</label>
-        <label>Corner
-          <select id="s-corner">
-            <option value="bottom-right">Bottom right</option>
-            <option value="bottom-left">Bottom left</option>
-          </select>
-        </label>
-        <label>Provider <select id="s-provider"></select></label>
-        <label>Model <select id="s-model"></select></label>
-        <label>API key
-          <span class="row">
-            <input id="s-key" type="password" autocomplete="off" placeholder="Paste your API key" />
-            <button id="s-key-save" type="button">Save</button>
-            <button id="s-key-clear" type="button">Remove</button>
-          </span>
-          <small id="s-key-status"></small>
-        </label>
-        <label>Reply length
-          <select id="s-length">
-            <option value="short">Short (fewest tokens)</option>
-            <option value="normal">Normal</option>
-            <option value="long">Long</option>
-          </select>
-        </label>
-        <label>Conversation memory
-          <select id="s-memory">
-            <option value="6">Last 6 messages (fewest tokens)</option>
-            <option value="12">Last 12 messages</option>
-            <option value="24">Last 24 messages</option>
-            <option value="0">Whole conversation</option>
-          </select>
-          <small>Older messages are forgotten. Shorter memory = cheaper messages.</small>
-        </label>
-        <small class="hint">Saving tokens: Haiku is the cheapest model. Page text is only sent when you press 📄 in the chat. Repeated parts of a conversation are cached and cost ~10%.</small>
-        <label>Extra instructions for the assistant
-          <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Spanish. Keep it short."></textarea>
-        </label>
+        <!-- Extensions -->
+        <div class="panel" data-panel="extensions" hidden>
+          <h1>Extensions</h1>
+          <p class="muted">Open an extension in the <a href="#" id="open-store">Chrome Web Store</a> and press <b>🧩 Add to Raven</b> in the toolbar, or paste its link here.</p>
+          <form id="ext-form" class="row">
+            <input id="ext-input" type="text" placeholder="https://chromewebstore.google.com/detail/…" autocomplete="off" />
+            <button type="submit">Install</button>
+            <button id="ext-folder" type="button">Load folder…</button>
+          </form>
+          <small id="ext-status"></small>
+          <ul id="extensions" class="list"></ul>
+          <small class="hint">Most extensions work: their buttons appear in the toolbar. A few Chrome features aren't available, so some extensions may only partly work. After installing, reload open pages.</small>
+        </div>
       </div>
     </section>
 

@@ -1,146 +1,76 @@
-/* This page sits in a transparent overlay; only the character, bubble and chat are opaque. */
+/* This page sits in a transparent overlay; only the button, note and chat are opaque. */
 html, body { background: transparent; height: 100%; overflow: hidden; }
-body { display: flex; flex-direction: column; justify-content: flex-end; padding: 4px; gap: 6px; }
+body { display: flex; flex-direction: column; justify-content: flex-end; padding: 6px; gap: 10px; }
 
-/* ---------- dock: speech bubble + character */
-#dock { display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; flex: none; }
+/* ---------- dock: small note + round button */
+#dock { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: none; }
 body.left #dock { flex-direction: row-reverse; }
 
-#character { width: 108px; height: 112px; flex: none; border: 0; padding: 0; background: transparent; cursor: pointer; outline: none; }
-#stage, #stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+#character {
+  width: 52px; height: 52px; flex: none; padding: 0; border-radius: 50%; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  display: grid; place-items: center; transition: transform 0.15s, box-shadow 0.15s;
+}
+#character:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24); }
+#character:active { transform: scale(0.96); }
+#stage { width: 30px; height: 30px; }
+#stage svg { width: 100%; height: 100%; display: block; }
+
+.mark .ring { fill: none; stroke: var(--accent); stroke-width: 3.5; opacity: 0.35; }
+.mark .spin { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 26 70; opacity: 0; transform-origin: 24px 24px; }
+.mark .dot { fill: var(--accent); transition: transform 0.2s; transform-origin: 24px 24px; }
+.mark.busy .spin { opacity: 1; animation: spin 0.9s linear infinite; }
+.mark.busy .dot { animation: pulse 1.2s ease-in-out infinite; }
+.mark.error .ring, .mark.error .spin { stroke: #e5484d; }
+.mark.error .dot { fill: #e5484d; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 50% { transform: scale(0.75); } }
 
 #bubble {
-  position: relative; max-width: 220px; margin-bottom: 44px; padding: 9px 12px;
-  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 16px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18); font-size: 12.5px; line-height: 1.4;
-  animation: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  max-width: 250px; padding: 8px 12px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  font-size: 12.5px; line-height: 1.4; animation: fadein 0.2s ease-out;
 }
-#bubble::after {
-  content: ''; position: absolute; right: -7px; bottom: 14px; width: 12px; height: 12px;
-  background: var(--surface); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
-  transform: rotate(-45deg);
-}
-body.left #bubble::after { right: auto; left: -7px; transform: rotate(135deg); }
 #bubble[hidden] { display: none; }
-@keyframes pop { from { transform: scale(0.6); opacity: 0; } }
-
-/* ---------- the raven */
-.raven * { transform-box: fill-box; }
-.raven .shadow { fill: rgba(0, 0, 0, 0.22); transform-origin: center; animation: shadow 3s ease-in-out infinite; }
-.raven .bird { transform-origin: 50% 90%; animation: bob 3s ease-in-out infinite; transition: transform 0.3s; }
-.raven .body { fill: url(#rv-body); }
-.raven .belly { fill: url(#rv-belly); }
-.raven .wing ellipse, .raven .tail, .raven .tuft { fill: #2a2140; }
-.raven .feet { fill: #f59a23; }
-.raven .wing-l { transform-origin: 80% 20%; }
-.raven .wing-r { transform-origin: 20% 20%; }
-.raven .eye .white { fill: #fff; }
-.raven .pupil circle:first-child { fill: #17121f; }
-.raven .pupil .shine { fill: #fff; }
-.raven .pupil { transition: transform 0.25s; }
-.raven .eyes { transform-origin: center; transition: transform 0.08s; }
-.raven .cheek { fill: #ff8fb1; opacity: 0.65; }
-.raven .beak-top { fill: #ffb547; }
-.raven .beak-bottom { fill: #ef8f1c; transition: transform 0.08s; }
-.raven .happy-eyes path, .raven .closed-eyes path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; }
-.raven .happy-eyes, .raven .closed-eyes, .raven .tear, .raven .think, .raven .zzz, .raven .sparkles { opacity: 0; transition: opacity 0.2s; }
-.raven .tear { fill: #8fd3ff; }
-.raven .think circle { fill: var(--surface); stroke: var(--border); }
-.raven .zzz text { font: 700 11px system-ui, sans-serif; fill: var(--muted); }
-.raven .sparkles path { fill: #ffd34d; }
-
-.raven.blink .eyes { transform: scaleY(0.1); }
-
-#character:hover .raven .bird { transform: scale(1.04); }
-
-/* waving hello */
-.raven.wave .wing-r { animation: wave 0.32s ease-in-out 4 alternate; }
-
-/* listening: head tilt, looking down at what you type */
-.raven.listening .bird { transform: rotate(-7deg); }
-.raven.listening .pupil { transform: translate(-1.5px, 2.5px); }
-
-/* thinking: looking up, thought bubbles */
-.raven.thinking .bird { animation: bob 1.2s ease-in-out infinite; }
-.raven.thinking .pupil { transform: translate(2.5px, -3px); }
-.raven.thinking .think { opacity: 1; }
-.raven.thinking .think circle { animation: think 1.2s ease-in-out infinite; }
-.raven.thinking .think circle:nth-child(2) { animation-delay: 0.2s; }
-.raven.thinking .think circle:nth-child(3) { animation-delay: 0.4s; }
-
-/* talking: the beak moves with the words */
-.raven.talking.open .beak-bottom { transform: translateY(3.5px); }
-.raven.talking .bird { animation: bob 1.6s ease-in-out infinite; }
-
-/* working in the browser: busy wings */
-.raven.working .wing-l { animation: flapL 0.35s ease-in-out infinite alternate; }
-.raven.working .wing-r { animation: flapR 0.35s ease-in-out infinite alternate; }
-.raven.working .eyes { transform: scaleY(0.8); }
-.raven.working .bird { animation: bob 0.9s ease-in-out infinite; }
-
-/* happy: ^ ^ eyes, hop, wing flaps, sparkles */
-.raven.happy .eye { opacity: 0; }
-.raven.happy .happy-eyes, .raven.happy .sparkles { opacity: 1; }
-.raven.happy .bird { animation: hop 0.55s ease-out 2; }
-.raven.happy .wing-l { animation: flapL 0.25s ease-in-out 4 alternate; }
-.raven.happy .wing-r { animation: flapR 0.25s ease-in-out 4 alternate; }
-.raven.happy .cheek { opacity: 0.95; }
-
-/* sad: droop and a little tear */
-.raven.sad .bird { transform: rotate(4deg) translateY(3px); animation: none; }
-.raven.sad .pupil { transform: translateY(3px); }
-.raven.sad .tear { opacity: 1; animation: tear 1.4s ease-in infinite; }
-
-/* sleepy: closed eyes, zzz */
-.raven.sleepy .eye { opacity: 0; }
-.raven.sleepy .closed-eyes, .raven.sleepy .zzz { opacity: 1; }
-.raven.sleepy .bird { animation: breathe 4s ease-in-out infinite; }
-.raven.sleepy .zzz text { animation: zzz 3s ease-in-out infinite; }
-.raven.sleepy .zzz text:nth-child(2) { animation-delay: 0.6s; }
-.raven.sleepy .zzz text:nth-child(3) { animation-delay: 1.2s; }
-
-/* leaving: waves and flies away */
-.raven.leaving .bird { animation: flyaway 1.6s ease-in 0.4s forwards; }
-.raven.leaving .shadow { animation: fade 1.6s ease-in 0.4s forwards; }
-.raven.leaving .wing-l { animation: flapL 0.15s ease-in-out infinite alternate; }
-.raven.leaving .wing-r { animation: flapR 0.15s ease-in-out infinite alternate; }
-
-@keyframes bob { 50% { transform: translateY(-4px); } }
-@keyframes shadow { 50% { transform: scaleX(0.88); } }
-@keyframes hop { 40% { transform: translateY(-12px) scale(1.04, 0.97); } 70% { transform: translateY(0) scale(1.03, 0.96); } }
-@keyframes flapL { to { transform: rotate(28deg); } }
-@keyframes flapR { to { transform: rotate(-28deg); } }
-@keyframes wave { from { transform: rotate(0); } to { transform: rotate(-70deg); } }
-@keyframes think { 50% { transform: translateY(-2px); } }
-@keyframes tear { from { transform: translateY(0); opacity: 1; } to { transform: translateY(12px); opacity: 0; } }
-@keyframes breathe { 50% { transform: scale(1.03, 0.98); } }
-@keyframes zzz { 0% { transform: translateY(3px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-5px); opacity: 0; } }
-@keyframes flyaway { 30% { transform: translateY(6px) scale(1.05, 0.92); } 100% { transform: translate(60px, -140px) rotate(18deg) scale(0.6); opacity: 0; } }
-@keyframes fade { to { opacity: 0; } }
+@keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
 
 /* ---------- chat */
 #chat {
   flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
-  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); overflow: hidden;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25); overflow: hidden;
 }
 #chat[hidden] { display: none; }
-#chat header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+#chat header { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; }
 #chat header .muted { color: var(--muted); font-size: 11px; }
 #model { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#messages { flex: 1; overflow-y: auto; margin: 0; padding: 10px 12px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-#messages li { padding: 8px 11px; border-radius: 14px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; line-height: 1.45; }
-#messages li.user { align-self: flex-end; background: var(--accent); color: #fff; max-width: 85%; border-bottom-right-radius: 4px; }
-#messages li.assistant { align-self: flex-start; background: var(--surface-2); max-width: 95%; border-bottom-left-radius: 4px; }
-#messages li.error { align-self: stretch; background: color-mix(in srgb, #e5484d 15%, var(--surface)); color: #e5484d; }
-#messages li.notice, #messages li.action { align-self: stretch; background: transparent; color: var(--muted); font-size: 11px; padding: 0 4px; }
-#messages li.action { font-family: ui-monospace, Consolas, monospace; }
-#messages li .usage { display: block; margin-top: 4px; font-size: 10px; color: var(--muted); }
-#composer { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
-#composer textarea { flex: 1; resize: none; padding: 6px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); outline: none; }
-#composer textarea:focus { border-color: var(--accent); }
-#composer button, .ghost { border: 0; border-radius: 10px; padding: 0 12px; background: var(--accent); color: #fff; cursor: pointer; }
-.ghost { background: transparent; color: var(--muted); padding: 4px 8px; }
-.ghost:hover { background: var(--surface-2); }
-.toggle { border: 1px solid var(--border) !important; background: transparent !important; color: inherit !important; padding: 0 8px !important; opacity: 0.55; }
-.toggle[aria-pressed='true'] { opacity: 1; border-color: var(--accent) !important; background: color-mix(in srgb, var(--accent) 18%, transparent) !important; }
+.ghost { border: 0; border-radius: 8px; padding: 4px 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.ghost:hover { background: var(--surface-2); color: var(--text); }
+
+#empty { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px 40px; }
+#empty[hidden] { display: none; }
+#empty h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+#empty p { margin: 0; color: var(--muted); line-height: 1.5; }
+
+#messages { flex: 1; overflow-y: auto; margin: 0; padding: 4px 16px 12px; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+#messages:empty { display: none; }
+#messages li { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; line-height: 1.55; }
+#messages li.user { align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: 14px; background: var(--surface-2); }
+#messages li.assistant { align-self: stretch; }
+#messages li.error { color: #e5484d; font-size: 13px; }
+#messages li.notice, #messages li.action { color: var(--muted); font-size: 11.5px; }
+#messages li.action { margin-bottom: -6px; }
+#messages li .usage { display: block; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
+
+#composer { margin: 0 10px 10px; padding: 8px 8px 6px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg); }
+#composer:focus-within { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+#composer textarea { width: 100%; max-height: 140px; resize: none; border: 0; padding: 4px 0; background: transparent; outline: none; line-height: 1.45; }
+.composer-row { display: flex; justify-content: space-between; align-items: center; }
+#send {
+  width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--accent); color: #fff;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+}
+#send.stop { font-size: 11px; }
+.toggle { border: 1px solid transparent; border-radius: 8px; padding: 2px 6px; background: transparent; cursor: pointer; opacity: 0.5; }
+.toggle:hover { opacity: 0.8; }
+.toggle[aria-pressed='true'] { opacity: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }

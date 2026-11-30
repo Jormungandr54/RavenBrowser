@@ -1,4 +1,5 @@
-import { type BrowserWindow, clipboard, Menu, type MenuItemConstructorOptions, type WebContents } from 'electron'
+import { type BrowserWindow, clipboard, Menu, MenuItem, type MenuItemConstructorOptions, type WebContents } from 'electron'
+import { ElectronChromeExtensions } from 'electron-chrome-extensions'
 import { type ChromeCommand, IPC } from '@shared/types'
 import type { AssistantOverlay } from '../assistant'
 import { settingsStore } from '../settings/store'
@@ -91,6 +92,25 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
   })
 }
 
+/** The ⋮ menu in the toolbar. */
+export function showMainMenu(ctx: Ctx): void {
+  const id = ctx.tabs.activeTabId()
+  const mod = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
+  Menu.buildFromTemplate([
+    { label: 'New tab', accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
+    { label: 'Reopen closed tab', accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
+    { type: 'separator' },
+    { label: 'Accounts', click: () => sendChromeCommand(ctx, 'accounts') },
+    { label: 'Extensions', click: () => sendChromeCommand(ctx, 'extensions') },
+    { label: 'Settings', accelerator: `${mod}+,`, click: () => sendChromeCommand(ctx, 'settings') },
+    { type: 'separator' },
+    { label: 'Find in page…', accelerator: `${mod}+F`, click: () => sendChromeCommand(ctx, 'find') },
+    { label: 'Print…', accelerator: `${mod}+P`, click: () => id !== null && ctx.tabs.get(id)?.webContents.print() },
+    { label: 'Developer tools', accelerator: 'F12', click: () => id !== null && ctx.tabs.toggleDevTools(id) },
+    { label: 'Call Raven', accelerator: 'Ctrl+Alt+C', click: () => ctx.assistant.toggle() }
+  ]).popup({ window: ctx.win })
+}
+
 /** Right-click menu for web pages, like Chrome/Firefox. */
 export function attachContextMenu(wc: WebContents, ctx: Ctx): void {
   wc.on('context-menu', (_e, params) => {
@@ -152,6 +172,13 @@ export function attachContextMenu(wc: WebContents, ctx: Ctx): void {
       { label: 'View page source', click: () => id !== null && void ctx.tabs.viewSource(id) },
       { label: 'Inspect', click: () => ctx.tabs.inspectElement(wc, params.x, params.y) }
     )
-    Menu.buildFromTemplate(items).popup()
+    const menu = Menu.buildFromTemplate(items)
+    // Items added by extensions (chrome.contextMenus).
+    const extra = ElectronChromeExtensions.fromSession(wc.session)?.getContextMenuItems(wc, params) ?? []
+    if (extra.length) {
+      menu.append(new MenuItem({ type: 'separator' }))
+      for (const item of extra) menu.append(item)
+    }
+    menu.popup()
   })
 }

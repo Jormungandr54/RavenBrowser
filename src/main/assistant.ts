@@ -4,9 +4,9 @@ import { loadUiPage, preloadPath } from './paths'
 import { settingsStore } from './settings/store'
 
 const SIZES: Record<AssistantMode, { width: number; height: number }> = {
-  collapsed: { width: 120, height: 124 },
-  bubble: { width: 340, height: 180 },
-  expanded: { width: 380, height: 580 }
+  collapsed: { width: 76, height: 76 },
+  bubble: { width: 340, height: 110 },
+  expanded: { width: 400, height: 620 }
 }
 const MARGIN = 12
 

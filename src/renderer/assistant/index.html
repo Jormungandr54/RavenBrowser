@@ -17,20 +17,25 @@
         <span id="model" class="muted"></span>
         <span id="total" class="muted"></span>
         <button id="clear" class="ghost"></button>
-        <button id="minimize" class="ghost" aria-label="Close chat">&#8964;</button>
+        <button id="minimize" class="ghost" aria-label="Close">&#10005;</button>
       </header>
+      <div id="empty">
+        <h2 id="empty-title"></h2>
+        <p id="empty-hint"></p>
+      </div>
       <ol id="messages" aria-live="polite"></ol>
       <form id="composer">
-        <button id="page-toggle" type="button" class="toggle" aria-pressed="false">📄</button>
-        <textarea id="input" rows="2"></textarea>
-        <button id="send" type="submit"></button>
+        <textarea id="input" rows="1"></textarea>
+        <div class="composer-row">
+          <button id="page-toggle" type="button" class="toggle" aria-pressed="false">📄</button>
+          <button id="send" type="submit" aria-label="Send">&#8593;</button>
+        </div>
       </form>
     </section>
 
     <div id="dock">
       <div id="bubble" role="status" hidden></div>
-      <!-- The character (SVG for now; a 3D model later renders into #stage). -->
-      <button id="character" aria-label="Raven assistant">
+      <button id="character" aria-label="Raven assistant (AltGr+C)" title="Raven (AltGr+C)">
         <div id="stage"></div>
       </button>
     </div>

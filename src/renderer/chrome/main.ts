@@ -1,4 +1,4 @@
-import { SEARCH_ENGINES, type Settings, type TabsState } from '@shared/types'
+import { SEARCH_ENGINES, type Settings, type TabsState, type Task } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
@@ -8,43 +8,43 @@ let state: TabsState = { tabs: [], activeId: null }
 let settings: Settings | undefined
 const address = $<HTMLInputElement>('address')
 const activeTab = () => state.tabs.find((t) => t.id === state.activeId)
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
+  const e = document.createElement(tag)
+  if (cls) e.className = cls
+  if (text !== undefined) e.textContent = text
+  return e
+}
+
+/** Chrome Web Store extension page -> its id. */
+const storeId = (url: string): string | undefined =>
+  url.match(/^https:\/\/(?:chromewebstore\.google\.com\/detail\/(?:[^/]+\/)?|chrome\.google\.com\/webstore\/detail\/(?:[^/]+\/)?)([a-p]{32})/)?.[1]
 
 // ---------- tabs + toolbar
 
 function render(): void {
   $('tabs').replaceChildren(
     ...state.tabs.map((tab) => {
-      const el = document.createElement('div')
-      el.className = `tab${tab.id === state.activeId ? ' active' : ''}${tab.loading ? ' loading' : ''}`
-      el.setAttribute('role', 'tab')
-      el.title = tab.title
+      const item = el('div', `tab${tab.id === state.activeId ? ' active' : ''}${tab.loading ? ' loading' : ''}`)
+      item.setAttribute('role', 'tab')
+      item.title = tab.title
 
       let icon: HTMLElement
       if (tab.favicon && !tab.loading) {
-        icon = document.createElement('img')
+        icon = el('img')
         ;(icon as HTMLImageElement).src = tab.favicon
-      } else {
-        icon = document.createElement('span')
-        icon.className = 'dot'
-      }
+      } else icon = el('span', 'dot')
 
-      const title = document.createElement('span')
-      title.className = 'title'
-      title.textContent = tab.title
-
-      const close = document.createElement('button')
-      close.className = 'icon close'
-      close.textContent = '✕'
+      const close = el('button', 'icon close', '✕')
       close.title = 'Close tab (Ctrl+W)'
       close.addEventListener('mousedown', (e) => e.stopPropagation())
       close.addEventListener('click', () => void raven.tabs.close(tab.id))
 
-      el.addEventListener('mousedown', (e) => {
+      item.addEventListener('mousedown', (e) => {
         if (e.button === 1) void raven.tabs.close(tab.id)
         else if (e.button === 0) void raven.tabs.activate(tab.id)
       })
-      el.append(icon, title, close)
-      return el
+      item.append(icon, el('span', 'title', tab.title), close)
+      return item
     })
   )
 
@@ -61,6 +61,8 @@ function render(): void {
   zoom.hidden = !active || active.zoom === 100
   zoom.textContent = `${active?.zoom ?? 100}%`
 
+  $('add-extension').hidden = !storeId(active?.url ?? '')
+
   const isFav = !!active && !!settings?.favorites.some((f) => f.url === active.url)
   const star = $<HTMLButtonElement>('star')
   star.textContent = isFav ? '★' : '☆'
@@ -68,11 +70,11 @@ function render(): void {
   star.disabled = !active || active.isNewTab
   star.title = isFav ? 'Remove from favorites (Ctrl+D)' : 'Add to favorites (Ctrl+D)'
 
-  const showNewTab = !!active?.isNewTab
+  const showStart = !!active?.isNewTab
   const wasHidden = $('newtab').hidden
-  $('newtab').hidden = !showNewTab
-  if (showNewTab && wasHidden) {
-    renderFavorites()
+  $('newtab').hidden = !showStart
+  if (showStart && wasHidden) {
+    renderStart()
     setTimeout(() => $('newtab-input').focus(), 0)
   }
 }
@@ -85,8 +87,31 @@ $('new-tab').addEventListener('click', () => void raven.tabs.create())
 $('back').addEventListener('click', withActive((id) => void raven.tabs.back(id)))
 $('forward').addEventListener('click', withActive((id) => void raven.tabs.forward(id)))
 $('reload').addEventListener('click', withActive((id) => void raven.tabs.reload(id)))
+$('home').addEventListener('click', () => {
+  const a = activeTab()
+  if (a?.isNewTab) return
+  void raven.tabs.create()
+})
 $('star').addEventListener('click', () => void raven.favorites.toggleCurrent())
 $('zoom').addEventListener('click', withActive((id) => void raven.tabs.zoom(id, 0)))
+$('menu').addEventListener('click', () => void raven.chrome.openMenu())
+$('add-extension').addEventListener('click', async () => {
+  const button = $<HTMLButtonElement>('add-extension')
+  button.disabled = true
+  button.textContent = '⏳ Installing…'
+  try {
+    const ext = await raven.extensions.install(activeTab()?.url ?? '')
+    button.textContent = ext.error ? '⚠️ Installed with problems' : `✅ ${ext.name} added`
+  } catch (err) {
+    button.textContent = '⚠️ Failed'
+    button.title = err instanceof Error ? err.message : String(err)
+  }
+  setTimeout(() => {
+    button.disabled = false
+    button.textContent = '🧩 Add to Raven'
+    button.title = ''
+  }, 3500)
+})
 $('address-form').addEventListener('submit', (e) => {
   e.preventDefault()
   if (state.activeId !== null && address.value.trim()) void raven.tabs.navigate(state.activeId, address.value)
@@ -107,14 +132,14 @@ raven.tabs.onState((s) => {
   render()
 })
 
-// ---------- commands from keyboard shortcuts (handled in main)
+// ---------- commands from keyboard shortcuts / the ⋮ menu (handled in main)
 
 raven.chrome.onCommand((command) => {
   if (command === 'focus-address') {
     if (activeTab()?.isNewTab) $('newtab-input').focus()
     else address.focus()
   } else if (command === 'find') openFind()
-  else if (command === 'settings') setSettingsOpen(true)
+  else if (command === 'settings' || command === 'accounts' || command === 'extensions') openHub(command)
 })
 
 // ---------- find in page
@@ -170,7 +195,25 @@ raven.tabs.onFindResult((r) => {
   findInput.classList.toggle('none', r.matches === 0)
 })
 
-// ---------- new tab page + favorites
+// ---------- start page (work center)
+
+const lang = navigator.language
+function tick(): void {
+  const now = new Date()
+  $('clock').textContent = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
+  $('date').textContent = now.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' })
+}
+tick()
+setInterval(tick, 10_000)
+
+function renderStart(): void {
+  const engine = SEARCH_ENGINES.find((e) => e.id === settings?.searchEngine) ?? SEARCH_ENGINES[0]
+  $<HTMLInputElement>('newtab-input').placeholder = `Search with ${engine.name} or enter address`
+  renderFavorites()
+  renderTasks()
+  if (document.activeElement !== $('notes')) $<HTMLTextAreaElement>('notes').value = settings?.workspace.notes ?? ''
+  void renderRecent()
+}
 
 $('newtab-search').addEventListener('submit', (e) => {
   e.preventDefault()
@@ -179,55 +222,53 @@ $('newtab-search').addEventListener('submit', (e) => {
   input.value = ''
 })
 
+function hostname(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+function openUrl(url: string, e?: MouseEvent): void {
+  if (state.activeId === null) return
+  if (e && (e.ctrlKey || e.metaKey || e.button === 1)) void raven.tabs.create(url)
+  else void raven.tabs.navigate(state.activeId, url)
+}
+
 function renderFavorites(): void {
-  const favorites = settings?.favorites ?? []
-  const tiles = favorites.map((fav) => {
-    const el = document.createElement('a')
-    el.className = 'fav'
-    el.href = fav.url
-    el.title = fav.url
-    el.addEventListener('click', (e) => {
+  const tiles = (settings?.favorites ?? []).map((fav) => {
+    const a = el('a', 'fav')
+    a.href = fav.url
+    a.title = fav.url
+    a.addEventListener('click', (e) => {
       e.preventDefault()
-      if (state.activeId === null) return
-      if (e.ctrlKey || e.metaKey) void raven.tabs.create(fav.url)
-      else void raven.tabs.navigate(state.activeId, fav.url)
+      openUrl(fav.url, e)
     })
-    el.addEventListener('auxclick', (e) => {
+    a.addEventListener('auxclick', (e) => {
       if (e.button === 1) void raven.tabs.create(fav.url)
     })
-
-    const tile = document.createElement('span')
-    tile.className = 'tile'
+    const tile = el('span', 'tile')
     const letter = (fav.title || hostname(fav.url)).trim().charAt(0).toUpperCase()
     if (fav.icon) {
-      const img = document.createElement('img')
+      const img = el('img')
       img.src = fav.icon
       img.alt = ''
       img.addEventListener('error', () => tile.replaceChildren(letter))
       tile.append(img)
     } else tile.textContent = letter
-
-    const name = document.createElement('span')
-    name.className = 'name'
-    name.textContent = fav.title || hostname(fav.url)
-
-    const remove = document.createElement('button')
-    remove.className = 'remove'
-    remove.textContent = '✕'
+    const remove = el('button', 'remove', '✕')
     remove.title = 'Remove'
     remove.addEventListener('click', (e) => {
       e.preventDefault()
       e.stopPropagation()
       void raven.favorites.remove(fav.url)
     })
-
-    el.append(tile, name, remove)
-    return el
+    a.append(tile, el('span', 'name', fav.title || hostname(fav.url)), remove)
+    return a
   })
-
-  const add = document.createElement('button')
-  add.className = 'fav'
-  add.innerHTML = '<span class="tile">+</span><span class="name">Add site</span>'
+  const add = el('button', 'fav')
+  add.append(el('span', 'tile', '+'), el('span', 'name', 'Add site'))
   add.addEventListener('click', () => {
     $('fav-form').hidden = false
     $('fav-title').focus()
@@ -250,22 +291,257 @@ $('fav-cancel').addEventListener('click', () => {
   $('fav-form').hidden = true
 })
 
-function hostname(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '')
-  } catch {
-    return url
+// Tasks
+const saveTasks = (tasks: Task[]): void => {
+  if (settings) void raven.settings.update({ workspace: { ...settings.workspace, tasks } })
+}
+function renderTasks(): void {
+  const tasks = settings?.workspace.tasks ?? []
+  const open = tasks.filter((t) => !t.done).length
+  $('task-count').textContent = tasks.length ? `${open}/${tasks.length}` : ''
+  $('tasks').replaceChildren(
+    ...tasks.map((task) => {
+      const li = el('li', task.done ? 'done' : '')
+      const box = el('input')
+      box.type = 'checkbox'
+      box.checked = task.done
+      box.addEventListener('change', () => saveTasks(tasks.map((t) => (t.id === task.id ? { ...t, done: box.checked } : t))))
+      const del = el('button', '', '✕')
+      del.title = 'Delete'
+      del.addEventListener('click', () => saveTasks(tasks.filter((t) => t.id !== task.id)))
+      li.append(box, el('span', '', task.text), del)
+      return li
+    })
+  )
+}
+$('task-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const input = $<HTMLInputElement>('task-input')
+  const text = input.value.trim()
+  if (!text || !settings) return
+  saveTasks([...settings.workspace.tasks, { id: crypto.randomUUID(), text, done: false }])
+  input.value = ''
+})
+
+// Notes (saved a moment after you stop typing)
+let notesTimer: ReturnType<typeof setTimeout> | undefined
+$('notes').addEventListener('input', () => {
+  clearTimeout(notesTimer)
+  notesTimer = setTimeout(() => {
+    if (settings) void raven.settings.update({ workspace: { ...settings.workspace, notes: $<HTMLTextAreaElement>('notes').value } })
+  }, 600)
+})
+
+// Recent
+function ago(time: number): string {
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' })
+  const s = (time - Date.now()) / 1000
+  if (s > -60) return rtf.format(Math.round(s), 'second')
+  if (s > -3600) return rtf.format(Math.round(s / 60), 'minute')
+  if (s > -86400) return rtf.format(Math.round(s / 3600), 'hour')
+  return rtf.format(Math.round(s / 86400), 'day')
+}
+async function renderRecent(): Promise<void> {
+  const entries = await raven.history.list(12)
+  if (!settings?.privacy.history) {
+    $('recent').replaceChildren(el('li', 'muted', 'History is turned off in Settings.'))
+    return
   }
+  if (!entries.length) {
+    $('recent').replaceChildren(el('li', 'muted', 'Pages you visit will show up here.'))
+    return
+  }
+  $('recent').replaceChildren(
+    ...entries.map((h) => {
+      const li = el('li')
+      const a = el('a')
+      a.href = h.url
+      a.title = h.url
+      a.addEventListener('click', (e) => {
+        e.preventDefault()
+        openUrl(h.url, e)
+      })
+      let icon: HTMLElement = el('span', 'dot')
+      if (h.favicon) {
+        const img = el('img')
+        img.src = h.favicon
+        img.alt = ''
+        img.addEventListener('error', () => img.replaceWith(el('span', 'dot')))
+        icon = img
+      }
+      a.append(icon, el('span', 't', h.title || hostname(h.url)), el('span', 'when', ago(h.time)))
+      li.append(a)
+      return li
+    })
+  )
+}
+$('clear-history').addEventListener('click', async () => {
+  await raven.history.clear()
+  void renderRecent()
+})
+
+// Ask Raven
+$('ask-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const input = $<HTMLInputElement>('ask-input')
+  const text = input.value.trim()
+  if (!text) return
+  void raven.assistant.askFromUi(text)
+  input.value = ''
+})
+
+// ---------- hub: settings / accounts / extensions
+
+type Section = 'settings' | 'accounts' | 'extensions'
+
+function showSection(section: Section): void {
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-section]'))
+    b.classList.toggle('active', b.dataset.section === section)
+  for (const p of document.querySelectorAll<HTMLElement>('.panel[data-panel]')) p.hidden = p.dataset.panel !== section
+  if (section === 'settings') void fillSettings()
+  if (section === 'accounts') void renderAccounts()
+  if (section === 'extensions') void renderExtensions()
 }
 
-// ---------- settings panel
+function openHub(section: Section): void {
+  $('hub').hidden = false
+  void raven.chrome.setPanelOpen(true)
+  showSection(section)
+}
 
+function closeHub(): void {
+  $('hub').hidden = true
+  void raven.chrome.setPanelOpen(false)
+}
+
+for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-section]'))
+  b.addEventListener('click', () => showSection(b.dataset.section as Section))
+$('close-hub').addEventListener('click', closeHub)
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('hub').hidden) closeHub()
+})
+
+// Accounts
+function avatar(text: string): HTMLElement {
+  return el('span', 'avatar', text.charAt(0).toUpperCase())
+}
+
+async function renderAccounts(): Promise<void> {
+  $('accounts').replaceChildren(el('li', 'muted', 'Loading…'))
+  const info = await raven.accounts.list()
+  $('accounts').replaceChildren(
+    ...(info.signedIn.length
+      ? info.signedIn.map((a) => {
+          const li = el('li')
+          const text = el('div', 'grow')
+          text.append(el('div', 'title', a.service), el('div', 'sub', a.user ? a.user : `Signed in on ${a.domain}`))
+          const open = el('button', '', 'Open')
+          open.addEventListener('click', () => {
+            closeHub()
+            void raven.tabs.create(a.url)
+          })
+          const out = el('button', '', 'Sign out')
+          out.addEventListener('click', async () => {
+            out.disabled = true
+            out.textContent = 'Signing out…'
+            await raven.accounts.signOut(a.domain)
+            void renderAccounts()
+          })
+          li.append(avatar(a.service), text, open, out)
+          return li
+        })
+      : [el('li', 'muted', "You're not signed in to any known service.")])
+  )
+  $('sites').replaceChildren(
+    ...(info.others.length
+      ? info.others.map((s) => {
+          const li = el('li')
+          const text = el('div', 'grow')
+          text.append(el('div', '', s.domain), el('div', 'sub', `${s.cookies} cookie${s.cookies === 1 ? '' : 's'}`))
+          const clear = el('button', '', 'Delete data')
+          clear.addEventListener('click', async () => {
+            clear.disabled = true
+            await raven.accounts.signOut(s.domain)
+            li.remove()
+          })
+          li.append(avatar(s.domain), text, clear)
+          return li
+        })
+      : [el('li', 'muted', 'No other site is storing data.')])
+  )
+}
+$('refresh-accounts').addEventListener('click', () => void renderAccounts())
+
+// Extensions
+async function renderExtensions(): Promise<void> {
+  const list = await raven.extensions.list()
+  $('extensions').replaceChildren(
+    ...(list.length
+      ? list.map((x) => {
+          const li = el('li')
+          if (x.icon) {
+            const img = el('img')
+            img.src = x.icon
+            img.alt = ''
+            li.append(img)
+          } else li.append(avatar(x.name))
+          const text = el('div', 'grow')
+          text.append(el('div', 'title', `${x.name} `), el('div', 'sub', `${x.version} · ${x.source === 'store' ? 'Chrome Web Store' : 'Folder'} · ${x.description}`))
+          if (x.error) text.append(el('div', 'err', x.error))
+          const sw = el('label', 'switch')
+          sw.title = x.enabled ? 'Turn off' : 'Turn on'
+          const box = el('input')
+          box.type = 'checkbox'
+          box.checked = x.enabled
+          box.addEventListener('change', async () => {
+            await raven.extensions.setEnabled(x.id, box.checked)
+            void renderExtensions()
+          })
+          sw.append(box, el('span'))
+          const remove = el('button', '', 'Remove')
+          remove.addEventListener('click', async () => {
+            await raven.extensions.remove(x.id)
+            void renderExtensions()
+          })
+          li.append(text, sw, remove)
+          return li
+        })
+      : [el('li', 'muted', 'No extensions yet.')])
+  )
+}
+
+async function install(work: () => Promise<unknown>): Promise<void> {
+  const status = $('ext-status')
+  status.textContent = 'Installing…'
+  try {
+    const ext = (await work()) as { name: string; error?: string } | null
+    status.textContent = ext ? (ext.error ? `Installed ${ext.name}, but it couldn't start: ${ext.error}` : `✅ ${ext.name} installed`) : ''
+  } catch (err) {
+    status.textContent = `⚠️ ${err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err)}`
+  }
+  void renderExtensions()
+}
+$('ext-form').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const input = $<HTMLInputElement>('ext-input')
+  if (!input.value.trim()) return
+  void install(() => raven.extensions.install(input.value.trim())).then(() => (input.value = ''))
+})
+$('ext-folder').addEventListener('click', () => void install(() => raven.extensions.loadFolder()))
+$('open-store').addEventListener('click', (e) => {
+  e.preventDefault()
+  closeHub()
+  void raven.tabs.create('https://chromewebstore.google.com/')
+})
+
+// Settings
 const field = {
   theme: $<HTMLSelectElement>('s-theme'),
   accent: $<HTMLInputElement>('s-accent'),
   homepage: $<HTMLInputElement>('s-homepage'),
   search: $<HTMLSelectElement>('s-search'),
   gpc: $<HTMLInputElement>('s-gpc'),
+  history: $<HTMLInputElement>('s-history'),
   cookies: $<HTMLInputElement>('s-cookies'),
   allowlist: $<HTMLTextAreaElement>('s-allowlist'),
   ai: $<HTMLInputElement>('s-ai'),
@@ -291,6 +567,7 @@ async function fillSettings(): Promise<void> {
   field.homepage.value = s.homepage
   field.search.value = s.searchEngine
   field.gpc.checked = s.privacy.sendGPC
+  field.history.checked = s.privacy.history
   field.cookies.checked = s.cookieRejection.enabled
   field.allowlist.value = s.cookieRejection.allowlist.join('\n')
   field.ai.checked = s.ai.enabled
@@ -304,7 +581,7 @@ async function fillSettings(): Promise<void> {
   field.model.replaceChildren(...models.map((m) => new Option(m, m)))
   field.model.value = s.ai.model
   field.keyStatus.textContent = provider?.hasKey
-    ? 'A key is saved (encrypted with your OS keychain).'
+    ? 'A key is available (saved keys are encrypted with your OS keychain).'
     : 'No key saved. The assistant will use ANTHROPIC_API_KEY if it is set.'
   field.length.value = s.ai.replyLength
   field.memory.value = String(s.ai.memory)
@@ -313,8 +590,8 @@ async function fillSettings(): Promise<void> {
 }
 
 /** Save a setting when a field changes. `patch` builds the change from the current settings. */
-function bind(el: HTMLElement, patch: (s: Settings) => Partial<Settings>): void {
-  el.addEventListener('change', () => {
+function bind(input: HTMLElement, patch: (s: Settings) => Partial<Settings>): void {
+  input.addEventListener('change', () => {
     if (settings) void raven.settings.update(patch(settings))
   })
 }
@@ -323,7 +600,8 @@ bind(field.theme, () => ({ theme: field.theme.value as Settings['theme'] }))
 bind(field.accent, () => ({ accentColor: field.accent.value }))
 bind(field.homepage, () => ({ homepage: field.homepage.value.trim() }))
 bind(field.search, () => ({ searchEngine: field.search.value }))
-bind(field.gpc, () => ({ privacy: { sendGPC: field.gpc.checked } }))
+bind(field.gpc, (s) => ({ privacy: { ...s.privacy, sendGPC: field.gpc.checked } }))
+bind(field.history, (s) => ({ privacy: { ...s.privacy, history: field.history.checked } }))
 bind(field.cookies, (s) => ({ cookieRejection: { ...s.cookieRejection, enabled: field.cookies.checked } }))
 bind(field.allowlist, (s) => ({
   cookieRejection: {
@@ -362,25 +640,14 @@ $('s-key-clear').addEventListener('click', async () => {
   await fillSettings()
 })
 
-function setSettingsOpen(open: boolean): void {
-  $('settings').hidden = !open
-  void raven.chrome.setPanelOpen(open)
-  if (open) void fillSettings()
-}
-$('open-settings').addEventListener('click', () => setSettingsOpen($('settings').hidden))
-$('close-settings').addEventListener('click', () => setSettingsOpen(false))
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('settings').hidden) setSettingsOpen(false)
-})
-
 // ---------- boot
 
 raven.settings.onChange((s) => {
   settings = s
   applyTheme(s)
   render()
-  if (!$('newtab').hidden) renderFavorites()
-  if (!$('settings').hidden) void fillSettings()
+  if (!$('newtab').hidden) renderStart()
+  if (!$('hub').hidden && !document.querySelector<HTMLElement>('[data-panel="settings"]')!.hidden) void fillSettings()
 })
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if (settings) applyTheme(settings)

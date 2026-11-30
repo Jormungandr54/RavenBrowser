@@ -1,7 +1,7 @@
 import { app, safeStorage } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { DEFAULT_SETTINGS, type Settings } from '@shared/types'
+import { DEFAULT_SETTINGS, SETTINGS_VERSION, type Settings } from '@shared/types'
 
 /**
  * Settings live in a JSON file in the user-data folder. Nothing leaves the
@@ -63,7 +63,15 @@ class SettingsStore {
 
   private load(): Settings {
     const saved = readJson<Partial<Settings>>(this.file)
-    return saved ? mergeDeep(DEFAULT_SETTINGS, saved) : structuredClone(DEFAULT_SETTINGS)
+    if (!saved) return structuredClone(DEFAULT_SETTINGS)
+    const settings = mergeDeep(DEFAULT_SETTINGS, saved)
+    if ((saved.version ?? 1) < SETTINGS_VERSION) {
+      // v2: the old default homepage (DuckDuckGo) was saved by accident; use the start page instead.
+      if (settings.homepage === 'https://duckduckgo.com') settings.homepage = ''
+      settings.version = SETTINGS_VERSION
+      writeJson(this.file, settings)
+    }
+    return settings
   }
 }
 
