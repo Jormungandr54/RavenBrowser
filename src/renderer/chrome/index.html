@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:"
+    />
+    <title>RavenBrowser</title>
+    <link rel="stylesheet" href="../theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header id="chrome">
+      <div id="tabstrip">
+        <div id="tabs" role="tablist"></div>
+        <button id="new-tab" class="icon" title="New tab (Ctrl+T)" aria-label="New tab">+</button>
+      </div>
+      <nav id="toolbar">
+        <button id="back" class="icon" title="Back" aria-label="Back">&#8592;</button>
+        <button id="forward" class="icon" title="Forward" aria-label="Forward">&#8594;</button>
+        <button id="reload" class="icon" title="Reload (Ctrl+R)" aria-label="Reload">&#8635;</button>
+        <form id="address-form">
+          <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" />
+        </form>
+        <span id="shield" title="Cookie banners rejected on this page">🛡 <b id="shield-count">0</b></span>
+        <button id="open-settings" class="icon" title="Settings" aria-label="Settings">&#9881;</button>
+      </nav>
+    </header>
+
+    <section id="settings" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h1>Settings</h1>
+          <button id="close-settings" class="icon" aria-label="Close settings">&#10005;</button>
+        </div>
+
+        <h2>Appearance</h2>
+        <label>Theme
+          <select id="s-theme">
+            <option value="system">Follow system</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+        <label>Accent color <input id="s-accent" type="color" /></label>
+
+        <h2>Browsing</h2>
+        <label>Homepage <input id="s-homepage" type="url" /></label>
+        <label>Search engine <select id="s-search"></select></label>
+        <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
+
+        <h2>Cookie banners</h2>
+        <label class="check"><input id="s-cookies" type="checkbox" /> Reject cookie banners automatically</label>
+        <label>Leave banners alone on these sites (one per line)
+          <textarea id="s-allowlist" rows="3" placeholder="example.com"></textarea>
+        </label>
+
+        <h2>AI assistant</h2>
+        <label class="check"><input id="s-ai" type="checkbox" /> Enable the assistant</label>
+        <label class="check"><input id="s-assistant-visible" type="checkbox" /> Show the assistant character</label>
+        <label>Corner
+          <select id="s-corner">
+            <option value="bottom-right">Bottom right</option>
+            <option value="bottom-left">Bottom left</option>
+          </select>
+        </label>
+        <label>Provider <select id="s-provider"></select></label>
+        <label>Model <select id="s-model"></select></label>
+        <label>API key
+          <span class="row">
+            <input id="s-key" type="password" autocomplete="off" placeholder="Paste your API key" />
+            <button id="s-key-save" type="button">Save</button>
+            <button id="s-key-clear" type="button">Remove</button>
+          </span>
+          <small id="s-key-status"></small>
+        </label>
+        <label>Extra instructions for the assistant
+          <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Spanish. Keep it short."></textarea>
+        </label>
+      </div>
+    </section>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

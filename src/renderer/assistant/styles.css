@@ -1,0 +1,43 @@
+/* This page sits in a transparent overlay; only the character and chat are opaque. */
+html, body { background: transparent; height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; padding: 4px; gap: 8px; }
+body.left { align-items: flex-start; }
+
+#character {
+  width: 96px; height: 96px; flex: none; border: 0; padding: 0; background: transparent; cursor: pointer;
+}
+#stage { width: 100%; height: 100%; }
+
+/* Placeholder character until the 3D model lands. */
+.placeholder {
+  position: relative; width: 84px; height: 84px; margin: 6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent) 60%, #1c1a24);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  animation: bob 3s ease-in-out infinite;
+}
+.placeholder::before, .placeholder::after {
+  content: ''; position: absolute; top: 32px; width: 10px; height: 12px; border-radius: 50%; background: #fff;
+}
+.placeholder::before { left: 26px; }
+.placeholder::after { right: 26px; }
+.placeholder.thinking { animation: bob 0.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-5px); } }
+
+#chat {
+  flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); overflow: hidden;
+}
+#chat[hidden] { display: none; }
+#chat header { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+#chat header .muted { color: var(--muted); font-size: 11px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#messages { flex: 1; overflow-y: auto; margin: 0; padding: 10px 12px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+#messages li { padding: 8px 10px; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; line-height: 1.45; }
+#messages li.user { align-self: flex-end; background: var(--accent); color: #fff; max-width: 85%; }
+#messages li.assistant { align-self: flex-start; background: var(--surface-2); max-width: 95%; }
+#messages li.error { align-self: stretch; background: color-mix(in srgb, #e5484d 15%, var(--surface)); color: #e5484d; }
+#composer { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--border); }
+#composer textarea { flex: 1; resize: none; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+#composer button, .ghost { border: 0; border-radius: 8px; padding: 0 12px; background: var(--accent); color: #fff; cursor: pointer; }
+.ghost { background: transparent; color: var(--muted); padding: 4px 8px; }
+.ghost:hover { background: var(--surface-2); }

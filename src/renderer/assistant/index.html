@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
+    />
+    <title>Raven assistant</title>
+    <link rel="stylesheet" href="../theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section id="chat" hidden>
+      <header>
+        <strong>Raven</strong>
+        <span id="model" class="muted"></span>
+        <button id="clear" class="ghost" title="New conversation">New</button>
+      </header>
+      <ol id="messages" aria-live="polite"></ol>
+      <form id="composer">
+        <textarea id="input" rows="2" placeholder="Ask about this page, or select text first…"></textarea>
+        <button id="send" type="submit">Send</button>
+      </form>
+    </section>
+
+    <!--
+      The character. Today it's a CSS placeholder; the 3D model will render into
+      #stage (see character.ts). Clicking it opens/closes the chat.
+    -->
+    <button id="character" aria-label="Open the Raven assistant">
+      <div id="stage"></div>
+    </button>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

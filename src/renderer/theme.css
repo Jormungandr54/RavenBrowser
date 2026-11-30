@@ -1,0 +1,25 @@
+/* Shared palette for Raven's own UI. --accent is set from Settings at runtime. */
+:root {
+  --accent: #7c5cff;
+  --bg: #f6f5fa;
+  --surface: #ffffff;
+  --surface-2: #ecebf3;
+  --text: #1c1a24;
+  --muted: #6b6878;
+  --border: #dcdae6;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif;
+  font-size: 13px;
+}
+:root[data-theme='dark'] {
+  --bg: #16151c;
+  --surface: #211f2a;
+  --surface-2: #2b2936;
+  --text: #ecebf3;
+  --muted: #9a97a8;
+  --border: #363341;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--text); background: var(--bg); }
+button, input, select, textarea { font: inherit; color: inherit; }
