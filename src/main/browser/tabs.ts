@@ -233,7 +233,7 @@ export class TabManager {
     this.layout()
     this.onTopViews()
     this.tabEvents.activated?.(tab.view.webContents)
-    if (!tab.isNewTab) tab.view.webContents.focus()
+    this.focusActive()
     this.broadcast()
   }
 
@@ -383,7 +383,19 @@ export class TabManager {
     tab.isNewTab = isNewTab
     if (isNewTab) tab.favicon = undefined
     this.updateVisibility()
+    if (isNewTab && this.tabs.get(this.activeId ?? -1) === tab) this.focusActive()
     this.broadcast()
+  }
+
+  /**
+   * Give the keyboard to the active tab: the page, or for the new tab page the
+   * chrome UI (which puts the cursor in its search box), so you can type at once.
+   */
+  focusActive(): void {
+    const tab = this.activeId === null ? undefined : this.tabs.get(this.activeId)
+    if (!tab || this.win.isDestroyed()) return
+    if (tab.isNewTab) this.win.webContents.focus()
+    else tab.view.webContents.focus()
   }
 
   private updateVisibility(): void {

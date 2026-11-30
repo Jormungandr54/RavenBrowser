@@ -2,6 +2,9 @@
 const STRINGS = {
   ca: {
     noKey: 'Afegeix una clau API a ⋮ → Settings → AI assistant per fer servir Raven.',
+    pasteKey: 'Encara no tinc clau API. Enganxa-la aquí (sk-ant-…) i la desaré xifrada al clauer del sistema.',
+    keySaved: '✅ Clau desada i xifrada al clauer del sistema. Ja pots preguntar-me el que vulguis.',
+    keyFailed: 'No he pogut desar la clau:',
     leaving: 'Sense clau API, m’amago. Torna’m a cridar amb AltGr+C.',
     placeholder: 'Pregunta o demana una tasca…',
     newChat: 'Nova',
@@ -15,6 +18,9 @@ const STRINGS = {
   },
   es: {
     noKey: 'Añade una clave API en ⋮ → Settings → AI assistant para usar Raven.',
+    pasteKey: 'Aún no tengo clave API. Pégala aquí (sk-ant-…) y la guardaré cifrada en el llavero del sistema.',
+    keySaved: '✅ Clave guardada y cifrada en el llavero del sistema. Ya puedes preguntarme lo que quieras.',
+    keyFailed: 'No he podido guardar la clave:',
     leaving: 'Sin clave API, me escondo. Vuelve a llamarme con AltGr+C.',
     placeholder: 'Pregunta o pide una tarea…',
     newChat: 'Nueva',
@@ -27,7 +33,10 @@ const STRINGS = {
     emptyHint: 'Puedo explicar lo que ves, resumir páginas o hacer cosas por ti: abrir webs, rellenar formularios, hacer clic…'
   },
   en: {
-    noKey: 'Add an API key in ⋮ → Settings → AI assistant to use Raven.',
+    noKey: 'Add an API key in ⋮ → Settings → AI assistant, or paste it in the chat.',
+    pasteKey: 'I don’t have an API key yet. Paste it here (sk-ant-…) and I’ll save it encrypted in your system keychain.',
+    keySaved: '✅ Key saved and encrypted in your system keychain. Ask me anything!',
+    keyFailed: 'Couldn’t save the key:',
     leaving: 'No API key, so I’ll hide. Call me back with AltGr+C.',
     placeholder: 'Ask anything or give a task…',
     newChat: 'New',

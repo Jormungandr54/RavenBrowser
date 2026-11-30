@@ -65,6 +65,7 @@ function createWindow(): void {
   const assistant = new AssistantOverlay(win)
   tabs.onTopViews = () => assistant.raise()
   assistant.chromeHeight = () => tabs.chromeHeight
+  assistant.onHidden = () => tabs.focusActive()
   const ctx = { win, tabs, assistant }
   tabs.onNewContents = (wc) => {
     attachShortcuts(wc, ctx)

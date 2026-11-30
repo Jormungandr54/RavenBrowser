@@ -120,7 +120,8 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .card h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .card input[type="text"], .card textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); outline: none; }
 .card input[type="text"]:focus, .card textarea:focus { border-color: var(--accent); }
-.card textarea { flex: 1; min-height: 140px; resize: vertical; line-height: 1.45; }
+/* flex-basis auto (not 0) so dragging the corner really makes the box taller. */
+.card textarea { flex: 1 0 auto; height: 140px; min-height: 140px; resize: vertical; line-height: 1.45; }
 .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow: auto; max-height: 220px; }
 #tasks li { display: flex; align-items: center; gap: 8px; padding: 4px 2px; }
 #tasks li span { flex: 1; overflow-wrap: anywhere; }

@@ -20,6 +20,8 @@ export class AssistantOverlay {
   private mode: AssistantMode = 'collapsed'
   /** Hidden for this session only (e.g. it left because no API key was set). */
   private away = false
+  /** Called after the assistant hides, to give the keyboard back to the page. */
+  onHidden: () => void = () => {}
   /** Height of the browser's toolbar area; the overlay never covers it. */
   chromeHeight: () => number = () => 84
 
@@ -53,13 +55,15 @@ export class AssistantOverlay {
   leave(): void {
     this.away = true
     this.raise()
+    this.onHidden()
   }
 
-  /** AltGr+C: call the little one, or send it away. */
+  /** AltGr+C: call the assistant (chat open, ready to type), or send it away. */
   toggle(): void {
     if (this.shown()) {
       this.away = true
       this.raise()
+      this.onHidden()
       return
     }
     this.away = false

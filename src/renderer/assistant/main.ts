@@ -16,6 +16,8 @@ const pageToggle = $<HTMLButtonElement>('page-toggle')
 
 /** With no API key, the button waits this long and then hides. */
 const NO_KEY_TIMEOUT = 5 * 60_000
+/** An Anthropic API key pasted on its own into the chat. */
+const ANTHROPIC_KEY = /^sk-ant-[A-Za-z0-9_-]{20,}$/
 
 input.placeholder = t.placeholder
 $('clear').textContent = t.newChat
@@ -154,7 +156,17 @@ $('suggestions').replaceChildren(
   })
 )
 
-$('character').addEventListener('click', () => setOpen(chat.hidden))
+$('character').addEventListener('click', () => {
+  const opening = chat.hidden
+  setOpen(opening)
+  if (opening) void askForKeyIfMissing()
+})
+
+/** Without a key, the chat says you can paste it right there. */
+async function askForKeyIfMissing(): Promise<void> {
+  if (await hasKey()) return
+  if (list.lastElementChild?.textContent !== t.pasteKey) addLine('notice', t.pasteKey)
+}
 $('minimize').addEventListener('click', () => setOpen(false))
 pageToggle.addEventListener('click', () => setIncludePage(pageToggle.getAttribute('aria-pressed') !== 'true'))
 
@@ -177,8 +189,24 @@ $('composer').addEventListener('submit', (e) => {
   if (!text) return
   input.value = ''
   autosize()
-  send(text)
+  // A pasted API key is saved, never sent to the AI or shown in the chat.
+  if (ANTHROPIC_KEY.test(text)) void saveKey(text)
+  else send(text)
 })
+
+async function saveKey(key: string): Promise<void> {
+  addLine('user', `${key.slice(0, 10)}…${key.slice(-4)}`)
+  try {
+    await raven.ai.setKey('claude', key)
+    const s = await raven.settings.get()
+    if (s.ai.provider !== 'claude') await raven.settings.update({ ai: { ...s.ai, provider: 'claude' } })
+    clearTimeout(keyTimer)
+    addLine('notice', t.keySaved)
+    mark.setMood('idle')
+  } catch (err) {
+    addLine('error', `${t.keyFailed} ${err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err)}`)
+  }
+}
 
 input.addEventListener('input', autosize)
 input.addEventListener('keydown', (e) => {
@@ -196,8 +224,13 @@ raven.assistant.onAsk(({ text, includePage }) => {
   send(text)
 })
 
-// AltGr+C brought it back.
-raven.assistant.onSummoned(() => void checkKey())
+// AltGr+C brought it back: open the chat, ready to type. Without a key, ask for it right there.
+raven.assistant.onSummoned(async () => {
+  setOpen(true)
+  if (await hasKey()) return
+  await askForKeyIfMissing()
+  void checkKey()
+})
 
 raven.ai.onEvent((event) => {
   if (!current || event.requestId !== current.id) return

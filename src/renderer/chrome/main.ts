@@ -75,11 +75,13 @@ function render(): void {
   const showStart = !!active?.isNewTab
   const wasHidden = $('newtab').hidden
   $('newtab').hidden = !showStart
-  if (showStart && wasHidden) {
-    renderStart()
-    setTimeout(() => $('newtab-input').focus(), 0)
-  }
+  if (showStart && wasHidden) renderStart()
+  // Landing on a new tab (opened, switched to, or Home): the cursor goes to the
+  // search box so you can type right away.
+  if (showStart && (wasHidden || active.id !== focusedNewTab)) setTimeout(() => $('newtab-input').focus(), 0)
+  focusedNewTab = showStart ? active.id : null
 }
+let focusedNewTab: number | null = null
 
 const withActive = (fn: (id: number) => void) => (): void => {
   if (state.activeId !== null) fn(state.activeId)
