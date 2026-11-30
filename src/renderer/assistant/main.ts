@@ -18,6 +18,12 @@ const pageToggle = $<HTMLButtonElement>('page-toggle')
 const NO_KEY_TIMEOUT = 5 * 60_000
 /** An Anthropic API key pasted on its own into the chat. */
 const ANTHROPIC_KEY = /^sk-ant-[A-Za-z0-9_-]{20,}$/
+/** Other providers' keys: caught so they're never sent as a chat message. */
+const OTHER_KEYS: [RegExp, string][] = [
+  [/^(AIza[\w-]{30,}|AQ\.[\w.-]{30,})$/, 'Google (Gemini)'],
+  [/^sk-(proj-)?[\w-]{20,}$/, 'OpenAI'],
+  [/^xai-[\w-]{20,}$/, 'xAI (Grok)']
+]
 
 input.placeholder = t.placeholder
 $('clear').textContent = t.newChat
@@ -190,8 +196,14 @@ $('composer').addEventListener('submit', (e) => {
   input.value = ''
   autosize()
   // A pasted API key is saved, never sent to the AI or shown in the chat.
-  if (ANTHROPIC_KEY.test(text)) void saveKey(text)
-  else send(text)
+  if (ANTHROPIC_KEY.test(text)) return void saveKey(text)
+  const other = OTHER_KEYS.find(([re]) => re.test(text))
+  if (other) {
+    addLine('user', `${text.slice(0, 6)}…${text.slice(-4)}`)
+    addLine('error', t.wrongKey(other[1]))
+    return
+  }
+  send(text)
 })
 
 async function saveKey(key: string): Promise<void> {

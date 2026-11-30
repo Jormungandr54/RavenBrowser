@@ -875,6 +875,10 @@ bind(field.offerPasswords, (s) => ({ passwords: { ...s.passwords, offerToSave: f
 $('s-key-save').addEventListener('click', async () => {
   const key = field.key.value.trim()
   if (!key || !settings) return
+  if (settings.ai.provider === 'claude' && !key.startsWith('sk-ant-')) {
+    field.keyStatus.textContent = "That isn't an Anthropic key. Claude keys start with sk-ant- (create one at console.anthropic.com)."
+    return
+  }
   try {
     await raven.ai.setKey(settings.ai.provider, key)
     field.key.value = ''
