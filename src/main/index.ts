@@ -26,6 +26,15 @@ if (
   app.commandLine.appendSwitch('password-store', 'gnome-libsecret')
 }
 
+/**
+ * Tiling Wayland compositors (Hyprland, Sway…) draw no title bars, so Electron
+ * would draw its own above the tab strip. There the window has no frame and
+ * the tab strip, already a drag area, works as the title bar. Desktops with
+ * window buttons (GNOME, KDE, Windows, macOS) keep the normal frame.
+ */
+const TILING_COMPOSITOR = /hyprland|sway|river|niri|qtile/i
+const frameless = process.platform === 'linux' && TILING_COMPOSITOR.test(process.env.XDG_CURRENT_DESKTOP ?? '')
+
 function applyTheme(): void {
   nativeTheme.themeSource = settingsStore().get().theme
 }
@@ -43,6 +52,7 @@ function createWindow(): void {
     title: 'RavenBrowser',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#16151c' : '#f6f5fa',
     autoHideMenuBar: true,
+    frame: !frameless,
     webPreferences: {
       preload: preloadPath('ui'),
       sandbox: true,
