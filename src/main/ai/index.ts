@@ -3,10 +3,11 @@ import type { AIProviderInfo, TokenUsage } from '@shared/types'
 import { settingsStore } from '../settings/store'
 import { ClaudeProvider } from './claude'
 import { DeepSeekProvider } from './deepseek'
+import { GeminiProvider } from './gemini'
 import type { AIProvider, ChatRequest } from './provider'
 
 /** Register new AI providers here. */
-const providers: AIProvider[] = [new ClaudeProvider(), new DeepSeekProvider()]
+const providers: AIProvider[] = [new ClaudeProvider(), new DeepSeekProvider(), new GeminiProvider()]
 
 export function listProviders(): AIProviderInfo[] {
   return providers.map((p) => ({

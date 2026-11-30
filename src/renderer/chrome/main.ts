@@ -885,6 +885,10 @@ $('s-key-save').addEventListener('click', async () => {
     field.keyStatus.textContent = "That isn't an Anthropic key. Claude keys start with sk-ant- (create one at console.anthropic.com)."
     return
   }
+  if (settings.ai.provider === 'gemini' && !/^(AIza|AQ\.)/.test(key)) {
+    field.keyStatus.textContent = "That isn't a Google key. Gemini keys start with AIza or AQ. (create one at aistudio.google.com)."
+    return
+  }
   if (settings.ai.provider === 'deepseek' && (!key.startsWith('sk-') || key.startsWith('sk-ant-'))) {
     field.keyStatus.textContent = "That isn't a DeepSeek key. DeepSeek keys start with sk- (create one at platform.deepseek.com)."
     return

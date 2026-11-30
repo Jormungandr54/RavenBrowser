@@ -22,7 +22,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Favorites bar under the toolbar (Ctrl+Shift+B) | ✅ |
 | Continue where you left off: reopens your tabs on start (or open the start page — your choice) | ✅ |
 | Password manager: offers to save logins, fills them when you pick the account, encrypted with your OS keychain, stays on this computer | ✅ |
-| AI assistant with switchable providers: Claude (Anthropic) and DeepSeek | ✅ chat with page context |
+| AI assistant with switchable providers: Claude (Anthropic), DeepSeek and Google Gemini | ✅ chat with page context |
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
 | Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll (also inside embedded frames) | ✅ |
 | Simple assistant button in the corner (AltGr+C); hides after 5 min with no API key | ✅ |
@@ -62,7 +62,7 @@ npm run dist       # installers for the current OS into dist/
 
 ### AI setup
 
-Open **Settings (⚙) → AI assistant**, choose a provider (Claude or DeepSeek) and model, and paste your API key — or just paste the key on its own in Raven's chat. Anthropic keys start with `sk-ant-` (console.anthropic.com), DeepSeek keys with `sk-` (platform.deepseek.com). The key is encrypted with your operating system's keychain and is only ever sent to that provider. For development you can instead set `ANTHROPIC_API_KEY` or `DEEPSEEK_API_KEY` (see `.env.example`).
+Open **Settings (⚙) → AI assistant**, choose a provider (Claude, DeepSeek or Gemini) and model, and paste your API key — or just paste the key on its own in Raven's chat. Anthropic keys start with `sk-ant-` (console.anthropic.com), DeepSeek keys with `sk-` (platform.deepseek.com), Gemini keys with `AIza` or `AQ.` (aistudio.google.com). The key is encrypted with your operating system's keychain and is only ever sent to that provider. For development you can instead set `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY` or `GEMINI_API_KEY` (see `.env.example`).
 
 ## Project layout
 
@@ -75,7 +75,7 @@ src/
     passwords/       saved logins (encrypted with the OS keychain) + their IPC
     assistant.ts     the transparent overlay the assistant lives in
     privacy/         session hardening (permissions, GPC/DNT headers)
-    ai/              AI providers: provider.ts (interface), claude.ts, deepseek.ts, index.ts (registry)
+    ai/              AI providers: provider.ts (interface), claude.ts, deepseek.ts, gemini.ts, index.ts (registry)
     settings/        settings + encrypted API keys
     ipc.ts           messages between the UI and the main process
   preload/

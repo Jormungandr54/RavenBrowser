@@ -20,11 +20,12 @@ const NO_KEY_TIMEOUT = 5 * 60_000
 const SUPPORTED_KEYS: { re: RegExp; provider: string; model: string }[] = [
   { re: /^sk-ant-[A-Za-z0-9_-]{20,}$/, provider: 'claude', model: 'claude-haiku-5-5' },
   // DeepSeek keys are "sk-" followed by 32 hex characters.
-  { re: /^sk-[0-9a-f]{32}$/, provider: 'deepseek', model: 'deepseek-chat' }
+  { re: /^sk-[0-9a-f]{32}$/, provider: 'deepseek', model: 'deepseek-chat' },
+  // Google keys: the classic "AIza…" and the newer "AQ.…" format.
+  { re: /^(AIza[\w-]{30,}|AQ\.[\w.-]{30,})$/, provider: 'gemini', model: 'gemini-3.8-flash' }
 ]
 /** Other providers' keys: caught so they're never sent as a chat message. */
 const OTHER_KEYS: [RegExp, string][] = [
-  [/^(AIza[\w-]{30,}|AQ\.[\w.-]{30,})$/, 'Google (Gemini)'],
   [/^(sk-(proj|svcacct|admin)-[\w-]{20,}|sk-[A-Za-z0-9]{40,})$/, 'OpenAI'],
   [/^xai-[\w-]{20,}$/, 'xAI (Grok)']
 ]
