@@ -34,7 +34,7 @@ Requirements: [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 npm install
-npm run dev        # start with hot reload
+npm run dev        # start with hot reload (restarts itself when main/preload code changes)
 npm run typecheck  # TypeScript checks
 npm run build      # production build into out/
 npm run dist       # installers for the current OS into dist/
