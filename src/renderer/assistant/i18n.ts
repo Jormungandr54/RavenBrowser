@@ -2,10 +2,10 @@
 const STRINGS = {
   ca: {
     noKey: 'Afegeix una clau API a ⋮ → Settings → AI assistant per fer servir Raven.',
-    pasteKey: 'Encara no tinc clau API. Enganxa-la aquí (sk-ant-…) i la desaré xifrada al clauer del sistema.',
+    pasteKey: 'Encara no tinc clau API. Enganxa aquí una clau d’Anthropic (Claude, sk-ant-…) o de DeepSeek (sk-…) i la desaré xifrada al clauer del sistema.',
     keySaved: '✅ Clau desada i xifrada al clauer del sistema. Ja pots preguntar-me el que vulguis.',
     keyFailed: 'No he pogut desar la clau:',
-    wrongKey: (who: string) => `Això sembla una clau de ${who}, no l’he enviada enlloc. Raven funciona amb Claude: necessito una clau d’Anthropic, que comença per sk-ant- (la pots crear a console.anthropic.com).`,
+    wrongKey: (who: string) => `Això sembla una clau de ${who}, no l’he enviada enlloc. Raven funciona amb Claude (clau d’Anthropic, sk-ant-…, de console.anthropic.com) o DeepSeek (sk-…, de platform.deepseek.com).`,
     leaving: 'Sense clau API, m’amago. Torna’m a cridar amb AltGr+C.',
     placeholder: 'Pregunta o demana una tasca…',
     newChat: 'Nova',
@@ -19,10 +19,10 @@ const STRINGS = {
   },
   es: {
     noKey: 'Añade una clave API en ⋮ → Settings → AI assistant para usar Raven.',
-    pasteKey: 'Aún no tengo clave API. Pégala aquí (sk-ant-…) y la guardaré cifrada en el llavero del sistema.',
+    pasteKey: 'Aún no tengo clave API. Pega aquí una clave de Anthropic (Claude, sk-ant-…) o de DeepSeek (sk-…) y la guardaré cifrada en el llavero del sistema.',
     keySaved: '✅ Clave guardada y cifrada en el llavero del sistema. Ya puedes preguntarme lo que quieras.',
     keyFailed: 'No he podido guardar la clave:',
-    wrongKey: (who: string) => `Esto parece una clave de ${who}, no la he enviado a ningún sitio. Raven funciona con Claude: necesito una clave de Anthropic, que empieza por sk-ant- (puedes crearla en console.anthropic.com).`,
+    wrongKey: (who: string) => `Esto parece una clave de ${who}, no la he enviado a ningún sitio. Raven funciona con Claude (clave de Anthropic, sk-ant-…, de console.anthropic.com) o DeepSeek (sk-…, de platform.deepseek.com).`,
     leaving: 'Sin clave API, me escondo. Vuelve a llamarme con AltGr+C.',
     placeholder: 'Pregunta o pide una tarea…',
     newChat: 'Nueva',
@@ -36,10 +36,10 @@ const STRINGS = {
   },
   en: {
     noKey: 'Add an API key in ⋮ → Settings → AI assistant, or paste it in the chat.',
-    pasteKey: 'I don’t have an API key yet. Paste it here (sk-ant-…) and I’ll save it encrypted in your system keychain.',
+    pasteKey: 'I don’t have an API key yet. Paste an Anthropic (Claude, sk-ant-…) or DeepSeek (sk-…) key here and I’ll save it encrypted in your system keychain.',
     keySaved: '✅ Key saved and encrypted in your system keychain. Ask me anything!',
     keyFailed: 'Couldn’t save the key:',
-    wrongKey: (who: string) => `That looks like a ${who} key, so I didn’t send it anywhere. Raven works with Claude: I need an Anthropic key, which starts with sk-ant- (create one at console.anthropic.com).`,
+    wrongKey: (who: string) => `That looks like a ${who} key, so I didn’t send it anywhere. Raven works with Claude (Anthropic key, sk-ant-…, from console.anthropic.com) or DeepSeek (sk-…, from platform.deepseek.com).`,
     leaving: 'No API key, so I’ll hide. Call me back with AltGr+C.',
     placeholder: 'Ask anything or give a task…',
     newChat: 'New',

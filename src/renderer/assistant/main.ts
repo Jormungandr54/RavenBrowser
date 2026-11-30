@@ -16,12 +16,16 @@ const pageToggle = $<HTMLButtonElement>('page-toggle')
 
 /** With no API key, the button waits this long and then hides. */
 const NO_KEY_TIMEOUT = 5 * 60_000
-/** An Anthropic API key pasted on its own into the chat. */
-const ANTHROPIC_KEY = /^sk-ant-[A-Za-z0-9_-]{20,}$/
+/** API keys Raven can use, pasted on their own into the chat: provider id + its first model. */
+const SUPPORTED_KEYS: { re: RegExp; provider: string; model: string }[] = [
+  { re: /^sk-ant-[A-Za-z0-9_-]{20,}$/, provider: 'claude', model: 'claude-haiku-5-5' },
+  // DeepSeek keys are "sk-" followed by 32 hex characters.
+  { re: /^sk-[0-9a-f]{32}$/, provider: 'deepseek', model: 'deepseek-chat' }
+]
 /** Other providers' keys: caught so they're never sent as a chat message. */
 const OTHER_KEYS: [RegExp, string][] = [
   [/^(AIza[\w-]{30,}|AQ\.[\w.-]{30,})$/, 'Google (Gemini)'],
-  [/^sk-(proj-)?[\w-]{20,}$/, 'OpenAI'],
+  [/^(sk-(proj|svcacct|admin)-[\w-]{20,}|sk-[A-Za-z0-9]{40,})$/, 'OpenAI'],
   [/^xai-[\w-]{20,}$/, 'xAI (Grok)']
 ]
 
@@ -196,7 +200,8 @@ $('composer').addEventListener('submit', (e) => {
   input.value = ''
   autosize()
   // A pasted API key is saved, never sent to the AI or shown in the chat.
-  if (ANTHROPIC_KEY.test(text)) return void saveKey(text)
+  const supported = SUPPORTED_KEYS.find((k) => k.re.test(text))
+  if (supported) return void saveKey(text, supported)
   const other = OTHER_KEYS.find(([re]) => re.test(text))
   if (other) {
     addLine('user', `${text.slice(0, 6)}…${text.slice(-4)}`)
@@ -206,12 +211,15 @@ $('composer').addEventListener('submit', (e) => {
   send(text)
 })
 
-async function saveKey(key: string): Promise<void> {
-  addLine('user', `${key.slice(0, 10)}…${key.slice(-4)}`)
+async function saveKey(key: string, kind: (typeof SUPPORTED_KEYS)[number]): Promise<void> {
+  addLine('user', `${key.slice(0, 7)}…${key.slice(-4)}`)
   try {
-    await raven.ai.setKey('claude', key)
+    await raven.ai.setKey(kind.provider, key)
+    // Switch to that provider; keep the model if it belongs to it, otherwise use its cheap default.
     const s = await raven.settings.get()
-    if (s.ai.provider !== 'claude') await raven.settings.update({ ai: { ...s.ai, provider: 'claude' } })
+    const models = (await raven.ai.providers()).find((p) => p.id === kind.provider)?.models ?? []
+    if (s.ai.provider !== kind.provider || !models.includes(s.ai.model))
+      await raven.settings.update({ ai: { ...s.ai, provider: kind.provider, model: models.includes(s.ai.model) ? s.ai.model : kind.model } })
     clearTimeout(keyTimer)
     addLine('notice', t.keySaved)
     mark.setMood('idle')

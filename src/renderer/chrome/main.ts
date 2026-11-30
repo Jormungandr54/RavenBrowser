@@ -823,7 +823,7 @@ async function fillSettings(): Promise<void> {
   field.model.value = s.ai.model
   field.keyStatus.textContent = provider?.hasKey
     ? 'A key is available (saved keys are encrypted with your OS keychain).'
-    : 'No key saved. The assistant will use ANTHROPIC_API_KEY if it is set.'
+    : `No key saved for ${provider?.name ?? 'this provider'}. You can also paste it in Raven's chat.`
   field.length.value = s.ai.replyLength
   field.memory.value = String(s.ai.memory)
   if (!field.memory.value) field.memory.value = '12'
@@ -862,7 +862,13 @@ bind(field.assistantVisible, (s) => ({ assistant: { ...s.assistant, visible: fie
 bind(field.corner, (s) => ({
   assistant: { ...s.assistant, corner: field.corner.value as Settings['assistant']['corner'] }
 }))
-bind(field.provider, (s) => ({ ai: { ...s.ai, provider: field.provider.value } }))
+// Switching provider also picks that provider's first model, since models don't carry over.
+field.provider.addEventListener('change', async () => {
+  if (!settings || !field.provider.value) return
+  const provider = (await raven.ai.providers()).find((p) => p.id === field.provider.value)
+  const model = provider?.models.includes(settings.ai.model) ? settings.ai.model : (provider?.models[0] ?? settings.ai.model)
+  void raven.settings.update({ ai: { ...settings.ai, provider: field.provider.value, model } })
+})
 bind(field.model, (s) => ({ ai: { ...s.ai, model: field.model.value } }))
 bind(field.length, (s) => ({ ai: { ...s.ai, replyLength: field.length.value as Settings['ai']['replyLength'] } }))
 bind(field.memory, (s) => ({ ai: { ...s.ai, memory: Number(field.memory.value) } }))
@@ -877,6 +883,10 @@ $('s-key-save').addEventListener('click', async () => {
   if (!key || !settings) return
   if (settings.ai.provider === 'claude' && !key.startsWith('sk-ant-')) {
     field.keyStatus.textContent = "That isn't an Anthropic key. Claude keys start with sk-ant- (create one at console.anthropic.com)."
+    return
+  }
+  if (settings.ai.provider === 'deepseek' && (!key.startsWith('sk-') || key.startsWith('sk-ant-'))) {
+    field.keyStatus.textContent = "That isn't a DeepSeek key. DeepSeek keys start with sk- (create one at platform.deepseek.com)."
     return
   }
   try {

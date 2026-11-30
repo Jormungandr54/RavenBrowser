@@ -2,10 +2,11 @@ import Anthropic from '@anthropic-ai/sdk'
 import type { AIProviderInfo, TokenUsage } from '@shared/types'
 import { settingsStore } from '../settings/store'
 import { ClaudeProvider } from './claude'
+import { DeepSeekProvider } from './deepseek'
 import type { AIProvider, ChatRequest } from './provider'
 
 /** Register new AI providers here. */
-const providers: AIProvider[] = [new ClaudeProvider()]
+const providers: AIProvider[] = [new ClaudeProvider(), new DeepSeekProvider()]
 
 export function listProviders(): AIProviderInfo[] {
   return providers.map((p) => ({
@@ -36,7 +37,8 @@ function friendlyError(err: unknown): string {
   if (err instanceof Anthropic.RateLimitError) return 'Rate limited by the AI provider. Try again in a moment.'
   if (err instanceof Anthropic.APIConnectionError) return 'Could not reach the AI provider. Check your connection.'
   if (err instanceof Anthropic.APIError) return `AI provider error (${err.status ?? '?'}): ${err.message}`
-  if (err instanceof Error && /api key|apiKey|authentication/i.test(err.message))
-    return 'No API key set. Add one in Settings → AI.'
+  // The Anthropic SDK's message when no key was given at all.
+  if (err instanceof Error && /could not resolve authentication method/i.test(err.message))
+    return 'No Anthropic API key set. Add one in Settings → AI, or paste it in the chat.'
   return err instanceof Error ? err.message : String(err)
 }
