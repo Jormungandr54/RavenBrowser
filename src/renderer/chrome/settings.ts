@@ -5,6 +5,7 @@ import { $, app, raven } from './dom'
 const field = {
   theme: $<HTMLSelectElement>('s-theme'),
   accent: $<HTMLInputElement>('s-accent'),
+  intro: $<HTMLInputElement>('s-intro'),
   homepage: $<HTMLInputElement>('s-homepage'),
   search: $<HTMLSelectElement>('s-search'),
   gpc: $<HTMLInputElement>('s-gpc'),
@@ -28,7 +29,8 @@ const field = {
   instructions: $<HTMLTextAreaElement>('s-instructions'),
   startup: $<HTMLSelectElement>('s-startup'),
   bookmarksBar: $<HTMLInputElement>('s-bookmarks-bar'),
-  askDownload: $<HTMLInputElement>('s-ask-download')
+  askDownload: $<HTMLInputElement>('s-ask-download'),
+  autoUpdate: $<HTMLInputElement>('s-auto-update')
 }
 
 field.search.replaceChildren(...SEARCH_ENGINES.map((e) => new Option(e.name, e.id)))
@@ -40,6 +42,7 @@ export async function fillSettings(): Promise<void> {
   const providers = await raven.ai.providers()
   field.theme.value = s.theme
   field.accent.value = s.accentColor
+  field.intro.checked = s.intro
   field.homepage.value = s.homepage
   field.search.value = s.searchEngine
   field.gpc.checked = s.privacy.sendGPC
@@ -73,6 +76,7 @@ export async function fillSettings(): Promise<void> {
   field.startup.value = s.startup
   field.bookmarksBar.checked = s.bookmarksBar
   field.askDownload.checked = s.downloads.askWhereToSave
+  field.autoUpdate.checked = s.updates.auto
 }
 
 /** Save a setting when a field changes. `patch` builds the change from the current settings. */
@@ -91,6 +95,7 @@ const hostList = (text: string): string[] =>
 
 bind(field.theme, () => ({ theme: field.theme.value as Settings['theme'] }))
 bind(field.accent, () => ({ accentColor: field.accent.value }))
+bind(field.intro, () => ({ intro: field.intro.checked }))
 bind(field.homepage, () => ({ homepage: field.homepage.value.trim() }))
 bind(field.search, () => ({ searchEngine: field.search.value }))
 bind(field.gpc, (s) => ({ privacy: { ...s.privacy, sendGPC: field.gpc.checked } }))
@@ -112,6 +117,7 @@ bind(field.instructions, (s) => ({ ai: { ...s.ai, customInstructions: field.inst
 bind(field.startup, () => ({ startup: field.startup.value as Settings['startup'] }))
 bind(field.bookmarksBar, () => ({ bookmarksBar: field.bookmarksBar.checked }))
 bind(field.askDownload, (s) => ({ downloads: { ...s.downloads, askWhereToSave: field.askDownload.checked } }))
+bind(field.autoUpdate, (s) => ({ updates: { ...s.updates, auto: field.autoUpdate.checked } }))
 
 // Switching provider also picks that provider's first model, since models don't carry over.
 field.provider.addEventListener('change', async () => {

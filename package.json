@@ -19,7 +19,8 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@ghostery/adblocker-electron": "^2.20.3",
-    "electron-chrome-extensions": "^4.10.0"
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

@@ -55,6 +55,8 @@ export interface Settings {
   theme: ThemeMode
   /** Accent color used across the UI (CSS color). */
   accentColor: string
+  /** Play the logo animation when Raven starts. */
+  intro: boolean
   /** Page for new windows and the Home shortcut. Empty = the new tab page. */
   homepage: string
   searchEngine: string
@@ -100,6 +102,10 @@ export interface Settings {
     /** Ask where to save each file; otherwise save to the Downloads folder. */
     askWhereToSave: boolean
   }
+  updates: {
+    /** Check GitHub for new versions and install them when Raven restarts. */
+    auto: boolean
+  }
   passwords: {
     /** Offer to save passwords after signing in. */
     offerToSave: boolean
@@ -114,6 +120,7 @@ export const DEFAULT_SETTINGS: Settings = {
   version: SETTINGS_VERSION,
   theme: 'system',
   accentColor: '#7c5cff',
+  intro: true,
   homepage: '',
   searchEngine: 'duckduckgo',
   favorites: [
@@ -138,6 +145,7 @@ export const DEFAULT_SETTINGS: Settings = {
   startup: 'restore',
   bookmarksBar: false,
   downloads: { askWhereToSave: false },
+  updates: { auto: true },
   passwords: { offerToSave: true, neverSave: [] }
 }
 
@@ -200,6 +208,22 @@ export type ChatEvent =
   | { requestId: string; type: 'notice'; text: string }
   | { requestId: string; type: 'done'; usage?: TokenUsage }
   | { requestId: string; type: 'error'; message: string }
+
+/** Where the automatic updater is (see src/main/updater.ts). */
+export type UpdateStatus =
+  | { state: 'unsupported'; reason: string }
+  | { state: 'idle' }
+  | { state: 'checking' }
+  | { state: 'none' }
+  | { state: 'downloading'; version: string; percent: number }
+  | { state: 'ready'; version: string }
+  | { state: 'error'; message: string }
+
+export interface UpdateInfo {
+  /** The running version. */
+  version: string
+  status: UpdateStatus
+}
 
 export interface FindResult {
   active: number
@@ -355,6 +379,11 @@ export const IPC = {
   assistantSummoned: 'assistant:summoned',
   /** main -> assistant: open the chat with this text ready to send. */
   assistantAsk: 'assistant:ask',
+  // updates
+  updateInfo: 'update:info',
+  updateChanged: 'update:changed',
+  updateCheck: 'update:check',
+  updateInstall: 'update:install',
   // chrome UI
   chromePanel: 'chrome:panel',
   chromeCommand: 'chrome:command',

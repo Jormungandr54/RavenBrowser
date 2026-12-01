@@ -17,7 +17,8 @@ import {
   type PasswordOffer,
   type PasswordsInfo,
   type Settings,
-  type TabsState
+  type TabsState,
+  type UpdateInfo
 } from '@shared/types'
 
 const subscribe = <T>(channel: string, fn: (value: T) => void): (() => void) => {
@@ -48,6 +49,12 @@ const api = {
   history: {
     list: (limit?: number): Promise<HistoryEntry[]> => ipcRenderer.invoke(IPC.historyList, limit),
     clear: (): Promise<void> => ipcRenderer.invoke(IPC.historyClear)
+  },
+  updates: {
+    info: (): Promise<UpdateInfo> => ipcRenderer.invoke(IPC.updateInfo),
+    check: (): Promise<void> => ipcRenderer.invoke(IPC.updateCheck),
+    install: (): Promise<void> => ipcRenderer.invoke(IPC.updateInstall),
+    onChange: (fn: (info: UpdateInfo) => void) => subscribe(IPC.updateChanged, fn)
   },
   downloads: {
     list: (): Promise<DownloadInfo[]> => ipcRenderer.invoke(IPC.downloadsList),

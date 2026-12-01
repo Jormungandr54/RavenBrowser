@@ -176,14 +176,14 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 #bookmarks .empty { color: var(--muted); font-size: 12px; padding: 0 6px; }
 
 /* "Save password?" bar */
-#infobar {
+.infobar {
   height: 40px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 14px;
   background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-top: 1px solid var(--border);
 }
-#infobar[hidden] { display: none; }
-#infobar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#infobar button:not(.icon) { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
-#infobar button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+.infobar[hidden] { display: none; }
+.infobar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.infobar button:not(.icon) { height: 28px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+.infobar button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
 
 /* Downloads button: a ring shows the progress of running downloads */
 #downloads-btn { position: relative; }
@@ -207,3 +207,37 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .panel .warn { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, #e5a000 14%, transparent); }
 .panel .warn[hidden] { display: none; }
 #pw-search { width: 100%; margin: 10px 0; }
+
+/* Intro: the logo animation when Raven opens (intro.ts). Parts are classes in logo.svg. */
+#intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--bg); transition: opacity 0.35s ease; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) #intro { background: #16151c; } }
+#intro::before {
+  content: ''; position: absolute; width: 360px; height: 360px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgb(227 211 174 / 0.55), transparent 68%);
+}
+#intro svg { position: relative; width: 132px; height: 132px; overflow: visible; }
+#intro svg * { transform-box: fill-box; transform-origin: center; }
+#intro.play::before { animation: intro-glow 1s ease-out both; }
+#intro.play .ring { animation: intro-ring 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#intro.play #raven-inner circle { animation: intro-reveal 0.5s 0.2s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+#intro.play .body, #intro.play .wing, #intro.play .shadow { animation: intro-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#intro.play .body { animation-delay: 0.3s; }
+#intro.play .wing { animation-delay: 0.38s; }
+#intro.play .shadow { animation-delay: 0.46s; }
+#intro.play .beak, #intro.play .beak-low { animation: intro-beak 0.4s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#intro.play .eye { animation: intro-eye 0.3s 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+#intro.done { opacity: 0; pointer-events: none; }
+#intro.done svg { transform: scale(1.08); transition: transform 0.35s ease; }
+@keyframes intro-glow { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-ring { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-reveal { from { r: 0; } to { r: 331px; } }
+@keyframes intro-rise { from { transform: translate(-40px, 120px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes intro-beak { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes intro-eye { from { transform: scale(0); } to { transform: scale(1); } }
+/* Reduced motion: no movement, the finished logo just fades in and out. */
+@media (prefers-reduced-motion: reduce) {
+  #intro.play::before, #intro.play svg * { animation: none !important; }
+  #intro.play svg { animation: intro-fade 0.45s ease-out both; }
+  #intro.done svg { transform: none; }
+}
+@keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }

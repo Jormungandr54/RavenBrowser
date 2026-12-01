@@ -7,6 +7,7 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http: crx:"
     />
     <title>RavenBrowser</title>
+    <link rel="icon" href="../logo.svg" />
     <link rel="stylesheet" href="../theme.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
@@ -33,7 +34,13 @@
         <button id="menu" class="icon" title="Menu" aria-label="Menu">&#8942;</button>
       </nav>
       <div id="bookmarks" hidden></div>
-      <div id="infobar" hidden>
+      <div id="updatebar" class="infobar" hidden>
+        <span class="key">⬆</span>
+        <span id="updatebar-text" class="grow"></span>
+        <button id="update-restart" type="button" class="primary">Restart</button>
+        <button id="update-later" type="button" class="icon" title="Later (installs when you close Raven)" aria-label="Later">&#10005;</button>
+      </div>
+      <div id="infobar" class="infobar" hidden>
         <span class="key">🔑</span>
         <span id="infobar-text" class="grow"></span>
         <button id="pw-save" type="button" class="primary">Save</button>
@@ -115,6 +122,7 @@
             </select>
           </label>
           <label>Accent color <input id="s-accent" type="color" /></label>
+          <label class="check"><input id="s-intro" type="checkbox" /> Play the logo animation when Raven starts</label>
 
           <h2>Browsing</h2>
           <label>Homepage <input id="s-homepage" type="text" placeholder="Empty = Raven's start page" /></label>
@@ -136,6 +144,10 @@
           <label>Don't block ads on these sites (one per line)
             <textarea id="s-blocker-allowlist" rows="3" placeholder="example.com"></textarea>
           </label>
+
+          <h2>Updates</h2>
+          <label class="check"><input id="s-auto-update" type="checkbox" /> Update Raven automatically (checks GitHub for new versions; installs when you restart)</label>
+          <p class="muted"><span id="s-update-status"></span> <button id="s-update-check" class="link" type="button">Check now</button></p>
 
           <h2>Performance</h2>
           <label class="check"><input id="s-sleep-tabs" type="checkbox" /> Put tabs to sleep when you haven't used them for a while, to save memory</label>
@@ -241,6 +253,7 @@
       </div>
     </section>
 
+    <div id="intro" aria-hidden="true"></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

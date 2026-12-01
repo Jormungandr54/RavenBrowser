@@ -34,6 +34,7 @@ src/
     paths.ts              where files are; serves Raven's UI from raven-ui://
     ipc.ts                messages from Raven's UI to the main process
     assistant.ts          the transparent overlay the assistant lives in
+    updater.ts            automatic updates from GitHub Releases
     browser/
       tabs.ts             tabs (one WebContentsView each), session restore
       tabSleep.ts         unloading idle tabs and bringing them back
@@ -54,8 +55,10 @@ src/
     passwords.ts          fill saved logins, offer to save new ones
     consent/              cookie-banner rules and the rejection engine
   renderer/
-    chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, dom.ts (helpers)
+    chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, intro.ts, dom.ts (helpers)
+    logo.svg              the logo: favicon, new tab icon and the start-up intro
     assistant/            the assistant button and chat
+build/icon.png            app icon for the installers (rendered from logo.svg at 1024 px)
 test/app.test.cjs         end-to-end tests
 ```
 
@@ -75,7 +78,7 @@ These are not negotiable:
 - API keys and passwords are stored only through Electron's `safeStorage` (the OS keychain), never in plain text.
 - The cookie-banner rejecter only ever clicks *reject* or *necessary only*, never *accept*.
 - Requests to an AI provider only happen when the user sends a chat message.
-- The only background network traffic is downloading the public ad-block filter lists (about once a week) and Chrome extensions the user installs.
+- The only background network traffic is downloading the public ad-block filter lists (about once a week), checking GitHub for Raven updates (every 6 hours, can be turned off) and Chrome extensions the user installs.
 
 ### Tabs
 
@@ -107,11 +110,22 @@ These are not negotiable:
 - **A cookie-banner rule:** add an entry to `CMP_RULES` in `src/preload/consent/rules.ts` (selectors for the banner and its reject button), or words to `REJECT_WORDS` for the generic matcher. Rules must only ever click reject.
 - **A keyboard shortcut:** in `src/main/browser/commands.ts`. Shortcuts are handled in the main process (`before-input-event`) so they work while a web page has focus.
 
+## Releasing
+
+Installed copies of Raven update themselves from GitHub Releases (`src/main/updater.ts`, using electron-updater):
+
+1. Bump the version: `npm version patch` (or `minor`), which commits and tags, e.g. `v0.1.1`.
+2. Push the commit and the tag: `git push && git push --tags`.
+3. GitHub Actions builds Windows, Linux and macOS and uploads them to a **draft** release.
+4. Check the draft, write the release notes, and press **Publish**. Only then do users get the update.
+
+The updater checks every download against the SHA-512 hash in the release's `latest*.yml`, so a corrupted or swapped file is refused. Anyone who can publish releases on the GitHub repository can ship code to every user: keep two-factor authentication on that account. Windows and Linux (AppImage, .deb) update automatically; macOS can't until builds are signed, so Mac users download new versions by hand.
+
 ## Testing
 
-`npm test` builds Raven and runs `test/app.test.cjs`: it starts the real app with a throwaway profile and checks session restore, tab sleeping, HTTPS-first and ad blocking. Your own Raven profile is never touched. Some checks need an internet connection.
+`npm test` builds Raven and runs `test/app.test.cjs`: it starts the real app with a throwaway profile and checks session restore, tab sleeping, the auto-updater (against a fake local feed), HTTPS-first and ad blocking. Your own Raven profile is never touched. Some checks need an internet connection.
 
-Packaged builds (`dist/`) always use the real profile (`%APPDATA%\RavenBrowser` on Windows, `~/.config/RavenBrowser` on Linux), because the app name comes from `package.json`. Back that folder up before running one.
+Packaged builds (`dist/`) use the real profile (`%APPDATA%\RavenBrowser` on Windows, `~/.config/RavenBrowser` on Linux), because Electron names it after `productName`. To test one safely, build it under another name: `npx electron-builder --dir -c.productName=RavenTest -c.extraMetadata.productName=RavenTest`.
 
 ## Style
 

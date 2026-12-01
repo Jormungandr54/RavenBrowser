@@ -1,5 +1,5 @@
 // End-to-end tests: starts the built Raven with a throwaway profile and checks
-// session restore, tab sleeping, HTTPS-first and ad blocking.
+// session restore, tab sleeping, the auto-updater, HTTPS-first and ad blocking.
 //
 //   npm test            (builds first; takes about 3 minutes because tabs sleep after 1 minute)
 //
@@ -7,6 +7,7 @@
 // an internet connection; the rest use a small local web server.
 const { app, BrowserWindow, webContents } = require('electron')
 const fs = require('node:fs')
+const crypto = require('node:crypto')
 const http = require('node:http')
 const os = require('node:os')
 const path = require('node:path')
@@ -22,8 +23,27 @@ process.on('exit', () => {
   }
 })
 
-// Local pages: a long one (to test scroll restore) and a short one.
+// A fake update feed: it announces version 999.0.0 but serves a file that
+// doesn't match the announced SHA-512, which the updater must refuse.
+const realFile = Buffer.from('the real installer')
+const feed = [
+  'version: 999.0.0',
+  'files:',
+  '  - url: RavenBrowser-999.0.0.bin',
+  `    sha512: ${crypto.createHash('sha512').update(realFile).digest('base64')}`,
+  `    size: ${realFile.length}`,
+  'path: RavenBrowser-999.0.0.bin',
+  "releaseDate: '2026-01-01T00:00:00.000Z'"
+].join('\n')
+
+// Local pages: a long one (to test scroll restore) and a short one; plus the update feed.
 const server = http.createServer((req, res) => {
+  if (/^\/updates\/latest(-linux|-mac)?\.yml/.test(req.url)) return res.end(feed)
+  if (req.url === '/updates/RavenBrowser-999.0.0.bin') return res.end(Buffer.from('the fake installer'))
+  if (req.url.startsWith('/updates/')) {
+    res.statusCode = 404
+    return res.end()
+  }
   res.setHeader('content-type', 'text/html')
   if (req.url === '/long') res.end('<title>Long page</title><div style="height:5000px">long</div>')
   else res.end(`<title>Page ${req.url}</title><p>${req.url}</p>`)
@@ -77,6 +97,19 @@ async function run() {
   check('scroll position restored', scrollY > 1000, `scrollY=${scrollY}`)
   check('no blank page left in its history', woken && !woken.navigationHistory.canGoBack())
 
+  console.log('Auto-update')
+  // Record every state the UI is told about.
+  await ui('window.updateStates = []; raven.updates.onChange((info) => window.updateStates.push(info.status.state)); 0')
+  await ui('raven.updates.check()')
+  let seen = []
+  for (let i = 0; i < 20 && !seen.includes('error') && !seen.includes('ready'); i++) {
+    await wait(500)
+    seen = await ui('window.updateStates')
+  }
+  const info = await ui('raven.updates.info()')
+  check('a newer version is found and downloaded', seen.includes('downloading'), seen.join(' → '))
+  check('a download that fails its checksum is refused', info.status.state === 'error' && /sha512/i.test(info.status.message) && !seen.includes('ready'), info.status.message?.split('\n')[0])
+
   console.log('HTTPS-first (needs internet)')
   await ui(`raven.tabs.navigate(${bTab}, 'http://example.com/')`)
   await ui(`raven.tabs.activate(${bTab})`)
@@ -108,6 +141,11 @@ server.listen(0, '127.0.0.1', () => {
     path.join(profile, 'session.json'),
     JSON.stringify({ urls: [`${base}/long`, `${base}/a`, `${base}/b`], active: 0 })
   )
+  process.env.RAVEN_UPDATE_FEED = `${base}/updates/`
+  // electron-updater reads this file when testing an unpackaged app (it lives next to this script).
+  const devConfig = path.join(__dirname, 'dev-app-update.yml')
+  fs.writeFileSync(devConfig, ['provider: generic', `url: ${base}/updates/`, 'updaterCacheDirName: raven-browser-test-updater'].join('\n'))
+  process.on('exit', () => fs.rmSync(devConfig, { force: true }))
   // Shortest sleep time, so the test doesn't take 15 minutes.
   fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ performance: { sleepTabs: true, sleepAfterMinutes: 1 } }))
 

@@ -20,6 +20,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Ad and tracker blocking (EasyList, EasyPrivacy, uBlock Origin lists via Ghostery's engine, all on this computer), with a per-site allowlist | ✅ |
 | HTTPS-first: sites load securely, with a warning before falling back to an insecure connection | ✅ |
 | Tab sleeping: tabs you haven't used for 15 min are unloaded and come back where you left them; restored sessions only load the tab you're looking at | ✅ |
+| Automatic updates from GitHub Releases on Windows and Linux, verified before installing | ✅ |
 | Hardened app binary (Electron fuses: no Node mode, no inspector, encrypted cookies, verified app archive) | ✅ |
 | Automatic cookie-banner rejection (known consent platforms + multilingual text matching), also inside iframes (e.g. Sourcepoint) | ✅ |
 | Downloads: progress in the toolbar, Downloads panel (open, show in folder, pause, resume, cancel) | ✅ |
@@ -30,6 +31,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
 | Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll (also inside embedded frames) | ✅ |
 | Simple assistant button in the corner (AltGr+C); hides after 5 min with no API key | ✅ |
+| Your logo everywhere (app icon, tabs) and a short logo intro at start-up (a gentle fade with reduced motion) | ✅ |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 
 ## Keyboard shortcuts

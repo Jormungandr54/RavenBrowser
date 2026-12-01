@@ -22,6 +22,7 @@ import { registerPasswordIpc } from './passwords/ipc'
 import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
+import { checkForUpdates, installUpdate, onUpdateChange, updateInfo } from './updater'
 
 /**
  * Wires IPC between Raven's own UI (chrome + assistant) and the main process.
@@ -111,6 +112,16 @@ export function registerIpc(opts: {
   })
   handle(IPC.favoritesRemove, (url: string) =>
     store.update({ favorites: store.get().favorites.filter((f) => f.url !== url) })
+  )
+
+  // ---- updates
+  handle(IPC.updateInfo, () => updateInfo())
+  handle(IPC.updateCheck, () => checkForUpdates())
+  handle(IPC.updateInstall, () => installUpdate())
+  opts.onDispose(
+    onUpdateChange((info) => {
+      if (!opts.win.isDestroyed()) opts.win.webContents.send(IPC.updateChanged, info)
+    })
   )
 
   // ---- settings

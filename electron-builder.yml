@@ -8,6 +8,13 @@ files:
   - package.json
   - "!**/*.map"
 asar: true
+# Releases go to GitHub as drafts; the auto-updater (src/main/updater.ts) only
+# sees a version once the draft is published.
+publish:
+  provider: github
+  owner: Jormungandr54
+  repo: RavenBrowser
+  releaseType: draft
 win:
   target: [nsis]
 nsis:

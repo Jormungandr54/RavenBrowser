@@ -1,6 +1,9 @@
 // Raven's window UI: tab strip, toolbar, bars under it, find in page, and start-up.
 // The start page lives in startPage.ts, the ⋮ hub (settings and panels) in panels.ts and settings.ts.
+import type { UpdateInfo } from '@shared/types'
 import { applyTheme } from '../applyTheme'
+import logoUrl from '../logo.svg'
+import { playIntro } from './intro'
 import { $, activeTab, app, el, hostname, openUrl, raven } from './dom'
 import { loadDownloads, openHub, refreshPanels } from './panels'
 import { renderStart } from './startPage'
@@ -22,9 +25,10 @@ function renderTabs(): void {
       item.title = tab.asleep ? `${tab.title} (sleeping to save memory)` : tab.title
 
       let icon: HTMLElement
-      if (tab.favicon && !tab.loading) {
+      const src = tab.isNewTab ? logoUrl : tab.loading ? undefined : tab.favicon
+      if (src) {
         icon = el('img')
-        ;(icon as HTMLImageElement).src = tab.favicon
+        ;(icon as HTMLImageElement).src = src
       } else icon = el('span', 'dot')
 
       const close = el('button', 'icon close', '✕')
@@ -205,6 +209,38 @@ $('pw-save').addEventListener('click', () => void raven.passwords.decide('save')
 $('pw-never').addEventListener('click', () => void raven.passwords.decide('never'))
 $('pw-dismiss').addEventListener('click', () => void raven.passwords.decide('dismiss'))
 
+// ---------- updates: a bar when a new version is ready, status line in Settings
+
+let updateDismissed = ''
+
+function renderUpdate(info: UpdateInfo): void {
+  const st = info.status
+  const ready = st.state === 'ready' && st.version !== updateDismissed
+  $('updatebar').hidden = !ready
+  if (st.state === 'ready') $('updatebar-text').textContent = `Raven ${st.version} is ready. Restart to update.`
+  const text: Record<UpdateInfo['status']['state'], string> = {
+    unsupported: st.state === 'unsupported' ? st.reason : '',
+    idle: '',
+    checking: 'Checking for updates…',
+    none: 'Raven is up to date.',
+    downloading: st.state === 'downloading' ? `Downloading ${st.version}… ${st.percent}%` : '',
+    ready: st.state === 'ready' ? `Version ${st.version} is ready: restart Raven to install it.` : '',
+    error: st.state === 'error' ? `Couldn't check for updates (${st.message.split('\n')[0].slice(0, 120)}).` : ''
+  }
+  $('s-update-status').textContent = `Version ${info.version}. ${text[st.state]}`
+  $('s-update-check').hidden = st.state === 'unsupported' || st.state === 'checking' || st.state === 'downloading' || st.state === 'ready'
+}
+
+raven.updates.onChange(renderUpdate)
+$('update-restart').addEventListener('click', () => void raven.updates.install())
+// "Later" hides the bar for this version; it still installs when Raven quits.
+$('update-later').addEventListener('click', async () => {
+  const info = await raven.updates.info()
+  if (info.status.state === 'ready') updateDismissed = info.status.version
+  renderUpdate(info)
+})
+$('s-update-check').addEventListener('click', () => void raven.updates.check())
+
 // ---------- find in page
 
 const findInput = $<HTMLInputElement>('find-input')
@@ -274,7 +310,9 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 void (async () => {
   app.settings = await raven.settings.get()
   applyTheme(app.settings)
+  playIntro(app.settings.intro)
   app.state = await raven.tabs.state()
   render()
+  renderUpdate(await raven.updates.info())
   await loadDownloads()
 })()

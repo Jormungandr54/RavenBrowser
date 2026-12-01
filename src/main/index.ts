@@ -1,4 +1,5 @@
 import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
+import appIcon from '../../build/icon.png?asset'
 import { AssistantOverlay } from './assistant'
 import { attachContextMenu, attachShortcuts } from './browser/commands'
 import { loadSavedSession, TabManager, toUrl } from './browser/tabs'
@@ -10,6 +11,7 @@ import { handleUiScheme, loadUiPage, preloadPath, registerUiScheme } from './pat
 import { setBlockedListener } from './privacy/blocker'
 import { browsingSession, hardenSession } from './privacy/session'
 import { settingsStore } from './settings/store'
+import { setupUpdater } from './updater'
 
 // One window per app instance; a second launch focuses the existing one.
 if (!app.requestSingleInstanceLock()) app.quit()
@@ -56,6 +58,8 @@ function createWindow(): void {
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#16151c' : '#f6f5fa',
     autoHideMenuBar: true,
     frame: !frameless,
+    // macOS takes the icon from the app bundle.
+    icon: process.platform === 'darwin' ? undefined : appIcon,
     webPreferences: {
       preload: preloadPath('ui'),
       sandbox: true,
@@ -127,6 +131,7 @@ app.whenReady().then(async () => {
   extensions = new ExtensionManager(browsingSession())
   await extensions.loadAll()
   createWindow()
+  setupUpdater()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
