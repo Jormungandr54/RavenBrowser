@@ -51,14 +51,14 @@ export class AssistantOverlay {
     this.layout()
   }
 
-  /** The character says goodbye and hides until AltGr+C or the next start. */
+  /** The character says goodbye and hides until Ctrl+Shift+A or the next start. */
   leave(): void {
     this.away = true
     this.raise()
     this.onHidden()
   }
 
-  /** AltGr+C: call the assistant (chat open, ready to type), or send it away. */
+  /** Ctrl+Shift+A: call the assistant (chat open, ready to type), or send it away. */
   toggle(): void {
     if (this.shown()) {
       this.away = true

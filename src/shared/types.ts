@@ -375,7 +375,7 @@ export const IPC = {
   assistantMode: 'assistant:mode',
   /** assistant -> main: hide the character for this session (no API key). */
   assistantLeave: 'assistant:leave',
-  /** main -> assistant: the character was summoned (AltGr+C) or shown again. */
+  /** main -> assistant: the character was summoned (Ctrl+Shift+A) or shown again. */
   assistantSummoned: 'assistant:summoned',
   /** main -> assistant: open the chat with this text ready to send. */
   assistantAsk: 'assistant:ask',
@@ -397,6 +397,9 @@ export const IPC = {
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'
 } as const
+
+/** The assistant's shortcut as shown to the user; src/main/browser/commands.ts handles it. */
+export const assistantShortcut = (platform: string): string => (platform === 'darwin' ? '⌘⇧A' : 'Ctrl+Shift+A')
 
 /** collapsed = just the character, bubble = character + speech bubble, expanded = chat open. */
 export type AssistantMode = 'collapsed' | 'bubble' | 'expanded'

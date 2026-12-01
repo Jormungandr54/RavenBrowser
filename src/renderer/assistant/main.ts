@@ -1,4 +1,4 @@
-import type { AssistantMode, Settings, TokenUsage } from '@shared/types'
+import { type AssistantMode, assistantShortcut, type Settings, type TokenUsage } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 import { createCharacter } from './character'
 import { suggestions, t } from './i18n'
@@ -81,7 +81,7 @@ async function checkKey(): Promise<void> {
   keyTimer = setTimeout(async () => {
     if (await hasKey()) return
     setOpen(false)
-    note(t.leaving, 3500)
+    note(t.leaving(assistantShortcut(raven.platform)), 3500)
     setTimeout(() => {
       hideNote()
       void raven.assistant.leave()
@@ -167,6 +167,7 @@ $('suggestions').replaceChildren(
   })
 )
 
+$('character').title = `Raven (${assistantShortcut(raven.platform)})`
 $('character').addEventListener('click', () => {
   const opening = chat.hidden
   setOpen(opening)
@@ -245,7 +246,7 @@ raven.assistant.onAsk(({ text, includePage }) => {
   send(text)
 })
 
-// AltGr+C brought it back: open the chat, ready to type. Without a key, ask for it right there.
+// Ctrl+Shift+A brought it back: open the chat, ready to type. Without a key, ask for it right there.
 raven.assistant.onSummoned(async () => {
   setOpen(true)
   if (await hasKey()) return

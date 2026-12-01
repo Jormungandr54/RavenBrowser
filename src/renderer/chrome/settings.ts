@@ -1,5 +1,5 @@
 // The Settings panel: every field saves itself as soon as it changes.
-import { SEARCH_ENGINES, type Settings } from '@shared/types'
+import { assistantShortcut, SEARCH_ENGINES, type Settings } from '@shared/types'
 import { $, app, raven } from './dom'
 
 const field = {
@@ -34,6 +34,7 @@ const field = {
 }
 
 field.search.replaceChildren(...SEARCH_ENGINES.map((e) => new Option(e.name, e.id)))
+$('s-assistant-key').textContent = assistantShortcut(raven.platform)
 
 /** Show the current settings in the form. */
 export async function fillSettings(): Promise<void> {

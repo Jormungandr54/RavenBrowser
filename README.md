@@ -30,7 +30,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | AI assistant with switchable providers: Claude (Anthropic), DeepSeek and Google Gemini | ✅ chat with page context |
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
 | Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll (also inside embedded frames) | ✅ |
-| Simple assistant button in the corner (AltGr+C); hides after 5 min with no API key | ✅ |
+| Simple assistant button in the corner (Ctrl+Shift+A); hides after 5 min with no API key | ✅ |
 | Your logo everywhere (app icon, tabs) and a short logo intro at start-up (a gentle fade with reduced motion) | ✅ |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 
@@ -50,7 +50,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |
 | F12, Ctrl+Shift+I, Ctrl+U | DevTools, view source |
 | F11, Ctrl+, | Full screen, settings |
-| AltGr+C (Option+C on macOS) | Call or send away Raven |
+| Ctrl+Shift+A | Call or send away Raven |
 
 ## AI setup
 

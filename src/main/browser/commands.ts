@@ -52,14 +52,11 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
       fn()
     }
 
-    // AltGr+C (Option+C on macOS): call or send away the assistant.
-    // Windows reports AltGr as Ctrl+Alt; on Linux AltGr only changes the character
-    // typed (¢ or ©), so a non-letter coming from the C key means AltGr.
-    const altGr =
-      (input.control && input.alt) ||
-      (mac && input.alt) ||
-      (process.platform === 'linux' && !input.control && !input.meta && !/\p{L}/u.test(input.key) && input.key.length === 1)
-    if (input.code === 'KeyC' && altGr && !input.isAutoRepeat) return run(() => ctx.assistant.toggle())
+    // Ctrl+Shift+A ("A" for assistant; Cmd+Shift+A on macOS): call or send away the
+    // assistant. Every keyboard has these keys, and the combination types nothing.
+    // Shortcuts match the character a key types (input.key), not its position, so
+    // they follow the user's layout (on Dvorak, Ctrl+T is the key labeled T).
+    if (mod && input.shift && !input.alt && key === 'a' && !input.isAutoRepeat) return run(() => ctx.assistant.toggle())
 
     if (mod && !input.shift && key === 't') return run(() => ctx.tabs.create())
     if (mod && input.shift && key === 't') return run(() => ctx.tabs.reopenClosed())
@@ -123,7 +120,7 @@ export function showMainMenu(ctx: Ctx): void {
     { label: 'Find in page…', accelerator: `${mod}+F`, click: () => sendChromeCommand(ctx, 'find') },
     { label: 'Print…', accelerator: `${mod}+P`, click: () => id !== null && ctx.tabs.get(id)?.webContents.print() },
     { label: 'Developer tools', accelerator: 'F12', click: () => id !== null && ctx.tabs.toggleDevTools(id) },
-    { label: 'Call Raven (AltGr+C)', click: () => ctx.assistant.toggle() }
+    { label: 'Call Raven', accelerator: `${mod}+Shift+A`, click: () => ctx.assistant.toggle() }
   ]).popup({ window: ctx.win })
 }
 

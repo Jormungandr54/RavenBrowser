@@ -108,7 +108,7 @@ These are not negotiable:
 - **A setting:** add it to `Settings` and `DEFAULT_SETTINGS` in `src/shared/types.ts` (old settings files are merged with the defaults), a field in `src/renderer/chrome/index.html`, and a line in `src/renderer/chrome/settings.ts`.
 - **An AI provider:** implement `AIProvider` and add it to the list in `src/main/ai/index.ts`.
 - **A cookie-banner rule:** add an entry to `CMP_RULES` in `src/preload/consent/rules.ts` (selectors for the banner and its reject button), or words to `REJECT_WORDS` for the generic matcher. Rules must only ever click reject.
-- **A keyboard shortcut:** in `src/main/browser/commands.ts`. Shortcuts are handled in the main process (`before-input-event`) so they work while a web page has focus.
+- **A keyboard shortcut:** in `src/main/browser/commands.ts`. Shortcuts are handled in the main process (`before-input-event`) so they work while a web page has focus. Match `input.key` (the character the key types), not `input.code` (its position), so shortcuts follow the user's layout, and avoid AltGr combinations: many layouts need AltGr to type letters, and some keyboards have no AltGr.
 
 ## Releasing
 
