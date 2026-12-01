@@ -1,5 +1,5 @@
 // End-to-end tests: starts the built Raven with a throwaway profile and checks
-// session restore, tab sleeping, the auto-updater, HTTPS-first and ad blocking.
+// session restore, tab sleeping, cookie-banner memory, the auto-updater, HTTPS-first and ad blocking.
 //
 //   npm test            (builds first; takes about 3 minutes because tabs sleep after 1 minute)
 //
@@ -45,6 +45,19 @@ const server = http.createServer((req, res) => {
     return res.end()
   }
   res.setHeader('content-type', 'text/html')
+  // A OneTrust-style banner; after "Reject all" the site remembers the choice and shows no banner.
+  if (req.url === '/cmp') {
+    const rejected = /consent=rejected/.test(req.headers.cookie ?? '')
+    return res.end(
+      '<title>Banner site</title><p>Content</p>' +
+        (rejected
+          ? ''
+          : '<div id="onetrust-banner-sdk" style="position:fixed;bottom:0;left:0;right:0;padding:20px;background:#eee">We use cookies' +
+            '<button id="onetrust-accept-btn-handler">Accept all</button>' +
+            '<button id="onetrust-reject-all-handler" onclick="reject()">Reject all</button></div>' +
+            '<script>function reject() { document.cookie = "consent=rejected; path=/; max-age=3600"; document.getElementById("onetrust-banner-sdk").remove() }</script>')
+    )
+  }
   if (req.url === '/long') res.end('<title>Long page</title><div style="height:5000px">long</div>')
   else res.end(`<title>Page ${req.url}</title><p>${req.url}</p>`)
 })
@@ -96,6 +109,24 @@ async function run() {
   const scrollY = woken ? await woken.executeJavaScript('window.scrollY') : 0
   check('scroll position restored', scrollY > 1000, `scrollY=${scrollY}`)
   check('no blank page left in its history', woken && !woken.navigationHistory.canGoBack())
+
+  console.log('Cookie banners')
+  await ui(`raven.tabs.activate(${bTab})`)
+  await wait(1500) // let the restored tab finish waking up before navigating it
+  await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/cmp`)})`)
+  for (let i = 0; i < 20 && !(await state()).tabs.find((t) => t.id === bTab).bannersRejected; i++) await wait(250)
+  s = await state()
+  check('the banner is rejected on the first visit', s.tabs.find((t) => t.id === bTab).bannersRejected === 1)
+  await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/a`)})`)
+  await wait(1000)
+  await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/cmp`)})`)
+  await wait(2000)
+  const again = (await state()).tabs.find((t) => t.id === bTab)
+  check(
+    'a later visit remembers it was rejected',
+    again.bannersRejected === 0 && typeof again.bannerRejectedAt === 'number',
+    `rejected now: ${again.bannersRejected}, earlier: ${again.bannerRejectedAt ? 'yes' : 'no'}`
+  )
 
   console.log('Auto-update')
   // Record every state the UI is told about.

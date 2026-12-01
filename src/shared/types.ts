@@ -162,6 +162,8 @@ export interface TabInfo {
   bannersRejected: number
   /** Ads and trackers blocked on the current page. */
   trackersBlocked: number
+  /** When Raven rejected this site's cookie banner on an earlier visit (the site now remembers it). */
+  bannerRejectedAt?: number
   /** Unloaded to save memory; it reloads when activated. */
   asleep: boolean
   /** Showing Raven's "no secure connection" warning instead of the site. */
@@ -231,7 +233,7 @@ export interface FindResult {
 }
 
 /** Commands the main process asks the chrome UI to perform (from shortcuts/menus). */
-export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'history' | 'accounts' | 'extensions' | 'downloads' | 'passwords'
+export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'history' | 'privacy' | 'accounts' | 'extensions' | 'downloads' | 'passwords'
 
 export type DownloadState = 'progressing' | 'paused' | 'completed' | 'cancelled' | 'interrupted'
 
@@ -301,6 +303,38 @@ export interface AccountsInfo {
   others: SiteData[]
 }
 
+/** A cookie banner Raven rejected on a site. */
+export interface BannerRecord {
+  time: number
+  /** Consent platform (e.g. "OneTrust"), or "other" when found by the generic matcher. */
+  platform: string
+}
+
+/** Blocked requests to one destination, grouped by its main domain (e.g. "doubleclick.net"). */
+export interface BlockedDestination {
+  domain: string
+  count: number
+  /** Hostnames seen under that domain (e.g. "ad.doubleclick.net"). */
+  hosts: string[]
+  /** What the page tried to load: script, image, xhr, subFrame, ping… */
+  types: string[]
+  /** One blocked address, without its query string. */
+  example: string
+}
+
+/** What Raven blocked on one site (the address bar's host), most recent visit first. */
+export interface SiteBlockReport {
+  site: string
+  lastVisit: number
+  total: number
+  destinations: BlockedDestination[]
+}
+
+export interface PrivacyReport {
+  sites: SiteBlockReport[]
+  banners: Record<string, BannerRecord>
+}
+
 export interface ExtensionInfo {
   id: string
   name: string
@@ -333,6 +367,9 @@ export const IPC = {
   historyList: 'history:list',
   historyClear: 'history:clear',
   historyRemove: 'history:remove',
+  // privacy report
+  privacyReport: 'privacy:report',
+  privacyReportClear: 'privacy:report-clear',
   // accounts (signed-in sites)
   accountsList: 'accounts:list',
   accountsSignOut: 'accounts:sign-out',
@@ -390,6 +427,8 @@ export const IPC = {
   chromeCommand: 'chrome:command',
   /** chrome -> main: show the ⋮ menu. */
   chromeMenu: 'chrome:menu',
+  /** chrome -> main: show the shield's privacy menu under the button (x, y in window pixels). */
+  chromeShieldMenu: 'chrome:shield-menu',
   /** chrome -> main: the tab strip + toolbar (+ bars) is now this many px tall. */
   chromeHeight: 'chrome:height',
   /** chrome -> main: open the assistant with a question (from the start page). */

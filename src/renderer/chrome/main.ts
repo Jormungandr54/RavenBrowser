@@ -58,11 +58,14 @@ function render(): void {
   if (document.activeElement !== address) address.value = active?.url ?? ''
   document.title = active ? `${active.title} - RavenBrowser` : 'RavenBrowser'
 
-  const rejected = active?.bannersRejected ?? 0
+  // The shield counts what Raven blocked here; a cookie banner rejected on an earlier visit counts too.
+  const rejected = active?.bannersRejected || (active?.bannerRejectedAt ? 1 : 0)
   const blocked = active?.trackersBlocked ?? 0
+  const shield = $<HTMLButtonElement>('shield')
   $('shield-count').textContent = String(rejected + blocked)
-  $('shield').classList.toggle('active', rejected + blocked > 0)
-  $('shield').title = `${blocked} ads and trackers blocked, ${rejected} cookie banner${rejected === 1 ? '' : 's'} rejected on this page`
+  shield.classList.toggle('active', rejected + blocked > 0)
+  shield.disabled = !active || active.isNewTab
+  shield.title = `${blocked} ads and trackers blocked${rejected ? ', cookie banner rejected' : ''}. Click for details.`
 
   const zoom = $<HTMLButtonElement>('zoom')
   zoom.hidden = !active || active.zoom === 100
@@ -103,6 +106,10 @@ $('home').addEventListener('click', () => {
 $('star').addEventListener('click', () => void raven.favorites.toggleCurrent())
 $('zoom').addEventListener('click', withActive((id) => void raven.tabs.zoom(id, 0)))
 $('menu').addEventListener('click', () => void raven.chrome.openMenu())
+$('shield').addEventListener('click', () => {
+  const r = $('shield').getBoundingClientRect()
+  void raven.chrome.openShieldMenu(r.left, r.bottom + 4)
+})
 $('add-extension').addEventListener('click', async () => {
   const button = $<HTMLButtonElement>('add-extension')
   const label = button.querySelector('span')!

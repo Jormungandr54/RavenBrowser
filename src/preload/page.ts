@@ -14,7 +14,7 @@ if (/^https?:$/.test(location.protocol)) {
   if (config.enabled) {
     startConsentRejecter({
       inFrame,
-      onRejected: () => ipcRenderer.send(IPC.consentRejected)
+      onRejected: (platform) => ipcRenderer.send(IPC.consentRejected, platform)
     })
   }
   startPasswordHelper()

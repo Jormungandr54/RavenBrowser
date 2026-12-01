@@ -1,11 +1,11 @@
 // The full-window hub: Settings, History, Downloads, Passwords, Accounts, Extensions.
 // Opened from the gear button, the ⋮ menu or shortcuts; the same shortcut closes it again.
-import type { DownloadInfo, HistoryEntry, SavedPassword } from '@shared/types'
+import type { DownloadInfo, HistoryEntry, PrivacyReport, SavedPassword } from '@shared/types'
 import { icon } from '../icons'
 import { $, app, avatar, el, hostname, openUrl, raven } from './dom'
 import { fillSettings } from './settings'
 
-export type Section = 'settings' | 'history' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
+export type Section = 'settings' | 'history' | 'privacy' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
 
 const panelOpen = (section: Section): boolean =>
   !$('hub').hidden && !document.querySelector<HTMLElement>(`[data-panel="${section}"]`)!.hidden
@@ -17,6 +17,7 @@ function showSection(section: Section): void {
   $('settings-btn').classList.toggle('on', section === 'settings')
   if (section === 'settings') void fillSettings()
   if (section === 'history') void renderHistory()
+  if (section === 'privacy') void renderPrivacy()
   if (section === 'accounts') void renderAccounts()
   if (section === 'extensions') void renderExtensions()
   if (section === 'downloads') renderDownloads()
@@ -139,6 +140,120 @@ $('clear-all-history').addEventListener('click', async () => {
   if (!confirm('Delete all history? This cannot be undone.')) return
   await raven.history.clear()
   void renderHistory()
+})
+
+// ---------- privacy report
+
+let report: PrivacyReport = { sites: [], banners: {} }
+
+/** Plain words for what a page tried to load (Electron's resource types). */
+const KIND: Record<string, string> = {
+  script: 'script',
+  image: 'tracking pixel or image',
+  xhr: 'data request',
+  ping: 'ping',
+  subFrame: 'embedded frame',
+  stylesheet: 'style sheet',
+  media: 'media',
+  font: 'font',
+  webSocket: 'live connection',
+  object: 'plugin',
+  cspReport: 'report',
+  other: 'other'
+}
+
+const dateTime = (t: number): string =>
+  new Date(t).toLocaleString(navigator.language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+async function renderPrivacy(): Promise<void> {
+  report = await raven.privacy.report()
+  drawPrivacy()
+}
+
+function drawPrivacy(): void {
+  const list = $('privacy-list')
+  const summary = $('privacy-summary')
+  if (!app.settings?.privacy.history) {
+    summary.replaceChildren()
+    list.replaceChildren(el('p', 'muted', 'The report is off because history is turned off (Settings → Browsing).'))
+    return
+  }
+  // One row per site: sites with blocked trackers, plus sites where only a banner was rejected.
+  const banners = report.banners
+  const sites = [...report.sites]
+  for (const [site, b] of Object.entries(banners))
+    if (!sites.some((s) => s.site === site)) sites.push({ site, lastVisit: b.time, total: 0, destinations: [] })
+  sites.sort((a, b) => b.lastVisit - a.lastVisit)
+
+  const trackers = sites.reduce((n, s) => n + s.total, 0)
+  const companies = new Set(sites.flatMap((s) => s.destinations.map((d) => d.domain)))
+  summary.replaceChildren(
+    ...[
+      [String(trackers), 'ads and trackers blocked'],
+      [String(companies.size), 'tracking domains stopped'],
+      [String(Object.keys(banners).length), 'cookie banners rejected'],
+      [String(sites.length), 'sites']
+    ].map(([n, label]) => {
+      const box = el('div')
+      box.append(el('strong', '', n), el('span', '', label))
+      return box
+    })
+  )
+
+  const q = $<HTMLInputElement>('privacy-search').value.trim().toLowerCase()
+  const shown = sites.filter((s) => !q || s.site.includes(q) || s.destinations.some((d) => d.domain.includes(q) || d.hosts.some((h) => h.includes(q))))
+  if (!shown.length) {
+    list.replaceChildren(el('p', 'muted', q ? 'No matches.' : 'Nothing blocked yet. Browse a little and come back.'))
+    return
+  }
+  list.replaceChildren(
+    ...shown.map((s) => {
+      const card = el('details', 'site-report')
+      const head = el('summary')
+      const text = el('div', 'grow')
+      const banner = banners[s.site]
+      const parts = [s.total ? `${s.total} blocked · ${s.destinations.length} tracking domain${s.destinations.length === 1 ? '' : 's'}` : 'No trackers blocked']
+      if (banner) parts.push(`cookie banner rejected${banner.platform !== 'other' ? ` (${banner.platform})` : ''}`)
+      text.append(el('div', 'title', s.site), el('div', 'sub', parts.join(' · ')))
+      head.append(avatar(s.site), text, el('span', 'when', dateTime(s.lastVisit)))
+      card.append(head)
+
+      const body = el('div', 'site-body')
+      if (banner) {
+        const row = el('div', 'banner-row')
+        row.append(icon('check', 14), el('span', '', `Raven pressed "reject" on this site's cookie banner${banner.platform !== 'other' ? `, made with ${banner.platform}` : ''}, on ${dateTime(banner.time)}. The site remembers that choice.`))
+        body.append(row)
+      }
+      if (s.destinations.length) {
+        const table = el('table', 'dest')
+        const thead = el('tr')
+        thead.append(el('th', '', 'Where it was going'), el('th', '', 'What'), el('th', 'num', 'Blocked'))
+        table.append(thead)
+        for (const d of s.destinations) {
+          const tr = el('tr')
+          const where = el('td')
+          where.append(el('div', 'domain', d.domain))
+          const hosts = d.hosts.filter((h) => h !== d.domain)
+          if (hosts.length) where.append(el('div', 'sub', hosts.join(', ')))
+          const example = el('div', 'example', d.example)
+          example.title = d.example
+          where.append(example)
+          tr.append(where, el('td', 'kinds', d.types.map((t) => KIND[t] ?? t).join(', ')), el('td', 'num', String(d.count)))
+          table.append(tr)
+        }
+        body.append(table)
+      }
+      card.append(body)
+      return card
+    })
+  )
+}
+
+$('privacy-search').addEventListener('input', drawPrivacy)
+$('clear-privacy').addEventListener('click', async () => {
+  if (!confirm('Clear the privacy report? Raven also forgets which sites it rejected cookie banners on.')) return
+  await raven.privacy.clear()
+  void renderPrivacy()
 })
 
 // ---------- downloads (toolbar button + panel)

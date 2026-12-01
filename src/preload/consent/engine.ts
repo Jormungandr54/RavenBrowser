@@ -3,7 +3,8 @@ import { BANNER_WORDS, CMP_RULES, REJECT_WORDS } from './rules'
 interface Options {
   /** Running inside an iframe (some consent platforms draw their banner in one). */
   inFrame: boolean
-  onRejected: () => void
+  /** Called once with the consent platform's name (from CMP_RULES), or 'other' for the generic matcher. */
+  onRejected: (platform: string) => void
 }
 
 /** Stop watching the page after this long; banners appear early. */
@@ -20,10 +21,11 @@ export function startConsentRejecter({ inFrame, onRejected }: Options): void {
   const attempt = (): void => {
     scheduled = false
     if (done || !document.body) return
-    if (tryKnownPlatforms() || tryGeneric(inFrame)) {
+    const platform = tryKnownPlatforms() ?? (tryGeneric(inFrame) ? 'other' : null)
+    if (platform) {
       done = true
       observer.disconnect()
-      onRejected()
+      onRejected(platform)
     }
   }
 
@@ -45,17 +47,18 @@ export function startConsentRejecter({ inFrame, onRejected }: Options): void {
   else start()
 }
 
-function tryKnownPlatforms(): boolean {
+/** The name of the platform whose banner was rejected, or null. */
+function tryKnownPlatforms(): string | null {
   for (const rule of CMP_RULES) {
     if (!rule.steps.length || !document.querySelector(rule.detect)) continue
     for (const selector of rule.steps) {
       const el = document.querySelector<HTMLElement>(selector)
-      if (!el || !isVisible(el)) return false
+      if (!el || !isVisible(el)) return null
       el.click()
     }
-    return true
+    return rule.name
   }
-  return false
+  return null
 }
 
 /** For banners not from a known platform: find a visible dialog about cookies with a reject button. */

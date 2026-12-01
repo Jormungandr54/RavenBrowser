@@ -159,7 +159,7 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   applyTheme()
   settingsStore().onChange(applyTheme)
-  setBlockedListener((webContentsId) => current?.tabs.recordTrackerBlocked(webContentsId))
+  setBlockedListener((webContentsId, url, type) => current?.tabs.recordTrackerBlocked(webContentsId, url, type))
   hardenSession(browsingSession())
   // Extensions must be loaded before pages open so their scripts run on them.
   chromeExtensions = setupChromeExtensions(browsingSession(), () => current)

@@ -1,5 +1,7 @@
 # RavenBrowser
 
+**Your very own browser.**
+
 > Still in construction.
 
 A light desktop browser built to help you get more done on your computer, with **no data collection**. It rejects cookie banners for you automatically, and it has an AI assistant (shown as a character in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
@@ -23,6 +25,8 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Tab sleeping: tabs you haven't used for 15 min are unloaded and come back where you left them; restored sessions only load the tab you're looking at | ✅ |
 | Automatic updates from GitHub Releases on Windows and Linux, verified before installing | ✅ |
 | Hardened app binary (Electron fuses: no Node mode, no inspector, encrypted cookies, verified app archive) | ✅ |
+| Privacy shield in the toolbar: what was blocked on the page (also a cookie banner rejected on an earlier visit), the blocked sites, and per-site switches | ✅ |
+| Privacy report: every site's blocked trackers and where they were going (grouped by domain), and which cookie banners were rejected | ✅ |
 | Automatic cookie-banner rejection (known consent platforms + multilingual text matching), also inside iframes (e.g. Sourcepoint) | ✅ |
 | Downloads: progress in the toolbar, Downloads panel (open, show in folder, pause, resume, cancel) | ✅ |
 | Favorites bar under the toolbar (Ctrl+Shift+B) | ✅ |
@@ -31,7 +35,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | AI assistant with switchable providers: Claude (Anthropic), DeepSeek and Google Gemini | ✅ chat with page context |
 | Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
 | Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll (also inside embedded frames) | ✅ |
-| Simple assistant button in the corner (Ctrl+Shift+A); hides after 5 min with no API key | ✅ |
+| The assistant is a little egg in the corner that cracks open when you chat (Ctrl+Shift+A); hides after 5 min with no API key | ✅ |
 | Your logo everywhere (app icon, tabs) and a short logo intro at start-up (a gentle fade with reduced motion) | ✅ |
 | Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
 

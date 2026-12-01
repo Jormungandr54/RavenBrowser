@@ -1,4 +1,12 @@
 /* Shared palette for Raven's own UI. --accent is set from Settings at runtime. */
+
+/* Title fonts, bundled so they work offline (SIL Open Font License, see fonts/*-OFL.txt):
+   Space Grotesk for headings; Source Serif 4 for the start page clock and the intro tagline.
+   Latin subset only. */
+@font-face { font-family: 'Space Grotesk'; font-weight: 500; font-display: swap; src: url('./fonts/space-grotesk-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 600; font-display: swap; src: url('./fonts/space-grotesk-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Source Serif 4'; font-weight: 500; font-display: swap; src: url('./fonts/source-serif-4-latin-500-normal.woff2') format('woff2'); }
+
 :root {
   --accent: #7c5cff;
   --bg: #f6f5fa;
@@ -9,6 +17,10 @@
   --border: #dcdae6;
   color-scheme: light;
   font-family: system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif;
+  /* Titles: the clock, panel and card headings, the intro tagline. */
+  --title-font: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Ubuntu, sans-serif;
+  /* The start page clock and the intro tagline. */
+  --serif-font: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   font-size: 13px;
 }
 :root[data-theme='dark'] {

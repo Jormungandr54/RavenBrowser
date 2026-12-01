@@ -2,7 +2,7 @@
   "name": "raven-browser",
   "productName": "RavenBrowser",
   "version": "0.1.0",
-  "description": "A light, privacy-first desktop browser with automatic cookie rejection and a personalizable AI assistant.",
+  "description": "Your very own browser: light and private, with automatic cookie rejection, ad blocking and an AI assistant.",
   "license": "AGPL-3.0-only",
   "main": "./out/main/index.js",
   "scripts": {
@@ -20,7 +20,8 @@
     "@anthropic-ai/sdk": "^1.14.0",
     "@ghostery/adblocker-electron": "^2.20.3",
     "electron-chrome-extensions": "^4.10.0",
-    "electron-updater": "6.8.11"
+    "electron-updater": "6.8.11",
+    "tldts-experimental": "^7.6.4"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

@@ -1,13 +1,17 @@
 import { type AssistantMode, assistantShortcut, type Settings, type TokenUsage } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 import { icon, type IconName } from '../icons'
-import { createCharacter } from './character'
+import { createCharacter, EGG_SVG } from './character'
 import { suggestions, t } from './i18n'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
 const { raven } = window
 
 const mark = createCharacter($('stage'))
+// The small eggs in the chat header and empty state (ids made unique so their clip paths don't clash).
+document.querySelectorAll<HTMLElement>('.avatar').forEach((el, i) => {
+  el.innerHTML = EGG_SVG.replace(/egg-(lid|base|shape)/g, `egg-$1-${i}`)
+})
 const chat = $('chat')
 const bubble = $('bubble')
 const list = $<HTMLOListElement>('messages')
@@ -124,6 +128,7 @@ function showUsage(li: HTMLLIElement, u: TokenUsage): void {
 
 function setOpen(open: boolean): void {
   if (open) hideNote()
+  mark.setOpen(open)
   chat.hidden = !open
   updateMode()
   if (open) setTimeout(() => input.focus(), 50)

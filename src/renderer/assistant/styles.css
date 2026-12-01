@@ -3,44 +3,47 @@ html, body { background: transparent; height: 100%; overflow: hidden; }
 body { display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; gap: 12px; }
 :root { --accent-2: color-mix(in srgb, var(--accent) 70%, #ff7ab6); --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent); }
 
-/* ---------- the little round avatar used in the header, empty state and replies */
-.avatar {
-  position: relative; display: inline-block; flex: none; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-}
-.avatar::before { content: ''; position: absolute; inset: 24%; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.55); }
-.avatar::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: #fff; }
-.avatar.small { width: 22px; height: 22px; }
-.avatar.big { width: 56px; height: 56px; margin-bottom: 14px; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
-.avatar.big::before { border-width: 3px; }
+/* ---------- the small egg used in the chat header and empty state (main.ts fills it with the egg SVG) */
+.avatar { display: inline-block; flex: none; }
+.avatar svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.avatar.small { width: 18px; height: 22px; }
+.avatar.big { width: 46px; height: 56px; margin-bottom: 14px; }
 
-/* ---------- dock: small note + round button */
+/* ---------- dock: small note + the egg */
 #dock { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex: none; }
 body.left #dock { flex-direction: row-reverse; }
 
 #character {
-  width: 54px; height: 54px; flex: none; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 40%, rgba(0, 0, 0, 0.25)), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  display: grid; place-items: center; transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1), box-shadow 0.18s;
-  animation: glow 4s ease-in-out infinite;
+  width: 48px; height: 58px; flex: none; padding: 0; border: 0; background: none; cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
-#character:hover { transform: translateY(-2px) scale(1.05); }
-#character:active { transform: scale(0.95); }
-#stage { width: 30px; height: 30px; }
-#stage svg { width: 100%; height: 100%; display: block; }
-@keyframes glow { 50% { box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 60%, rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.25); } }
+#character:hover { transform: translateY(-2px); }
+#character:active { transform: scale(0.94); }
+#character:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+#stage { width: 100%; height: 100%; }
+#stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
-.mark .ring { fill: none; stroke: #fff; stroke-width: 3.5; opacity: 0.45; }
-.mark .spin { fill: none; stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-dasharray: 26 70; opacity: 0; transform-origin: 24px 24px; }
-.mark .dot { fill: #fff; transition: transform 0.2s; transform-origin: 24px 24px; }
-.mark.busy .spin { opacity: 1; animation: spin 0.9s linear infinite; }
-.mark.busy .dot { animation: pulse 1.2s ease-in-out infinite; }
-.mark.error .ring, .mark.error .spin { stroke: #ffd0d2; }
-.mark.error .dot { fill: #ffd0d2; }
-#character:has(.mark.error) { background: linear-gradient(135deg, #e5484d, #ff7a7f); }
-@keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse { 50% { transform: scale(0.75); } }
+/* The egg (character.ts): a warm shell with a dark outline, so it reads on light and dark pages. */
+.egg { --shell: #f6f0e3; --shade: #e6dcc7; --line: #26242e; overflow: visible; }
+.egg .shell { fill: var(--shell); }
+.egg .shade { fill: var(--shade); }
+.egg .shine { fill: #fff; opacity: 0.75; }
+.egg .inside { fill: #3a3644; }
+.egg .outline { fill: none; stroke: var(--line); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.egg .lid, .egg .base { transform-box: view-box; }
+/* Cracking open: the lid pops up and tilts back with an overshoot; the base squashes a little. */
+.egg .lid { transform-origin: 41px 27px; transition: transform 0.45s cubic-bezier(0.34, 1.9, 0.5, 1); }
+.egg.open .lid { transform: translate(1px, -9px) rotate(28deg); }
+.egg.open .base { animation: egg-squash 0.4s ease-out; transform-origin: 24px 54px; }
+@keyframes egg-squash { 30% { transform: scale(1.08, 0.9); } 65% { transform: scale(0.97, 1.03); } }
+/* Working: a gentle wobble. */
+.egg.busy { animation: egg-wobble 0.9s ease-in-out infinite; transform-origin: 24px 54px; transform-box: view-box; }
+@keyframes egg-wobble { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+.egg.error { --shell: #ffd9da; --shade: #f3b9bb; }
+@media (prefers-reduced-motion: reduce) {
+  .egg .lid { transition-timing-function: ease-out; transition-duration: 0.2s; }
+  .egg.open .base, .egg.busy { animation: none; }
+}
 
 #bubble {
   max-width: 250px; padding: 9px 13px; background: var(--surface); color: var(--text);
@@ -68,7 +71,8 @@ body.left #dock { flex-direction: row-reverse; }
 
 #empty { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 24px 24px; }
 #empty[hidden] { display: none; }
-#empty h2 { margin: 0 0 6px; font-size: 21px; font-weight: 650; }
+#empty h2 { margin: 0 0 6px; font-family: var(--title-font); font-size: 21px; font-weight: 600; }
+#chat header strong { font-family: var(--title-font); font-weight: 600; }
 #empty p { margin: 0; color: var(--muted); line-height: 1.5; }
 #suggestions { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 18px; }
 #suggestions button {

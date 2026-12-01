@@ -16,6 +16,7 @@ import {
   IPC,
   type PasswordOffer,
   type PasswordsInfo,
+  type PrivacyReport,
   type Settings,
   type TabsState,
   type UpdateInfo
@@ -45,6 +46,10 @@ const api = {
     stopFind: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsStopFind, id),
     zoom: (id: number, direction: 1 | -1 | 0): Promise<void> => ipcRenderer.invoke(IPC.tabsZoom, id, direction),
     onFindResult: (fn: (r: FindResult) => void) => subscribe(IPC.tabsFindResult, fn)
+  },
+  privacy: {
+    report: (): Promise<PrivacyReport> => ipcRenderer.invoke(IPC.privacyReport),
+    clear: (): Promise<void> => ipcRenderer.invoke(IPC.privacyReportClear)
   },
   history: {
     list: (limit?: number): Promise<HistoryEntry[]> => ipcRenderer.invoke(IPC.historyList, limit),
@@ -103,6 +108,7 @@ const api = {
   chrome: {
     setPanelOpen: (open: boolean): Promise<void> => ipcRenderer.invoke(IPC.chromePanel, open),
     openMenu: (): Promise<void> => ipcRenderer.invoke(IPC.chromeMenu),
+    openShieldMenu: (x: number, y: number): Promise<void> => ipcRenderer.invoke(IPC.chromeShieldMenu, x, y),
     setHeight: (px: number): Promise<void> => ipcRenderer.invoke(IPC.chromeHeight, px),
     onCommand: (fn: (c: ChromeCommand) => void) => subscribe(IPC.chromeCommand, fn)
   },

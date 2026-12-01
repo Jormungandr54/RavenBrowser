@@ -9,6 +9,8 @@ import {
   type TabsState
 } from '@shared/types'
 import { preloadPath } from '../paths'
+import { blockLog } from '../privacy/blockLog'
+import { consentLog } from '../privacy/consentLog'
 import { allowInsecure, failedUpgrade, insecureWarningPage } from '../privacy/https'
 import { BROWSING_PARTITION } from '../privacy/session'
 import { applyGoogleSignInFix } from '../privacy/userAgent'
@@ -22,6 +24,8 @@ interface Tab {
   view: WebContentsView
   bannersRejected: number
   trackersBlocked: number
+  /** Blocked requests on the current page, by host (for the shield menu). */
+  blockedHosts: Map<string, number>
   /** Showing Raven's new tab page (drawn by the chrome UI) instead of a site. */
   isNewTab: boolean
   favicon?: string
@@ -139,6 +143,7 @@ export class TabManager {
       id,
       bannersRejected: 0,
       trackersBlocked: 0,
+      blockedHosts: new Map(),
       isNewTab: !url,
       lastActive: Date.now()
     } as Tab
@@ -175,6 +180,7 @@ export class TabManager {
     wc.on('did-navigate', (_e, navUrl) => {
       tab.bannersRejected = 0
       tab.trackersBlocked = 0
+      tab.blockedHosts.clear()
       if (!navUrl.startsWith('data:')) tab.insecureUrl = undefined
       if (navUrl !== 'about:blank') this.setNewTab(tab, false)
       history().visit(navUrl, wc.getTitle())
@@ -431,22 +437,31 @@ export class TabManager {
     return this.tabs.get(id)?.view
   }
 
-  recordBannerRejected(webContentsId: number): void {
+  recordBannerRejected(webContentsId: number, platform: string): void {
     const tab = this.tabs.get(this.idOf(webContentsId) ?? -1)
     if (!tab) return
     tab.bannersRejected++
+    consentLog().record(hostOf(this.tabUrl(tab)), platform)
     this.broadcast()
   }
 
   /** An ad or tracker was blocked in this tab. Pages block dozens at once, so updates are batched. */
-  recordTrackerBlocked(webContentsId: number): void {
+  recordTrackerBlocked(webContentsId: number, url: string, type: string): void {
     const tab = this.tabs.get(this.idOf(webContentsId) ?? -1)
     if (!tab) return
     tab.trackersBlocked++
+    blockLog().record(hostOf(this.tabUrl(tab)), url, type)
+    const host = hostOf(url)
+    tab.blockedHosts.set(host, (tab.blockedHosts.get(host) ?? 0) + 1)
     this.broadcastTimer ??= setTimeout(() => {
       this.broadcastTimer = undefined
       this.broadcast()
     }, 300)
+  }
+
+  /** The hosts blocked on the tab's current page, most blocked first. */
+  blockedHosts(id: number): [string, number][] {
+    return [...(this.tabs.get(id)?.blockedHosts ?? [])].sort((a, b) => b[1] - a[1])
   }
 
   /** Put background tabs to sleep that nobody has looked at for a while (see tabSleep.ts). */
@@ -517,6 +532,7 @@ export class TabManager {
         favicon: tab.isNewTab ? undefined : (sleep?.favicon ?? tab.favicon),
         bannersRejected: tab.bannersRejected,
         trackersBlocked: tab.trackersBlocked,
+        bannerRejectedAt: tab.bannersRejected || tab.isNewTab ? undefined : consentLog().rejectedAt(hostOf(url)),
         asleep: !!sleep,
         insecureWarning: !!tab.insecureUrl,
         zoom: Math.round(wc.getZoomFactor() * 100)

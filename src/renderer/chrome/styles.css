@@ -36,7 +36,12 @@ body { overflow: hidden; user-select: none; }
   border: 1px solid var(--border); background: var(--bg); outline: none;
 }
 #address:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
-#shield { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); padding: 0 6px; font-size: 12px; white-space: nowrap; }
+#shield {
+  -webkit-app-region: no-drag; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; cursor: pointer;
+}
+#shield:hover:not(:disabled) { background: var(--surface-2); }
+#shield:disabled { opacity: 0.4; cursor: default; }
 #shield.active, #shield.active b { color: var(--accent); }
 
 button.icon {
@@ -64,8 +69,8 @@ button.icon:disabled { opacity: 0.35; cursor: default; background: transparent; 
 @media (max-width: 620px) { .hub-nav { width: 120px; } }
 .panel { max-width: 680px; margin: 0 auto; padding: 24px 20px 64px; }
 .panel[hidden] { display: none; }
-.panel h1 { font-size: 22px; margin: 0 0 6px; }
-.panel h2 { display: flex; align-items: center; gap: 10px; font-size: 13px; margin: 28px 0 8px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.panel h1 { font-family: var(--title-font); font-size: 24px; font-weight: 600; margin: 0 0 6px; }
+.panel h2 { display: flex; align-items: center; gap: 10px; font-family: var(--title-font); font-weight: 600; font-size: 13px; margin: 28px 0 8px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
 .panel label { display: flex; flex-direction: column; gap: 4px; margin: 10px 0; }
 .panel label.check { flex-direction: row; align-items: center; gap: 8px; }
 .panel input:not([type="checkbox"]):not([type="color"]), .panel select, .panel textarea {
@@ -99,7 +104,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 #newtab { position: fixed; inset: var(--chrome-h) 0 0 0; overflow: auto; background: var(--bg); user-select: none; }
 .start { max-width: 980px; margin: 0 auto; padding: 7vh 20px 64px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 .start-head { text-align: center; }
-#clock { font-size: 52px; font-weight: 300; letter-spacing: -0.02em; line-height: 1; }
+#clock { font-family: var(--serif-font); font-size: 52px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 #date { margin-top: 6px; color: var(--muted); font-size: 14px; }
 #newtab-search { width: 100%; max-width: 640px; }
 #newtab-input {
@@ -131,7 +136,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 
 .cards { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 8px; }
 .card { display: flex; flex-direction: column; gap: 10px; min-height: 200px; padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); user-select: text; }
-.card h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.card h3 { display: flex; align-items: center; justify-content: space-between; margin: 0; font-family: var(--title-font); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .card input[type="text"], .card textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); outline: none; }
 .card input[type="text"]:focus, .card textarea:focus { border-color: var(--accent); }
 /* flex-basis auto (not 0) so dragging the corner really makes the box taller. */
@@ -226,15 +231,12 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 #pw-search { width: 100%; margin: 10px 0; }
 
 /* Intro: the logo animation when Raven opens (intro.ts). Parts are classes in logo.svg. */
-#intro { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: var(--bg); transition: opacity 0.35s ease; }
+#intro { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: var(--bg); transition: opacity 0.35s ease; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme]) #intro { background: #16151c; } }
-#intro::before {
-  content: ''; position: absolute; width: 360px; height: 360px; border-radius: 50%; opacity: 0;
-  background: radial-gradient(circle, rgb(227 211 174 / 0.55), transparent 68%);
-}
+#intro .tagline { margin: 0; font-family: var(--serif-font); font-weight: 500; font-size: 22px; letter-spacing: 0.01em; color: var(--text); }
 #intro svg { position: relative; width: 132px; height: 132px; overflow: visible; }
 #intro svg * { transform-box: fill-box; transform-origin: center; }
-#intro.play::before { animation: intro-glow 1s ease-out both; }
+#intro.play .tagline { animation: intro-tagline 0.5s 0.6s ease-out both; }
 #intro.play .ring { animation: intro-ring 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #intro.play #raven-inner circle { animation: intro-reveal 0.5s 0.2s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
 #intro.play .body, #intro.play .wing, #intro.play .shadow { animation: intro-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
@@ -245,7 +247,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 #intro.play .eye { animation: intro-eye 0.3s 0.75s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 #intro.done { opacity: 0; pointer-events: none; }
 #intro.done svg { transform: scale(1.08); transition: transform 0.35s ease; }
-@keyframes intro-glow { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-tagline { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes intro-ring { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
 @keyframes intro-reveal { from { r: 0; } to { r: 331px; } }
 @keyframes intro-rise { from { transform: translate(-40px, 120px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -253,10 +255,9 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 @keyframes intro-eye { from { transform: scale(0); } to { transform: scale(1); } }
 /* Reduced motion: no movement, the finished logo just fades in and out. */
 @media (prefers-reduced-motion: reduce) {
-  #intro.play::before, #intro.play svg * { animation: none !important; }
+  #intro.play svg * { animation: none !important; }
   #intro.play svg { animation: intro-fade 0.45s ease-out both; }
-  /* The glow isn't motion and keeps the black ring visible on dark backgrounds. */
-  #intro.play::before { animation: intro-fade 0.45s ease-out both !important; }
+  #intro.play .tagline { animation: intro-fade 0.45s 0.25s ease-out both; }
   #intro.done svg { transform: none; }
 }
 @keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -273,3 +274,32 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .list.history button.icon { width: 28px; height: 28px; color: var(--muted); visibility: hidden; }
 .list.history li:hover button.icon { visibility: visible; }
 .card h3 span { display: inline-flex; gap: 4px; align-items: center; text-transform: none; }
+
+/* Privacy report: a summary row, then one expandable card per site */
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 14px 0 6px; }
+.summary div { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.summary strong { font-family: var(--title-font); font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.summary span { color: var(--muted); font-size: 12px; }
+#privacy-search { width: 100%; margin: 10px 0; }
+#privacy-list { display: flex; flex-direction: column; gap: 6px; }
+.site-report { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.site-report summary { display: flex; align-items: center; gap: 12px; padding: 10px 14px; cursor: pointer; list-style: none; }
+.site-report summary::-webkit-details-marker { display: none; }
+.site-report summary:hover { background: var(--surface-2); border-radius: 12px; }
+.site-report[open] summary { border-bottom: 1px solid var(--border); border-radius: 12px 12px 0 0; }
+.site-report .avatar { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--accent); font-weight: 700; }
+.site-report .grow { flex: 1; min-width: 0; }
+.site-report .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-report .sub { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-report .when { color: var(--muted); font-size: 12px; flex: none; }
+.site-body { padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 10px; overflow-x: auto; }
+.banner-row { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); }
+.banner-row .ico { color: var(--accent); margin-top: 2px; }
+table.dest { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.dest th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11.5px; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--border); }
+table.dest td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.dest tr:last-child td { border-bottom: 0; }
+table.dest .num { text-align: right; font-variant-numeric: tabular-nums; width: 64px; }
+table.dest .domain { font-weight: 600; }
+table.dest .kinds { color: var(--muted); width: 32%; }
+table.dest .example { color: var(--muted); font: 11px ui-monospace, Consolas, monospace; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

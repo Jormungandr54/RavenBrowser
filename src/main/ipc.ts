@@ -14,11 +14,14 @@ import { browserToolset } from './ai/browserTools'
 import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
 import type { AssistantOverlay } from './assistant'
 import { listAccounts, signOut } from './browser/accounts'
-import { showMainMenu, toggleFavorite } from './browser/commands'
+import { showMainMenu, showShieldMenu, toggleFavorite } from './browser/commands'
 import { downloads } from './browser/downloads'
 import { history } from './browser/history'
 import type { ExtensionManager } from './extensions/manager'
 import { registerPasswordIpc } from './passwords/ipc'
+import { CMP_RULES } from '../preload/consent/rules'
+import { blockLog } from './privacy/blockLog'
+import { consentLog } from './privacy/consentLog'
 import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
@@ -71,7 +74,18 @@ export function registerIpc(opts: {
 
   // ---- history
   handle(IPC.historyList, (limit?: number) => history().list(limit))
-  handle(IPC.historyClear, () => history().clear())
+  handle(IPC.historyClear, () => {
+    history().clear()
+    consentLog().clear()
+    blockLog().clear()
+  })
+
+  // ---- privacy report (what was blocked, per site)
+  handle(IPC.privacyReport, () => ({ sites: blockLog().list(), banners: consentLog().all() }))
+  handle(IPC.privacyReportClear, () => {
+    blockLog().clear()
+    consentLog().clear()
+  })
   handle(IPC.historyRemove, (url: string) => history().remove(String(url)))
 
   // ---- downloads
@@ -139,6 +153,7 @@ export function registerIpc(opts: {
   handle(IPC.assistantLeave, () => assistant.leave())
   handle(IPC.chromePanel, (open: boolean) => tabs.setPanelOpen(open))
   handle(IPC.chromeMenu, () => showMainMenu(ctx))
+  handle(IPC.chromeShieldMenu, (x: number, y: number) => showShieldMenu(ctx, Number(x) || 0, Number(y) || 0))
   handle(IPC.chromeHeight, (px: number) => tabs.setChromeHeight(px))
   handle(IPC.assistantAskFromUi, (text: string) => assistant.ask(text))
 
@@ -204,7 +219,11 @@ export function registerIpc(opts: {
     const allowed = cookieRejection.allowlist.some((h) => host === h || host.endsWith(`.${h}`))
     event.returnValue = { enabled: cookieRejection.enabled && !allowed }
   })
-  ipcMain.on(IPC.consentRejected, (event) => tabs.recordBannerRejected(event.sender.id))
+  // The page says which consent platform it was; it's untrusted, so only known names are kept.
+  ipcMain.on(IPC.consentRejected, (event, platform: unknown) => {
+    const known = CMP_RULES.some((r) => r.name === platform)
+    tabs.recordBannerRejected(event.sender.id, known ? String(platform) : 'other')
+  })
 }
 
 /** What the assistant gets to know about the current page. Page text only when asked. */

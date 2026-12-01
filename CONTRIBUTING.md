@@ -44,6 +44,8 @@ src/
       session.ts          permissions, privacy headers
       blocker.ts          ad and tracker blocking
       https.ts            HTTPS-first and its warning page
+      consentLog.ts       sites where a cookie banner was rejected (and its platform), so the shield remembers it
+      blockLog.ts         the privacy report: blocked requests per site, grouped by destination domain
       userAgent.ts        a clean user agent (needed for Google sign-in)
     passwords/            saved logins, encrypted with the OS keychain
     extensions/           Chrome extensions (install, load, chrome.* APIs)
@@ -58,7 +60,8 @@ src/
     chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, intro.ts, dom.ts (helpers)
     logo.svg              the logo: favicon, new tab icon and the start-up intro
     icons.ts              the UI's icons (a few Lucide icons copied in, ISC license)
-    assistant/            the assistant button and chat
+    fonts/                title fonts: Space Grotesk (headings) and Source Serif 4 (clock, intro tagline), OFL, declared in theme.css
+    assistant/            the assistant (an egg that cracks open, character.ts) and its chat
 build/icon.png, icon.ico  app icons (rendered from logo.svg: 1024 px PNG; ICO with 16–256 px for Windows)
 test/app.test.cjs         end-to-end tests
 ```
@@ -95,7 +98,9 @@ These are not negotiable:
 
 - **Ad and tracker blocking** (`blocker.ts`) uses Ghostery's open-source engine with EasyList, EasyPrivacy and uBlock Origin's lists. Lists are cached in `blocklists.bin` and refreshed when older than a week. Electron allows only one `webRequest` listener per event, so `blocker.ts` owns them for the browsing session: it runs the HTTPS upgrade first, then the blocker.
 - **HTTPS-first** (`https.ts`): page loads over `http://` are redirected to `https://` (except IP addresses, local names and non-default ports). If that fails, or the site redirects back to http, the tab shows a warning page; its "Continue anyway" link allows that site over http until Raven restarts.
-- **Cookie banners** (`src/preload/consent/`): known consent platforms in `rules.ts`, plus a generic matcher that looks for "reject" buttons in several languages. It runs in iframes too.
+- **Cookie banners** (`src/preload/consent/`): known consent platforms in `rules.ts`, plus a generic matcher that looks for "reject" buttons in several languages. It runs in iframes too. Once rejected, sites stop showing the banner, so `consentLog.ts` remembers where and when Raven rejected one (hostnames and dates only; follows the history setting and is cleared with it).
+- **The shield** in the toolbar counts what was blocked on the page (ads/trackers plus the cookie banner, also one rejected on an earlier visit). Clicking it opens a native menu (`showShieldMenu` in `commands.ts`) with the details, the blocked sites, and per-site switches that edit the allowlists in Settings.
+- **The privacy report** (hub → Privacy report) lists, per site, what was blocked and where it was going: `blockLog.ts` groups blocked requests by registrable domain (with `tldts`) and keeps the request type and one example address without its query string. The cookie rejecter reports which consent platform it rejected; the main process only accepts names from `CMP_RULES`, since the message comes from a web page. Both logs follow the history setting and are cleared with it.
 - **Google sign-in** needs a clean user agent (no "Electron") and a Firefox one on accounts.google.com (`userAgent.ts`).
 - **Passwords** are encrypted with the OS keychain and refused when Linux has none (`basic_text`). Outside KDE, Raven asks Chromium for the Secret Service (`index.ts`), because on desktops it doesn't recognize (Hyprland, Sway…) it would silently fall back to no encryption.
 

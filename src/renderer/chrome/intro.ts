@@ -1,12 +1,13 @@
 // The logo animation when Raven opens: the ring draws in, the raven fills it,
-// the eye opens, and everything fades into the browser (just a fade with
-// "reduced motion" on). About 1.3 s; the first page keeps loading underneath.
-// Click or press a key to skip it.
+// the eye opens, the tagline appears, and everything fades into the browser
+// (just a fade with "reduced motion" on). About 1.7 s; the first page keeps
+// loading underneath. Click or press a key to skip it.
 import logoSvg from '../logo.svg?raw'
 import { $, raven } from './dom'
 
 const intro = $('intro')
-const PLAY_MS = 1000
+// Long enough to read the tagline.
+const PLAY_MS = 1400
 const FADE_MS = 350
 
 // The page view sits on top of this document: keep it hidden until the intro is gone.
@@ -29,7 +30,7 @@ export function playIntro(enabled: boolean): void {
     void raven.chrome.setPanelOpen(false)
     return
   }
-  intro.innerHTML = logoSvg
+  intro.innerHTML = `${logoSvg}<p class="tagline">Your very own browser</p>`
   intro.classList.add('play')
   setTimeout(finish, PLAY_MS)
   intro.addEventListener('pointerdown', finish)

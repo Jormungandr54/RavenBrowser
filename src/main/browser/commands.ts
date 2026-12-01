@@ -106,6 +106,7 @@ export function showMainMenu(ctx: Ctx): void {
     { label: 'New tab', accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
     { label: 'Reopen closed tab', accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
     { type: 'separator' },
+    { label: 'Privacy report', click: () => sendChromeCommand(ctx, 'privacy') },
     { label: 'History', accelerator: process.platform === 'darwin' ? 'Cmd+Y' : 'Ctrl+H', click: () => sendChromeCommand(ctx, 'history') },
     { label: 'Downloads', accelerator: `${mod}+J`, click: () => sendChromeCommand(ctx, 'downloads') },
     { label: 'Passwords', click: () => sendChromeCommand(ctx, 'passwords') },
@@ -125,6 +126,85 @@ export function showMainMenu(ctx: Ctx): void {
     { label: 'Developer tools', accelerator: 'F12', click: () => id !== null && ctx.tabs.toggleDevTools(id) },
     { label: 'Call Raven', accelerator: `${mod}+Shift+A`, click: () => ctx.assistant.toggle() }
   ]).popup({ window: ctx.win })
+}
+
+/**
+ * The shield's menu: what Raven blocked on this page, whether it rejected the
+ * cookie banner (now or on an earlier visit), and per-site switches.
+ */
+export function showShieldMenu(ctx: Ctx, x: number, y: number): void {
+  const id = ctx.tabs.activeTabId()
+  const tab = ctx.tabs.activeInfo()
+  if (id === null || !tab || tab.isNewTab || !/^https?:/i.test(tab.url)) return
+  const host = new URL(tab.url).hostname.replace(/^www\./, '')
+  const settings = settingsStore().get()
+  const listed = (list: string[]): boolean => list.some((h) => host === h || host.endsWith(`.${h}`))
+  const blockingHere = settings.privacy.blockTrackers && !listed(settings.privacy.blockerAllowlist)
+  const rejectingHere = settings.cookieRejection.enabled && !listed(settings.cookieRejection.allowlist)
+  const reload = (): void => ctx.tabs.get(id)?.webContents.reload()
+  const date = (t: number): string =>
+    new Date(t).toDateString() === new Date().toDateString()
+      ? 'earlier today'
+      : `on ${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}`
+
+  const blocked = ctx.tabs.blockedHosts(id)
+  const items: MenuItemConstructorOptions[] = [
+    { label: host, enabled: false },
+    { type: 'separator' },
+    {
+      label: !blockingHere
+        ? 'Ads and trackers are allowed on this site'
+        : tab.trackersBlocked
+          ? `${tab.trackersBlocked} ads and trackers blocked`
+          : 'No ads or trackers found on this page',
+      enabled: false
+    }
+  ]
+  if (blocked.length)
+    items.push({
+      label: 'Blocked sites',
+      submenu: blocked.slice(0, 15).map(([h, n]) => ({ label: `${h}  (${n})`, enabled: false }))
+    })
+  items.push({
+    label: !rejectingHere
+      ? 'Cookie banners are left alone on this site'
+      : tab.bannersRejected
+        ? 'Cookie banner rejected on this page'
+        : tab.bannerRejectedAt
+          ? `Cookie banner rejected ${date(tab.bannerRejectedAt)}; the site remembers it`
+          : 'No cookie banner found on this page',
+    enabled: false
+  })
+  // Switching a site off adds it to the matching "leave alone" list in Settings; switching it on removes it.
+  const toggle = (key: 'privacy' | 'cookieRejection', on: boolean): void => {
+    const s = settingsStore().get()
+    const list = key === 'privacy' ? s.privacy.blockerAllowlist : s.cookieRejection.allowlist
+    const next = on ? list.filter((h) => !(host === h || host.endsWith(`.${h}`))) : [...list, host]
+    if (key === 'privacy') settingsStore().update({ privacy: { ...s.privacy, blockerAllowlist: next } })
+    else settingsStore().update({ cookieRejection: { ...s.cookieRejection, allowlist: next } })
+    reload()
+  }
+  items.push(
+    { type: 'separator' },
+    {
+      label: 'Block ads and trackers on this site',
+      type: 'checkbox',
+      checked: blockingHere,
+      enabled: settings.privacy.blockTrackers,
+      click: (item) => toggle('privacy', item.checked)
+    },
+    {
+      label: 'Reject cookie banners on this site',
+      type: 'checkbox',
+      checked: rejectingHere,
+      enabled: settings.cookieRejection.enabled,
+      click: (item) => toggle('cookieRejection', item.checked)
+    },
+    { type: 'separator' },
+    { label: 'See full privacy report…', click: () => sendChromeCommand(ctx, 'privacy') },
+    { label: 'Privacy settings…', click: () => sendChromeCommand(ctx, 'settings') }
+  )
+  Menu.buildFromTemplate(items).popup({ window: ctx.win, x: Math.round(x), y: Math.round(y) })
 }
 
 /** Right-click menu for web pages, like Chrome/Firefox. */

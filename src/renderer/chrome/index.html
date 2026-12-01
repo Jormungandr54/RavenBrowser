@@ -30,7 +30,7 @@
         <button id="star" class="icon" data-icon="star" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites"></button>
         <button id="downloads-btn" class="icon" title="Downloads (Ctrl+J)" aria-label="Downloads" hidden><span class="ring"></span><span class="arrow" data-icon="download"></span></button>
         <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
-        <span id="shield" data-icon="shield" data-icon-size="15" title="Ads, trackers and cookie banners blocked on this page"><b id="shield-count">0</b></span>
+        <button id="shield" type="button" data-icon="shield" data-icon-size="15" title="Privacy protection on this page" aria-label="Privacy protection on this page"><b id="shield-count">0</b></button>
         <button id="settings-btn" class="icon" data-icon="settings" title="Settings (Ctrl+,)" aria-label="Settings"></button>
         <button id="menu" class="icon" data-icon="menu" title="Menu" aria-label="Menu"></button>
       </nav>
@@ -103,6 +103,7 @@
       <aside class="hub-nav">
         <button data-section="settings" data-icon="settings">Settings</button>
         <button data-section="history" data-icon="history">History</button>
+        <button data-section="privacy" data-icon="shield">Privacy report</button>
         <button data-section="downloads" data-icon="download">Downloads</button>
         <button data-section="passwords" data-icon="key">Passwords</button>
         <button data-section="accounts" data-icon="user">Accounts</button>
@@ -216,6 +217,15 @@
           <p class="muted">Pages you visited, kept only on this computer. <button id="clear-all-history" class="link" type="button">Clear all history</button></p>
           <input id="history-search" type="search" placeholder="Search history" autocomplete="off" />
           <div id="history-list"></div>
+        </div>
+
+        <!-- Privacy report -->
+        <div class="panel" data-panel="privacy" hidden>
+          <h1>Privacy report</h1>
+          <p class="muted">What Raven blocked for you, site by site, and where it was trying to go. Kept only on this computer and cleared with your history. <button id="clear-privacy" class="link" type="button">Clear report</button></p>
+          <div id="privacy-summary" class="summary"></div>
+          <input id="privacy-search" type="search" placeholder="Search sites or trackers" autocomplete="off" />
+          <div id="privacy-list"></div>
         </div>
 
         <!-- Downloads -->

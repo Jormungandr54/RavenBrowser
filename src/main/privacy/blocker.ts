@@ -22,10 +22,10 @@ const REFRESH_AFTER_MS = 7 * 24 * 60 * 60 * 1000
 let blocker: ElectronBlocker | undefined
 let ses: Session | undefined
 
-/** Told about every blocked request, with the tab (WebContents) it came from. */
-let onBlocked: (webContentsId: number) => void = () => {}
+/** Told about every blocked request: the tab (WebContents) it came from, the blocked URL and its resource type. */
+let onBlocked: (webContentsId: number, url: string, type: string) => void = () => {}
 
-export function setBlockedListener(fn: (webContentsId: number) => void): void {
+export function setBlockedListener(fn: (webContentsId: number, url: string, type: string) => void): void {
   onBlocked = fn
 }
 
@@ -53,7 +53,7 @@ function installHandlers(s: Session): void {
     if (upgrade) return callback(upgrade)
     if (!blocker || !enabled() || allowlisted(details.webContentsId)) return callback({})
     blocker.onBeforeRequest(details, (response) => {
-      if ((response.cancel || response.redirectURL) && details.webContentsId !== undefined) onBlocked(details.webContentsId)
+      if ((response.cancel || response.redirectURL) && details.webContentsId !== undefined) onBlocked(details.webContentsId, details.url, details.resourceType)
       callback(response)
     })
   })
@@ -75,8 +75,31 @@ function sync(): void {
 
 function use(next: ElectronBlocker): void {
   if (blocker && ses && blocker.isBlockingEnabled(ses)) blocker.disableBlockingInSession(ses)
+  quietScriptlets(next)
   blocker = next
   sync()
+}
+
+/**
+ * The engine injects small clean-up scripts into pages and doesn't handle the
+ * error when a page closes or navigates mid-injection, which floods the log
+ * with unhandled rejections. Hand it a sender whose executeJavaScript catches.
+ */
+function quietScriptlets(engine: ElectronBlocker): void {
+  const original = engine.onInjectCosmeticFilters
+  engine.onInjectCosmeticFilters = (event, ...rest) => {
+    const sender = event.sender
+    const quiet = new Proxy(sender, {
+      get: (target, prop) => {
+        if (prop === 'executeJavaScript')
+          return (code: string, userGesture?: boolean) => target.executeJavaScript(code, userGesture).catch(() => undefined)
+        const value = Reflect.get(target, prop)
+        // Native methods must run on the real WebContents, not the proxy.
+        return typeof value === 'function' ? value.bind(target) : value
+      }
+    })
+    return original(new Proxy(event, { get: (t, p) => (p === 'sender' ? quiet : Reflect.get(t, p)) }), ...rest)
+  }
 }
 
 async function download(): Promise<ElectronBlocker> {
