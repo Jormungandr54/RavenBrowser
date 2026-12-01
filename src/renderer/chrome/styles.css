@@ -19,6 +19,8 @@ body { overflow: hidden; user-select: none; }
 .tab.loading .dot { background: var(--accent); animation: pulse 1s infinite alternate; }
 .tab .title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .tab .close { width: 20px; height: 20px; font-size: 11px; }
+.tab.asleep:not(.active) img, .tab.asleep:not(.active) .dot { opacity: 0.45; filter: grayscale(1); }
+.tab.asleep:not(.active) .title { opacity: 0.6; }
 @keyframes pulse { to { opacity: 0.3; } }
 
 #toolbar { height: 45px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--surface); }

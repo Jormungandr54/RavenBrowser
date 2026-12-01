@@ -6,12 +6,15 @@ import type { ElectronChromeExtensions } from 'electron-chrome-extensions'
 import { setupChromeExtensions } from './extensions/chromeApi'
 import { ExtensionManager } from './extensions/manager'
 import { registerIpc } from './ipc'
-import { loadUiPage, preloadPath } from './paths'
+import { handleUiScheme, loadUiPage, preloadPath, registerUiScheme } from './paths'
+import { setBlockedListener } from './privacy/blocker'
 import { browsingSession, hardenSession } from './privacy/session'
 import { settingsStore } from './settings/store'
 
 // One window per app instance; a second launch focuses the existing one.
 if (!app.requestSingleInstanceLock()) app.quit()
+
+registerUiScheme()
 
 // Chromium only uses the Linux keychain on desktops it recognizes (GNOME, KDE,
 // XFCE…). On others, like Hyprland or Sway, it silently falls back to a fixed
@@ -113,9 +116,11 @@ function createWindow(): void {
 }
 
 app.whenReady().then(async () => {
+  handleUiScheme()
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
   applyTheme()
   settingsStore().onChange(applyTheme)
+  setBlockedListener((webContentsId) => current?.tabs.recordTrackerBlocked(webContentsId))
   hardenSession(browsingSession())
   // Extensions must be loaded before pages open so their scripts run on them.
   chromeExtensions = setupChromeExtensions(browsingSession(), () => current)

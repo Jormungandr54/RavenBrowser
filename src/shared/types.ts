@@ -69,6 +69,17 @@ export interface Settings {
     sendGPC: boolean
     /** Remember visited pages (shown under "Recent" on the start page). Stored only on this computer. */
     history: boolean
+    /** Block ads and trackers (filter lists, refreshed weekly). */
+    blockTrackers: boolean
+    /** Hostnames where ads and trackers are not blocked. */
+    blockerAllowlist: string[]
+    /** Load sites over HTTPS, and warn before falling back to an insecure connection. */
+    httpsOnly: boolean
+  }
+  performance: {
+    /** Unload tabs you haven't looked at for a while; they reload when you come back. */
+    sleepTabs: boolean
+    sleepAfterMinutes: number
   }
   /** The start page's work area. */
   workspace: {
@@ -112,7 +123,8 @@ export const DEFAULT_SETTINGS: Settings = {
     { title: 'DuckDuckGo', url: 'https://duckduckgo.com/' }
   ],
   cookieRejection: { enabled: true, allowlist: [] },
-  privacy: { sendGPC: true, history: true },
+  privacy: { sendGPC: true, history: true, blockTrackers: true, blockerAllowlist: [], httpsOnly: true },
+  performance: { sleepTabs: true, sleepAfterMinutes: 15 },
   workspace: { tasks: [], notes: '' },
   ai: {
     enabled: true,
@@ -140,6 +152,12 @@ export interface TabInfo {
   canGoForward: boolean
   favicon?: string
   bannersRejected: number
+  /** Ads and trackers blocked on the current page. */
+  trackersBlocked: number
+  /** Unloaded to save memory; it reloads when activated. */
+  asleep: boolean
+  /** Showing Raven's "no secure connection" warning instead of the site. */
+  insecureWarning: boolean
   /** Zoom as a percentage (100 = normal). */
   zoom: number
 }

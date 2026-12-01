@@ -29,7 +29,7 @@
         <button id="star" class="icon" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites">&#9734;</button>
         <button id="downloads-btn" class="icon" title="Downloads (Ctrl+J)" aria-label="Downloads" hidden><span class="ring"></span><span class="arrow">&#8595;</span></button>
         <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
-        <span id="shield" title="Cookie banners rejected on this page">🛡 <b id="shield-count">0</b></span>
+        <span id="shield" title="Ads, trackers and cookie banners blocked on this page">🛡 <b id="shield-count">0</b></span>
         <button id="menu" class="icon" title="Menu" aria-label="Menu">&#8942;</button>
       </nav>
       <div id="bookmarks" hidden></div>
@@ -129,6 +129,25 @@
           <label class="check"><input id="s-ask-download" type="checkbox" /> Ask where to save each download</label>
           <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
           <label class="check"><input id="s-history" type="checkbox" /> Remember visited pages (only on this computer)</label>
+
+          <h2>Security</h2>
+          <label class="check"><input id="s-https-only" type="checkbox" /> Always use secure connections (HTTPS), and warn before opening a site without one</label>
+          <label class="check"><input id="s-block-trackers" type="checkbox" /> Block ads and trackers</label>
+          <label>Don't block ads on these sites (one per line)
+            <textarea id="s-blocker-allowlist" rows="3" placeholder="example.com"></textarea>
+          </label>
+
+          <h2>Performance</h2>
+          <label class="check"><input id="s-sleep-tabs" type="checkbox" /> Put tabs to sleep when you haven't used them for a while, to save memory</label>
+          <label>Sleep after
+            <select id="s-sleep-after">
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="120">2 hours</option>
+            </select>
+          </label>
 
           <h2>Cookie banners</h2>
           <label class="check"><input id="s-cookies" type="checkbox" /> Reject cookie banners automatically</label>

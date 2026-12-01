@@ -24,11 +24,16 @@ export function setupChromeExtensions(ses: Session, browser: () => Browser | und
       const id = b.tabs.create(details.url, { background: details.active === false })
       return [b.tabs.get(id)!.webContents, b.win]
     },
+    // Extensions name tabs by WebContents; Raven's tab ids are its own.
     selectTab(tab) {
-      browser()?.tabs.activate(tab.id)
+      const b = browser()
+      const id = b?.tabs.idOf(tab)
+      if (id !== undefined) b!.tabs.activate(id)
     },
     removeTab(tab) {
-      browser()?.tabs.close(tab.id)
+      const b = browser()
+      const id = b?.tabs.idOf(tab)
+      if (id !== undefined) b!.tabs.close(id)
     },
     async createWindow(details) {
       // Raven has one window: open the requested pages as tabs instead.

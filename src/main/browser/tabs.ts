@@ -9,17 +9,28 @@ import {
   type TabsState
 } from '@shared/types'
 import { preloadPath } from '../paths'
+import { allowInsecure, failedUpgrade, insecureWarningPage } from '../privacy/https'
 import { BROWSING_PARTITION } from '../privacy/session'
 import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
 import { history } from './history'
+import { canSleep, restoreFromSleep, saveForSleep, SLEEP_CHECK_MS, type SleepState } from './tabSleep'
 
 interface Tab {
+  /** Raven's own tab id. Stable for the tab's life; the WebContents behind it is replaced when it sleeps. */
+  id: number
   view: WebContentsView
   bannersRejected: number
+  trackersBlocked: number
   /** Showing Raven's new tab page (drawn by the chrome UI) instead of a site. */
   isNewTab: boolean
   favicon?: string
+  /** When the tab was last in front (ms since epoch). */
+  lastActive: number
+  /** Set while the tab is unloaded to save memory. */
+  sleep?: SleepState
+  /** The http URL we're warning about while the "no secure connection" page is shown. */
+  insecureUrl?: string
 }
 
 const ZOOM_STEPS = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400, 500]
@@ -73,6 +84,10 @@ export class TabManager {
   private saveTimer: ReturnType<typeof setTimeout> | undefined
   /** Stop saving the session once the window is closing (tabs are torn down then). */
   private closing = false
+  private broadcastTimer: ReturnType<typeof setTimeout> | undefined
+  private nextId = 1
+  /** WebContents id -> tab id, for events that only know the WebContents (page preload, blocker). */
+  private byContents = new Map<number, number>()
 
   /** Called after a tab is raised so overlays (the assistant) stay on top. */
   onTopViews: () => void = () => {}
@@ -91,6 +106,8 @@ export class TabManager {
       this.saveSession(true)
       this.closing = true
     })
+    const sleepTimer = setInterval(() => this.sleepIdleTabs(), SLEEP_CHECK_MS)
+    win.on('closed', () => clearInterval(sleepTimer))
   }
 
   get chromeHeight(): number {
@@ -106,23 +123,47 @@ export class TabManager {
     this.onTopViews()
   }
 
-  /** Reopen the tabs from a saved session; the active one loads first. */
+  /**
+   * Reopen the tabs from a saved session. Only the active one loads; the
+   * others wait asleep until you open them, so start-up stays fast and light.
+   */
   restore(saved: SavedSession): void {
-    const ids = saved.urls.map((url) => this.create(url, { background: true }))
+    const ids = saved.urls.map((url, i) => this.create(url, { background: true, lazy: i !== saved.active }))
     this.activate(ids[saved.active] ?? ids[0])
   }
 
-  /** Open a tab. No URL = the new tab page. */
-  create(url?: string, opts: { background?: boolean } = {}): number {
-    const view = new WebContentsView({ webPreferences: pageWebPreferences })
-    const wc = view.webContents
-    const id = wc.id
-    const tab: Tab = { view, bannersRejected: 0, isNewTab: !url }
+  /** Open a tab. No URL = the new tab page. `lazy` = don't load until activated. */
+  create(url?: string, opts: { background?: boolean; lazy?: boolean } = {}): number {
+    const id = this.nextId++
+    const tab = {
+      id,
+      bannersRejected: 0,
+      trackersBlocked: 0,
+      isNewTab: !url,
+      lastActive: Date.now()
+    } as Tab
+    if (url && opts.lazy) tab.sleep = { url, title: hostOf(url) }
     this.tabs.set(id, tab)
     const activeIdx = this.activeId === null ? -1 : this.order.indexOf(this.activeId)
     // Like Chrome: tabs opened from a page go right after the current one.
     if (url && activeIdx >= 0) this.order.splice(activeIdx + 1, 0, id)
     else this.order.push(id)
+
+    this.attachView(tab)
+    if (url && !tab.sleep) void tab.view.webContents.loadURL(url)
+    if (!opts.background) this.activate(id)
+    else this.broadcast()
+    return id
+  }
+
+  /** Give the tab a fresh web view (new tabs, and tabs going to sleep) and listen to it. */
+  private attachView(tab: Tab): void {
+    const view = new WebContentsView({ webPreferences: pageWebPreferences })
+    const wc = view.webContents
+    const id = tab.id
+    tab.view = view
+    this.byContents.set(wc.id, id)
+    wc.once('destroyed', () => this.byContents.delete(wc.id))
 
     const push = (): void => this.broadcast()
     wc.on('page-title-updated', (_e, title) => {
@@ -133,6 +174,8 @@ export class TabManager {
     wc.on('did-stop-loading', push)
     wc.on('did-navigate', (_e, navUrl) => {
       tab.bannersRejected = 0
+      tab.trackersBlocked = 0
+      if (!navUrl.startsWith('data:')) tab.insecureUrl = undefined
       if (navUrl !== 'about:blank') this.setNewTab(tab, false)
       history().visit(navUrl, wc.getTitle())
       push()
@@ -150,15 +193,46 @@ export class TabManager {
           matches: result.matches
         })
     })
+    // HTTPS-first: if the secure version of a site fails, explain and let the user decide.
+    wc.on('did-fail-load', (_e, errorCode, _desc, failedUrl, isMainFrame) => {
+      if (!isMainFrame) return
+      const httpUrl = failedUpgrade(failedUrl, errorCode)
+      if (!httpUrl) return
+      tab.insecureUrl = httpUrl
+      void wc.loadURL(insecureWarningPage(httpUrl))
+      push()
+    })
+    wc.on('will-navigate', (details) => {
+      // "Continue anyway" on the warning page links to the http URL itself.
+      if (tab.insecureUrl && details.url === tab.insecureUrl) allowInsecure(details.url)
+    })
     this.handleWindowOpen(wc)
     applyGoogleSignInFix(wc)
     this.onNewContents(wc)
-    this.tabEvents.created?.(wc)
+    // The extension system marks every tab it learns about as active and asks
+    // us to select it. Ignore that, or background tabs would jump to the front
+    // (and restored tabs would all load); then tell it which tab really is active.
+    this.ignoringSelect(() => {
+      this.tabEvents.created?.(wc)
+      const active = this.activeId === null ? undefined : this.tabs.get(this.activeId)
+      if (active && active !== tab) this.tabEvents.activated?.(active.view.webContents)
+    })
+  }
 
-    if (url) void wc.loadURL(url)
-    if (!opts.background) this.activate(id)
-    else this.broadcast()
-    return id
+  /** The tab showing this WebContents, if it is one of ours. */
+  idOf(wc: WebContents | number): number | undefined {
+    return this.byContents.get(typeof wc === 'number' ? wc : wc.id)
+  }
+
+  private selectBlocked = false
+
+  private ignoringSelect(fn: () => void): void {
+    this.selectBlocked = true
+    try {
+      fn()
+    } finally {
+      this.selectBlocked = false
+    }
   }
 
   /** Popups (e.g. "Sign in with Google") keep their link to the opener; links open as tabs. */
@@ -199,7 +273,7 @@ export class TabManager {
     const idx = this.order.indexOf(id)
     if (idx >= 0) this.order.splice(idx, 1)
 
-    const url = tab.view.webContents.getURL()
+    const url = this.tabUrl(tab)
     if (!tab.isNewTab && url) this.closed.push(url)
     if (this.closed.length > 25) this.closed.shift()
     this.win.contentView.removeChildView(tab.view)
@@ -221,12 +295,18 @@ export class TabManager {
 
   activate(id: number): void {
     const tab = this.tabs.get(id)
-    if (!tab) return
+    if (!tab || this.selectBlocked) return
     if (this.activeId !== null && this.activeId !== id) {
-      this.tabs.get(this.activeId)?.view.setVisible(false)
-      this.tabs.get(this.activeId)?.view.webContents.stopFindInPage('clearSelection')
+      const previous = this.tabs.get(this.activeId)
+      if (previous) {
+        previous.lastActive = Date.now()
+        previous.view.setVisible(false)
+        previous.view.webContents.stopFindInPage('clearSelection')
+      }
     }
     this.activeId = id
+    tab.lastActive = Date.now()
+    if (tab.sleep) this.wake(tab)
     // (Re)adding moves the view to the top; overlays are re-raised after.
     this.win.contentView.addChildView(tab.view)
     this.updateVisibility()
@@ -253,6 +333,7 @@ export class TabManager {
   navigate(id: number, input: string): void {
     const tab = this.tabs.get(id)
     if (!tab) return
+    tab.sleep = undefined
     this.setNewTab(tab, false)
     void tab.view.webContents.loadURL(toUrl(input))
   }
@@ -351,27 +432,93 @@ export class TabManager {
   }
 
   recordBannerRejected(webContentsId: number): void {
-    const tab = this.tabs.get(webContentsId)
+    const tab = this.tabs.get(this.idOf(webContentsId) ?? -1)
     if (!tab) return
     tab.bannersRejected++
     this.broadcast()
+  }
+
+  /** An ad or tracker was blocked in this tab. Pages block dozens at once, so updates are batched. */
+  recordTrackerBlocked(webContentsId: number): void {
+    const tab = this.tabs.get(this.idOf(webContentsId) ?? -1)
+    if (!tab) return
+    tab.trackersBlocked++
+    this.broadcastTimer ??= setTimeout(() => {
+      this.broadcastTimer = undefined
+      this.broadcast()
+    }, 300)
+  }
+
+  /** Put background tabs to sleep that nobody has looked at for a while (see tabSleep.ts). */
+  private sleepIdleTabs(): void {
+    const { sleepTabs, sleepAfterMinutes } = settingsStore().get().performance
+    if (!sleepTabs || this.closing) return
+    const cutoff = Date.now() - Math.max(1, sleepAfterMinutes) * 60_000
+    for (const [id, tab] of this.tabs) {
+      if (id === this.activeId || tab.sleep || tab.isNewTab || tab.lastActive > cutoff) continue
+      if (canSleep(tab.view.webContents)) void this.putToSleep(id, tab)
+    }
+  }
+
+  private async putToSleep(id: number, tab: Tab): Promise<void> {
+    const wc = tab.view.webContents
+    const saved = await saveForSleep(wc, wc.getTitle() || hostOf(wc.getURL()), tab.favicon)
+    // The user may have switched to this tab meanwhile.
+    if (id === this.activeId || tab.sleep || wc.isDestroyed() || this.closing) return
+    tab.sleep = saved
+    // Swap in a fresh, empty view and close the old one: its renderer process
+    // and all the page's memory go away. History is restored into the new one on wake.
+    const old = tab.view
+    this.attachView(tab)
+    // Forget the old view first: the extension system answers "closed" by asking to close that tab.
+    this.byContents.delete(old.webContents.id)
+    this.win.contentView.removeChildView(old)
+    this.tabEvents.closed?.(old.webContents)
+    if (!old.webContents.isDestroyed()) old.webContents.close()
+    this.broadcast()
+  }
+
+  private wake(tab: Tab): void {
+    const sleep = tab.sleep
+    if (!sleep) return
+    tab.sleep = undefined
+    tab.favicon = sleep.favicon
+    restoreFromSleep(tab.view.webContents, sleep)
+  }
+
+  /** The tab's real address, also while it sleeps or shows the HTTPS warning. */
+  private tabUrl(tab: Tab): string {
+    if (tab.sleep) return tab.sleep.url
+    if (tab.insecureUrl) return tab.insecureUrl
+    return tab.view.webContents.isDestroyed() ? '' : tab.view.webContents.getURL()
   }
 
   state(): TabsState {
     const tabs: TabInfo[] = this.order.map((id) => {
       const tab = this.tabs.get(id)!
       const wc = tab.view.webContents
-      const url = wc.getURL()
+      const url = this.tabUrl(tab)
+      const sleep = tab.sleep
+      const title = sleep
+        ? sleep.title
+        : tab.insecureUrl
+          ? `Not secure: ${hostOf(tab.insecureUrl)}`
+          : wc.getTitle() || url || 'Loading…'
       return {
         id,
-        title: tab.isNewTab ? 'New tab' : wc.getTitle() || url || 'Loading…',
+        title: tab.isNewTab ? 'New tab' : title,
         url: tab.isNewTab ? '' : url,
         isNewTab: tab.isNewTab,
-        loading: wc.isLoading(),
-        canGoBack: wc.navigationHistory.canGoBack(),
-        canGoForward: wc.navigationHistory.canGoForward(),
-        favicon: tab.isNewTab ? undefined : tab.favicon,
+        loading: !sleep && wc.isLoading(),
+        canGoBack: sleep ? (sleep.index ?? 0) > 0 : wc.navigationHistory.canGoBack(),
+        canGoForward: sleep
+          ? (sleep.index ?? 0) < (sleep.entries?.length ?? 1) - 1
+          : wc.navigationHistory.canGoForward(),
+        favicon: tab.isNewTab ? undefined : (sleep?.favicon ?? tab.favicon),
         bannersRejected: tab.bannersRejected,
+        trackersBlocked: tab.trackersBlocked,
+        asleep: !!sleep,
+        insecureWarning: !!tab.insecureUrl,
         zoom: Math.round(wc.getZoomFactor() * 100)
       }
     })
@@ -424,7 +571,7 @@ export class TabManager {
       const urls: string[] = []
       let active = 0
       for (const tab of tabs) {
-        const url = tab.view.webContents.isDestroyed() ? '' : tab.view.webContents.getURL()
+        const url = this.tabUrl(tab)
         if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
         if (this.order[tabs.indexOf(tab)] === this.activeId) active = urls.length
         urls.push(url)
@@ -439,6 +586,14 @@ export class TabManager {
     }
     if (now) write()
     else this.saveTimer = setTimeout(write, 1000)
+  }
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname || url
+  } catch {
+    return url
   }
 }
 

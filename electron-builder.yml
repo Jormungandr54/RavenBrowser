@@ -22,3 +22,14 @@ mac:
   category: public.app-category.productivity
   # Unsigned for now; signing/notarization needs an Apple Developer account.
   identity: null
+# Electron Fuses: switch off features an attacker could use to run code
+# through Raven's binary, and check the app archive hasn't been tampered with.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableCookieEncryption: true
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  loadBrowserProcessSpecificV8Snapshot: false
+  grantFileProtocolExtraPrivileges: false

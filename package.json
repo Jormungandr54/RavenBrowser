@@ -13,10 +13,12 @@
     "dist": "npm run build && electron-builder --publish never",
     "dist:win": "npm run build && electron-builder --win --publish never",
     "dist:linux": "npm run build && electron-builder --linux --publish never",
-    "dist:mac": "npm run build && electron-builder --mac --publish never"
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "test": "electron-vite build && electron test/app.test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@ghostery/adblocker-electron": "^2.20.3",
     "electron-chrome-extensions": "^4.10.0"
   },
   "devDependencies": {

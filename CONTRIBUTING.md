@@ -1,0 +1,121 @@
+# Contributing to RavenBrowser
+
+Thanks for helping! This page explains how Raven is built, so you can find your way around the code.
+
+## Getting started
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```bash
+npm install
+npm run dev        # run with hot reload (restarts when main-process code changes)
+npm run typecheck  # run after every change
+npm test           # end-to-end tests (~3 min, uses a throwaway profile)
+npm run build      # production build into out/
+npm run dist       # installers for your OS into dist/
+```
+
+## How Raven works
+
+Raven is an [Electron](https://www.electronjs.org) app: Chromium draws the web pages, and everything around them (tabs, toolbar, settings, privacy features, the assistant) is Raven's own TypeScript. There are three kinds of code:
+
+| Where | Runs in | What it does |
+|---|---|---|
+| `src/main/` | the main process (Node.js) | windows, tabs, settings, privacy, AI requests |
+| `src/preload/` | small scripts injected into pages | the bridge between pages/UI and the main process |
+| `src/renderer/` | Raven's own pages (HTML/CSS/TS) | the tab strip, toolbar, start page, settings, assistant chat |
+
+`src/shared/types.ts` holds the types, default settings and IPC channel names used by all three.
+
+```
+src/
+  main/
+    index.ts              start-up, the window
+    paths.ts              where files are; serves Raven's UI from raven-ui://
+    ipc.ts                messages from Raven's UI to the main process
+    assistant.ts          the transparent overlay the assistant lives in
+    browser/
+      tabs.ts             tabs (one WebContentsView each), session restore
+      tabSleep.ts         unloading idle tabs and bringing them back
+      commands.ts         keyboard shortcuts and the right-click menu
+      downloads.ts, history.ts, accounts.ts
+    privacy/
+      session.ts          permissions, privacy headers
+      blocker.ts          ad and tracker blocking
+      https.ts            HTTPS-first and its warning page
+      userAgent.ts        a clean user agent (needed for Google sign-in)
+    passwords/            saved logins, encrypted with the OS keychain
+    extensions/           Chrome extensions (install, load, chrome.* APIs)
+    ai/                   AI providers and the tools the assistant uses in the browser
+    settings/store.ts     settings file and encrypted API keys
+  preload/
+    ui.ts                 `window.raven`, the only API Raven's UI has
+    page.ts               runs in every website and frame: cookie banners, password helper
+    passwords.ts          fill saved logins, offer to save new ones
+    consent/              cookie-banner rules and the rejection engine
+  renderer/
+    chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, dom.ts (helpers)
+    assistant/            the assistant button and chat
+test/app.test.cjs         end-to-end tests
+```
+
+### Security model
+
+- **Websites are sandboxed.** Each tab is a `WebContentsView` with `sandbox`, `contextIsolation` and no Node.js (`pageWebPreferences` in `tabs.ts`). The only script Raven adds to pages is `src/preload/page.ts`.
+- **Preloads are sandboxed too**, so each one is bundled into a single file (`isolatedEntries` in `electron.vite.config.ts`). Don't import Node modules in them.
+- **Raven's UI talks to the main process only through `window.raven`** (`src/preload/ui.ts`). Every channel name is in `IPC` in `src/shared/types.ts`, and the main process checks that the sender is Raven's own UI.
+- **Messages from web pages are never trusted.** For example, the password channels take the site from the sending frame (`event.senderFrame`), never from the message, and a password is only sent to a page after the user picks it.
+- **Packaged builds are hardened with Electron fuses** (`electron-builder.yml`): no "run as Node", no `NODE_OPTIONS` or `--inspect`, encrypted cookies, a verified app archive. Because `file://` gets no extra privileges, Raven's UI is served from `raven-ui://app/` (`paths.ts`).
+
+### Privacy rules
+
+These are not negotiable:
+
+- No telemetry, analytics or crash reporting to any server.
+- API keys and passwords are stored only through Electron's `safeStorage` (the OS keychain), never in plain text.
+- The cookie-banner rejecter only ever clicks *reject* or *necessary only*, never *accept*.
+- Requests to an AI provider only happen when the user sends a chat message.
+- The only background network traffic is downloading the public ad-block filter lists (about once a week) and Chrome extensions the user installs.
+
+### Tabs
+
+- The page view sits under the toolbar. The toolbar's height changes when bars appear (favorites, "save password?"), so the UI measures itself and reports it (`IPC.chromeHeight` → `TabManager.setChromeHeight`). Anything drawn over a page needs its own view (like the assistant overlay) or must be a bar inside `#chrome`.
+- The new tab page is drawn by the UI (`#newtab`) while the tab's web view is hidden (`Tab.isNewTab`).
+- **Tab ids are Raven's own** (`Tab.id`), not WebContents ids, because a tab's WebContents is replaced when it sleeps. To go from a WebContents to a tab (page preload, blocker, extensions), use `TabManager.idOf(wc)`.
+- **Sleeping** (`tabSleep.ts`): every minute, background tabs idle longer than the setting are unloaded. Raven saves their history and scroll position, swaps in a fresh, empty WebContents (so the old renderer process exits) and restores everything when the tab is opened. Electron can only restore history into a WebContents that has never loaded a page, which is why it is replaced. Tabs playing sound or with DevTools open never sleep.
+- **Session restore** (`session.json`) creates the tabs that aren't in front already asleep, so only one page loads at start-up.
+- The extension library marks every new tab as active and asks Raven to select it; `TabManager.create` ignores that (`ignoringSelect`) so background tabs stay in the background.
+
+### Privacy features
+
+- **Ad and tracker blocking** (`blocker.ts`) uses Ghostery's open-source engine with EasyList, EasyPrivacy and uBlock Origin's lists. Lists are cached in `blocklists.bin` and refreshed when older than a week. Electron allows only one `webRequest` listener per event, so `blocker.ts` owns them for the browsing session: it runs the HTTPS upgrade first, then the blocker.
+- **HTTPS-first** (`https.ts`): page loads over `http://` are redirected to `https://` (except IP addresses, local names and non-default ports). If that fails, or the site redirects back to http, the tab shows a warning page; its "Continue anyway" link allows that site over http until Raven restarts.
+- **Cookie banners** (`src/preload/consent/`): known consent platforms in `rules.ts`, plus a generic matcher that looks for "reject" buttons in several languages. It runs in iframes too.
+- **Google sign-in** needs a clean user agent (no "Electron") and a Firefox one on accounts.google.com (`userAgent.ts`).
+- **Passwords** are encrypted with the OS keychain and refused when Linux has none (`basic_text`). Outside KDE, Raven asks Chromium for the Secret Service (`index.ts`), because on desktops it doesn't recognize (Hyprland, Sway…) it would silently fall back to no encryption.
+
+### The assistant
+
+- AI providers implement `AIProvider` (`src/main/ai/provider.ts`) and are listed in `src/main/ai/index.ts`; they then show up in Settings. Today: Claude (`@anthropic-ai/sdk`), DeepSeek and Gemini (plain `fetch` with streaming).
+- The assistant acts in the browser with the tools in `src/main/ai/browserTools.ts` (open, read, click, type, scroll; also inside iframes). Every tool validates its input, page text is treated as untrusted, and risky actions need the user's confirmation in the chat.
+- Tokens cost money, so: the system prompt never changes between turns (page details go in the user message), past messages stay byte-identical so prompt caching works, and page text is only sent when the user turns on 📄.
+
+## Adding things
+
+- **A setting:** add it to `Settings` and `DEFAULT_SETTINGS` in `src/shared/types.ts` (old settings files are merged with the defaults), a field in `src/renderer/chrome/index.html`, and a line in `src/renderer/chrome/settings.ts`.
+- **An AI provider:** implement `AIProvider` and add it to the list in `src/main/ai/index.ts`.
+- **A cookie-banner rule:** add an entry to `CMP_RULES` in `src/preload/consent/rules.ts` (selectors for the banner and its reject button), or words to `REJECT_WORDS` for the generic matcher. Rules must only ever click reject.
+- **A keyboard shortcut:** in `src/main/browser/commands.ts`. Shortcuts are handled in the main process (`before-input-event`) so they work while a web page has focus.
+
+## Testing
+
+`npm test` builds Raven and runs `test/app.test.cjs`: it starts the real app with a throwaway profile and checks session restore, tab sleeping, HTTPS-first and ad blocking. Your own Raven profile is never touched. Some checks need an internet connection.
+
+Packaged builds (`dist/`) always use the real profile (`%APPDATA%\RavenBrowser` on Windows, `~/.config/RavenBrowser` on Linux), because the app name comes from `package.json`. Back that folder up before running one.
+
+## Style
+
+- Code, comments and commit messages in English.
+- Comments explain *why*, not *what*.
+- Keep it small: Raven aims to stay light, so prefer a few clear files over many tiny ones, and avoid new dependencies unless they save a lot of work.
+- The UI is clean and minimal; no mascots or busy animations.
