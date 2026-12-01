@@ -1,5 +1,6 @@
 import { type AssistantMode, assistantShortcut, type Settings, type TokenUsage } from '@shared/types'
 import { applyTheme } from '../applyTheme'
+import { icon, type IconName } from '../icons'
 import { createCharacter } from './character'
 import { suggestions, t } from './i18n'
 
@@ -12,7 +13,9 @@ const bubble = $('bubble')
 const list = $<HTMLOListElement>('messages')
 const input = $<HTMLTextAreaElement>('input')
 const sendBtn = $<HTMLButtonElement>('send')
+sendBtn.replaceChildren(icon('send', 16))
 const pageToggle = $<HTMLButtonElement>('page-toggle')
+pageToggle.replaceChildren(icon('page', 16))
 
 /** With no API key, the button waits this long and then hides. */
 const NO_KEY_TIMEOUT = 5 * 60_000
@@ -127,10 +130,15 @@ function setOpen(open: boolean): void {
 }
 
 function setBusy(busy: boolean): void {
-  sendBtn.textContent = busy ? '■' : '↑'
+  sendBtn.replaceChildren(icon(busy ? 'stop' : 'send', 16))
   sendBtn.classList.toggle('stop', busy)
   sendBtn.setAttribute('aria-label', busy ? t.stop : t.send)
   mark.setMood(busy ? 'busy' : 'idle')
+}
+
+const ACTION_ICONS: Record<string, IconName> = {
+  open: 'globe', read: 'read', click: 'click', type: 'keyboard', key: 'keyboard',
+  choose: 'choose', scrollUp: 'scrollUp', scrollDown: 'scrollDown', back: 'goBack'
 }
 
 function setIncludePage(on: boolean): void {
@@ -145,7 +153,8 @@ function autosize(): void {
 function send(text: string): void {
   if (current) return
   const includePage = pageToggle.getAttribute('aria-pressed') === 'true'
-  addLine('user', includePage ? `📄 ${text}` : text)
+  const line = addLine('user', text)
+  if (includePage) line.prepend(icon('page', 14), ' ')
   setIncludePage(false) // page text is opt-in per message
 
   const id = crypto.randomUUID()
@@ -179,6 +188,7 @@ async function askForKeyIfMissing(): Promise<void> {
   if (await hasKey()) return
   if (list.lastElementChild?.textContent !== t.pasteKey) addLine('notice', t.pasteKey)
 }
+$('minimize').replaceChildren(icon('close', 15))
 $('minimize').addEventListener('click', () => setOpen(false))
 pageToggle.addEventListener('click', () => setIncludePage(pageToggle.getAttribute('aria-pressed') !== 'true'))
 
@@ -262,7 +272,11 @@ raven.ai.onEvent((event) => {
     return
   }
   if (event.type === 'action') {
-    addLine('action', event.text === '👀 …' ? `👀 ${t.reading}` : event.text, c.el)
+    // "kind|detail" from browserTools.describe: the kind becomes an icon.
+    const [kind, detail] = event.text.split('|', 2)
+    const line = addLine('action', kind === 'read' ? t.reading : (detail ?? event.text), c.el)
+    const name = ACTION_ICONS[kind]
+    if (name) line.prepend(icon(name, 13), ' ')
     return
   }
   if (event.type === 'delta') {

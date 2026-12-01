@@ -1,9 +1,11 @@
-// The full-window hub behind the ⋮ menu: Settings, Downloads, Passwords, Accounts, Extensions.
-import type { DownloadInfo, SavedPassword } from '@shared/types'
-import { $, app, avatar, el, hostname, raven } from './dom'
+// The full-window hub: Settings, History, Downloads, Passwords, Accounts, Extensions.
+// Opened from the gear button, the ⋮ menu or shortcuts; the same shortcut closes it again.
+import type { DownloadInfo, HistoryEntry, SavedPassword } from '@shared/types'
+import { icon } from '../icons'
+import { $, app, avatar, el, hostname, openUrl, raven } from './dom'
 import { fillSettings } from './settings'
 
-export type Section = 'settings' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
+export type Section = 'settings' | 'history' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
 
 const panelOpen = (section: Section): boolean =>
   !$('hub').hidden && !document.querySelector<HTMLElement>(`[data-panel="${section}"]`)!.hidden
@@ -12,7 +14,9 @@ function showSection(section: Section): void {
   for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-section]'))
     b.classList.toggle('active', b.dataset.section === section)
   for (const p of document.querySelectorAll<HTMLElement>('.panel[data-panel]')) p.hidden = p.dataset.panel !== section
+  $('settings-btn').classList.toggle('on', section === 'settings')
   if (section === 'settings') void fillSettings()
+  if (section === 'history') void renderHistory()
   if (section === 'accounts') void renderAccounts()
   if (section === 'extensions') void renderExtensions()
   if (section === 'downloads') renderDownloads()
@@ -27,12 +31,20 @@ export function openHub(section: Section): void {
 
 function closeHub(): void {
   $('hub').hidden = true
+  $('settings-btn').classList.remove('on')
   void raven.chrome.setPanelOpen(false)
+}
+
+/** Shortcuts and the gear button: open that page, or close the hub if it's already showing. */
+export function toggleHub(section: Section): void {
+  if (panelOpen(section)) closeHub()
+  else openHub(section)
 }
 
 for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-section]'))
   b.addEventListener('click', () => showSection(b.dataset.section as Section))
-$('close-hub').addEventListener('click', closeHub)
+$('hub-close').addEventListener('click', closeHub)
+$('settings-btn').addEventListener('click', () => toggleHub('settings'))
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('hub').hidden) closeHub()
 })
@@ -42,6 +54,92 @@ export function refreshPanels(): void {
   if (panelOpen('settings')) void fillSettings()
   if (panelOpen('passwords')) void renderPasswords()
 }
+
+// ---------- history
+
+let historyEntries: HistoryEntry[] = []
+
+/** "Today", "Yesterday" or the date, in the system language like the rest of the dates. */
+function dayLabel(time: number): string {
+  const day = new Date(time).setHours(0, 0, 0, 0)
+  const daysAgo = Math.round((new Date().setHours(0, 0, 0, 0) - day) / 86_400_000)
+  const label =
+    daysAgo <= 1
+      ? new Intl.RelativeTimeFormat(navigator.language, { numeric: 'auto' }).format(-daysAgo, 'day')
+      : new Date(time).toLocaleDateString(navigator.language, { weekday: 'long', day: 'numeric', month: 'long' })
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
+async function renderHistory(): Promise<void> {
+  historyEntries = await raven.history.list(1000)
+  drawHistory()
+}
+
+function drawHistory(): void {
+  const list = $('history-list')
+  if (!app.settings?.privacy.history) {
+    list.replaceChildren(el('p', 'muted', 'History is turned off (Settings → Browsing).'))
+    return
+  }
+  const q = $<HTMLInputElement>('history-search').value.trim().toLowerCase()
+  const shown = historyEntries.filter((h) => !q || h.title.toLowerCase().includes(q) || h.url.toLowerCase().includes(q))
+  if (!shown.length) {
+    list.replaceChildren(el('p', 'muted', q ? 'No matches.' : 'Pages you visit will show up here.'))
+    return
+  }
+  const groups = new Map<string, HistoryEntry[]>()
+  for (const h of shown) {
+    const label = dayLabel(h.time)
+    groups.set(label, [...(groups.get(label) ?? []), h])
+  }
+  list.replaceChildren(
+    ...[...groups].flatMap(([label, entries]) => {
+      const ul = el('ul', 'list compact history')
+      for (const h of entries) {
+        const li = el('li')
+        const link = el('a', 'grow')
+        link.href = h.url
+        link.title = h.url
+        link.addEventListener('click', (e) => {
+          e.preventDefault()
+          openUrl(h.url, e)
+          if (!(e.ctrlKey || e.metaKey)) closeHub()
+        })
+        link.addEventListener('auxclick', (e) => {
+          if (e.button === 1) void raven.tabs.create(h.url)
+        })
+        const time = new Date(h.time).toLocaleTimeString(navigator.language, { hour: '2-digit', minute: '2-digit' })
+        link.append(el('span', 'time', time))
+        if (h.favicon) {
+          const img = el('img')
+          img.src = h.favicon
+          img.alt = ''
+          img.addEventListener('error', () => img.replaceWith(avatar(hostname(h.url))))
+          link.append(img)
+        } else link.append(avatar(hostname(h.url)))
+        link.append(el('span', 'title', h.title || hostname(h.url)), el('span', 'sub', hostname(h.url)))
+        const remove = el('button', 'icon')
+        remove.title = 'Remove from history'
+        remove.append(icon('close', 14))
+        remove.addEventListener('click', async () => {
+          await raven.history.remove(h.url)
+          historyEntries = historyEntries.filter((x) => x.url !== h.url)
+          drawHistory()
+        })
+        li.append(link, remove)
+        ul.append(li)
+      }
+      return [el('h2', '', label), ul]
+    })
+  )
+}
+
+$('history-search').addEventListener('input', drawHistory)
+$('clear-all-history').addEventListener('click', async () => {
+  if (!confirm('Delete all history? This cannot be undone.')) return
+  await raven.history.clear()
+  void renderHistory()
+})
 
 // ---------- downloads (toolbar button + panel)
 
@@ -114,7 +212,8 @@ function renderDownloads(): void {
           if (d.state === 'paused') button('Resume', 'resume')
           if (d.state === 'progressing' || d.state === 'paused') button('Cancel', 'cancel')
           if (d.state !== 'progressing' && d.state !== 'paused') {
-            const remove = el('button', 'icon', '✕')
+            const remove = el('button', 'icon')
+            remove.append(icon('close', 14))
             remove.title = 'Remove from list'
             remove.addEventListener('click', () => void raven.downloads.act(d.id, 'remove'))
             actions.append(remove)
@@ -313,9 +412,9 @@ async function install(work: () => Promise<unknown>): Promise<void> {
   status.textContent = 'Installing…'
   try {
     const ext = (await work()) as { name: string; error?: string } | null
-    status.textContent = ext ? (ext.error ? `Installed ${ext.name}, but it couldn't start: ${ext.error}` : `✅ ${ext.name} installed`) : ''
+    status.textContent = ext ? (ext.error ? `Installed ${ext.name}, but it couldn't start: ${ext.error}` : `${ext.name} installed.`) : ''
   } catch (err) {
-    status.textContent = `⚠️ ${err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err)}`
+    status.textContent = `Couldn't install: ${err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err)}`
   }
   void renderExtensions()
 }

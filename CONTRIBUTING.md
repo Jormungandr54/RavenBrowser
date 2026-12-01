@@ -57,8 +57,9 @@ src/
   renderer/
     chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, intro.ts, dom.ts (helpers)
     logo.svg              the logo: favicon, new tab icon and the start-up intro
+    icons.ts              the UI's icons (a few Lucide icons copied in, ISC license)
     assistant/            the assistant button and chat
-build/icon.png            app icon for the installers (rendered from logo.svg at 1024 px)
+build/icon.png, icon.ico  app icons (rendered from logo.svg: 1024 px PNG; ICO with 16–256 px for Windows)
 test/app.test.cjs         end-to-end tests
 ```
 
@@ -84,6 +85,7 @@ These are not negotiable:
 
 - The page view sits under the toolbar. The toolbar's height changes when bars appear (favorites, "save password?"), so the UI measures itself and reports it (`IPC.chromeHeight` → `TabManager.setChromeHeight`). Anything drawn over a page needs its own view (like the assistant overlay) or must be a bar inside `#chrome`.
 - The new tab page is drawn by the UI (`#newtab`) while the tab's web view is hidden (`Tab.isNewTab`).
+- There is no native title bar: the tab strip is the title bar. On Windows and Linux the system draws its window buttons over the strip's right end (`titleBarOverlay` in `src/main/index.ts`, recolored when the theme changes), and `#tabstrip` leaves room for them with the `env(titlebar-area-*)` CSS variables; macOS keeps its traffic lights on the left.
 - **Tab ids are Raven's own** (`Tab.id`), not WebContents ids, because a tab's WebContents is replaced when it sleeps. To go from a WebContents to a tab (page preload, blocker, extensions), use `TabManager.idOf(wc)`.
 - **Sleeping** (`tabSleep.ts`): every minute, background tabs idle longer than the setting are unloaded. Raven saves their history and scroll position, swaps in a fresh, empty WebContents (so the old renderer process exits) and restores everything when the tab is opened. Electron can only restore history into a WebContents that has never loaded a page, which is why it is replaced. Tabs playing sound or with DevTools open never sleep.
 - **Session restore** (`session.json`) creates the tabs that aren't in front already asleep, so only one page loads at start-up.
@@ -132,4 +134,4 @@ Packaged builds (`dist/`) use the real profile (`%APPDATA%\RavenBrowser` on Wind
 - Code, comments and commit messages in English.
 - Comments explain *why*, not *what*.
 - Keep it small: Raven aims to stay light, so prefer a few clear files over many tiny ones, and avoid new dependencies unless they save a lot of work.
-- The UI is clean and minimal; no mascots or busy animations.
+- The UI is clean and minimal; no mascots, busy animations or emojis. Icons come from `src/renderer/icons.ts` (Lucide): use `data-icon="name"` in HTML or `icon('name')` in code, and copy any new icon's shapes from lucide.dev.

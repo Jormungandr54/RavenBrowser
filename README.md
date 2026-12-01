@@ -11,6 +11,7 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Feature | Status |
 |---|---|
 | Tabs, address bar, back/forward/reload, find in page, zoom, reopen closed tab | ✅ |
+| History page (Ctrl+H): grouped by day, searchable, remove single pages or clear all | ✅ |
 | Start page / work center: clock, search, favorites, tasks, notes, recent pages, Ask Raven | ✅ |
 | Accounts: see which services you're signed in to (Google with email, GitHub with user…) and sign out | ✅ |
 | Chrome extensions: install from the Chrome Web Store ("🧩 Add to Raven") or a folder, toolbar buttons and popups | ✅ most extensions |
@@ -46,10 +47,11 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | Ctrl+R, F5 / Ctrl+Shift+R | Reload / reload without cache |
 | Alt+← / Alt+→ / Alt+Home | Back / forward / home |
 | Ctrl+F, Ctrl+D, Ctrl+P | Find, favorite, print |
-| Ctrl+J, Ctrl+Shift+B | Downloads, show/hide the favorites bar |
+| Ctrl+H (Cmd+Y on macOS), Ctrl+J | History, downloads (press again to close) |
+| Ctrl+Shift+B | Show/hide the favorites bar |
 | Ctrl+= / Ctrl+- / Ctrl+0 | Zoom in / out / reset |
 | F12, Ctrl+Shift+I, Ctrl+U | DevTools, view source |
-| F11, Ctrl+, | Full screen, settings |
+| F11, Ctrl+, | Full screen, settings (press again to close) |
 | Ctrl+Shift+A | Call or send away Raven |
 
 ## AI setup

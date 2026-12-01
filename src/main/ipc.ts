@@ -72,6 +72,7 @@ export function registerIpc(opts: {
   // ---- history
   handle(IPC.historyList, (limit?: number) => history().list(limit))
   handle(IPC.historyClear, () => history().clear())
+  handle(IPC.historyRemove, (url: string) => history().remove(String(url)))
 
   // ---- downloads
   handle(IPC.downloadsList, () => downloads().all())

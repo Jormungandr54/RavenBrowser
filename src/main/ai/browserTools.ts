@@ -28,7 +28,7 @@ export interface ToolResult {
 
 export interface Toolset {
   definitions: ToolDef[]
-  /** One short line for the chat, e.g. "Opening wikipedia.org". */
+  /** One short line for the chat, as "kind|detail" (e.g. "open|wikipedia.org"); the chat shows the kind as an icon. */
   describe(name: string, input: Record<string, unknown>): string
   run(name: string, input: Record<string, unknown>): Promise<ToolResult>
 }
@@ -362,23 +362,23 @@ export function browserToolset(tabs: TabManager): Toolset {
     describe(name, i) {
       switch (name) {
         case 'open_url':
-          return `🔗 ${/^\S+\.\S+$/.test(String(i.url)) ? host(String(i.url)) : `“${String(i.url)}”`}`
+          return `open|${/^\S+\.\S+$/.test(String(i.url)) ? host(String(i.url)) : `“${String(i.url)}”`}`
         case 'read_page':
-          return '👀 …'
+          return 'read|'
         case 'click':
-          return `👆 [${i.ref}]`
+          return `click|[${i.ref}]`
         case 'type_text':
-          return `⌨️ “${String(i.text).slice(0, 40)}”`
+          return `type|“${String(i.text).slice(0, 40)}”`
         case 'select_option':
-          return `☑️ ${String(i.option).slice(0, 40)}`
+          return `choose|${String(i.option).slice(0, 40)}`
         case 'press_key':
-          return `⌨️ ${String(i.key)}`
+          return `key|${String(i.key)}`
         case 'scroll':
-          return i.direction === 'up' ? '⬆️' : '⬇️'
+          return i.direction === 'up' ? 'scrollUp|' : 'scrollDown|'
         case 'go_back':
-          return '⬅️'
+          return 'back|'
         default:
-          return name
+          return `|${name}`
       }
     },
 

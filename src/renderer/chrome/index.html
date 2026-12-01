@@ -15,44 +15,45 @@
     <header id="chrome">
       <div id="tabstrip">
         <div id="tabs" role="tablist"></div>
-        <button id="new-tab" class="icon" title="New tab (Ctrl+T)" aria-label="New tab">+</button>
+        <button id="new-tab" class="icon" data-icon="plus" title="New tab (Ctrl+T)" aria-label="New tab"></button>
       </div>
       <nav id="toolbar">
-        <button id="back" class="icon" title="Back" aria-label="Back">&#8592;</button>
-        <button id="forward" class="icon" title="Forward" aria-label="Forward">&#8594;</button>
-        <button id="reload" class="icon" title="Reload (Ctrl+R)" aria-label="Reload">&#8635;</button>
-        <button id="home" class="icon" title="Start page (Alt+Home)" aria-label="Start page">&#8962;</button>
+        <button id="back" class="icon" data-icon="back" title="Back" aria-label="Back"></button>
+        <button id="forward" class="icon" data-icon="forward" title="Forward" aria-label="Forward"></button>
+        <button id="reload" class="icon" data-icon="reload" title="Reload (Ctrl+R)" aria-label="Reload"></button>
+        <button id="home" class="icon" data-icon="home" title="Start page (Alt+Home)" aria-label="Start page"></button>
         <form id="address-form">
           <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" />
         </form>
-        <button id="add-extension" class="pill accent" hidden>🧩 Add to Raven</button>
+        <button id="add-extension" class="pill accent" data-icon="extension" data-icon-size="13" hidden><span>Add to Raven</span></button>
         <button id="zoom" class="pill" title="Reset zoom (Ctrl+0)" hidden></button>
-        <button id="star" class="icon" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites">&#9734;</button>
-        <button id="downloads-btn" class="icon" title="Downloads (Ctrl+J)" aria-label="Downloads" hidden><span class="ring"></span><span class="arrow">&#8595;</span></button>
+        <button id="star" class="icon" data-icon="star" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites"></button>
+        <button id="downloads-btn" class="icon" title="Downloads (Ctrl+J)" aria-label="Downloads" hidden><span class="ring"></span><span class="arrow" data-icon="download"></span></button>
         <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
-        <span id="shield" title="Ads, trackers and cookie banners blocked on this page">🛡 <b id="shield-count">0</b></span>
-        <button id="menu" class="icon" title="Menu" aria-label="Menu">&#8942;</button>
+        <span id="shield" data-icon="shield" data-icon-size="15" title="Ads, trackers and cookie banners blocked on this page"><b id="shield-count">0</b></span>
+        <button id="settings-btn" class="icon" data-icon="settings" title="Settings (Ctrl+,)" aria-label="Settings"></button>
+        <button id="menu" class="icon" data-icon="menu" title="Menu" aria-label="Menu"></button>
       </nav>
       <div id="bookmarks" hidden></div>
       <div id="updatebar" class="infobar" hidden>
-        <span class="key">⬆</span>
+        <span class="key" data-icon="update"></span>
         <span id="updatebar-text" class="grow"></span>
         <button id="update-restart" type="button" class="primary">Restart</button>
-        <button id="update-later" type="button" class="icon" title="Later (installs when you close Raven)" aria-label="Later">&#10005;</button>
+        <button id="update-later" type="button" class="icon" data-icon="close" title="Later (installs when you close Raven)" aria-label="Later"></button>
       </div>
       <div id="infobar" class="infobar" hidden>
-        <span class="key">🔑</span>
+        <span class="key" data-icon="key"></span>
         <span id="infobar-text" class="grow"></span>
         <button id="pw-save" type="button" class="primary">Save</button>
         <button id="pw-never" type="button">Never for this site</button>
-        <button id="pw-dismiss" type="button" class="icon" title="Not now" aria-label="Not now">&#10005;</button>
+        <button id="pw-dismiss" type="button" class="icon" data-icon="close" title="Not now" aria-label="Not now"></button>
       </div>
       <form id="findbar" hidden>
         <input id="find-input" type="text" spellcheck="false" placeholder="Find in page" />
         <span id="find-count"></span>
-        <button id="find-prev" type="button" class="icon" title="Previous (Shift+Enter)" aria-label="Previous">&#8593;</button>
-        <button id="find-next" type="submit" class="icon" title="Next (Enter)" aria-label="Next">&#8595;</button>
-        <button id="find-close" type="button" class="icon" title="Close (Esc)" aria-label="Close find">&#10005;</button>
+        <button id="find-prev" type="button" class="icon" data-icon="up" title="Previous (Shift+Enter)" aria-label="Previous"></button>
+        <button id="find-next" type="submit" class="icon" data-icon="down" title="Next (Enter)" aria-label="Next"></button>
+        <button id="find-close" type="button" class="icon" data-icon="close" title="Close (Esc)" aria-label="Close find"></button>
       </form>
     </header>
 
@@ -85,7 +86,7 @@
             <textarea id="notes" placeholder="Quick notes, saved automatically on this computer"></textarea>
           </article>
           <article class="card">
-            <h3>Recent <button id="clear-history" class="link" type="button">Clear</button></h3>
+            <h3>Recent <span><button id="open-history" class="link" type="button">See all</button> · <button id="clear-history" class="link" type="button">Clear</button></span></h3>
             <ul id="recent"></ul>
           </article>
           <article class="card ask">
@@ -97,16 +98,17 @@
       </div>
     </section>
 
-    <!-- Settings, accounts and extensions: covers the page while open. -->
+    <!-- Settings, history, downloads, passwords, accounts, extensions: covers the page while open. -->
     <section id="hub" hidden>
       <aside class="hub-nav">
-        <button data-section="settings">⚙️ Settings</button>
-        <button data-section="downloads">⬇️ Downloads</button>
-        <button data-section="passwords">🔑 Passwords</button>
-        <button data-section="accounts">👤 Accounts</button>
-        <button data-section="extensions">🧩 Extensions</button>
-        <button id="close-hub" class="close-hub">✕ Close</button>
+        <button data-section="settings" data-icon="settings">Settings</button>
+        <button data-section="history" data-icon="history">History</button>
+        <button data-section="downloads" data-icon="download">Downloads</button>
+        <button data-section="passwords" data-icon="key">Passwords</button>
+        <button data-section="accounts" data-icon="user">Accounts</button>
+        <button data-section="extensions" data-icon="extension">Extensions</button>
       </aside>
+      <button id="hub-close" class="icon hub-close" data-icon="close" data-icon-size="18" title="Close (Esc)" aria-label="Close"></button>
 
       <div class="hub-body">
         <!-- Settings -->
@@ -202,10 +204,18 @@
             </select>
             <small>Older messages are forgotten. Shorter memory = cheaper messages.</small>
           </label>
-          <small class="hint">Saving tokens: Claude Haiku, deepseek-chat and Gemini Flash-Lite are the cheapest models. Page text is only sent when you press 📄 in the chat. Repeated parts of a conversation are cached and cost ~10%.</small>
+          <small class="hint">Saving tokens: Claude Haiku, deepseek-chat and Gemini Flash-Lite are the cheapest models. Page text is only sent when you turn on the page button in the chat. Repeated parts of a conversation are cached and cost ~10%.</small>
           <label>Extra instructions for the assistant
             <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Catalan. Keep it short."></textarea>
           </label>
+        </div>
+
+        <!-- History -->
+        <div class="panel" data-panel="history" hidden>
+          <h1>History</h1>
+          <p class="muted">Pages you visited, kept only on this computer. <button id="clear-all-history" class="link" type="button">Clear all history</button></p>
+          <input id="history-search" type="search" placeholder="Search history" autocomplete="off" />
+          <div id="history-list"></div>
         </div>
 
         <!-- Downloads -->
@@ -240,7 +250,7 @@
         <!-- Extensions -->
         <div class="panel" data-panel="extensions" hidden>
           <h1>Extensions</h1>
-          <p class="muted">Open an extension in the <a href="#" id="open-store">Chrome Web Store</a> and press <b>🧩 Add to Raven</b> in the toolbar, or paste its link here.</p>
+          <p class="muted">Open an extension in the <a href="#" id="open-store">Chrome Web Store</a> and press <b>Add to Raven</b> in the toolbar, or paste its link here.</p>
           <form id="ext-form" class="row">
             <input id="ext-input" type="text" placeholder="https://chromewebstore.google.com/detail/…" autocomplete="off" />
             <button type="submit">Install</button>

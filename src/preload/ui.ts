@@ -48,7 +48,8 @@ const api = {
   },
   history: {
     list: (limit?: number): Promise<HistoryEntry[]> => ipcRenderer.invoke(IPC.historyList, limit),
-    clear: (): Promise<void> => ipcRenderer.invoke(IPC.historyClear)
+    clear: (): Promise<void> => ipcRenderer.invoke(IPC.historyClear),
+    remove: (url: string): Promise<void> => ipcRenderer.invoke(IPC.historyRemove, url)
   },
   updates: {
     info: (): Promise<UpdateInfo> => ipcRenderer.invoke(IPC.updateInfo),

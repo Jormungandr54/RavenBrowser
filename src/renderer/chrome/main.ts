@@ -2,13 +2,16 @@
 // The start page lives in startPage.ts, the ⋮ hub (settings and panels) in panels.ts and settings.ts.
 import type { UpdateInfo } from '@shared/types'
 import { applyTheme } from '../applyTheme'
+import { hydrateIcons, icon } from '../icons'
 import logoUrl from '../logo.svg'
 import { playIntro } from './intro'
 import { $, activeTab, app, el, hostname, openUrl, raven } from './dom'
-import { loadDownloads, openHub, refreshPanels } from './panels'
+import { loadDownloads, refreshPanels, toggleHub } from './panels'
 import { renderStart } from './startPage'
 
 const address = $<HTMLInputElement>('address')
+document.documentElement.classList.add(`platform-${raven.platform}`)
+hydrateIcons()
 
 /** Chrome Web Store extension page -> its id. */
 const storeId = (url: string): string | undefined =>
@@ -24,14 +27,15 @@ function renderTabs(): void {
       item.setAttribute('role', 'tab')
       item.title = tab.asleep ? `${tab.title} (sleeping to save memory)` : tab.title
 
-      let icon: HTMLElement
+      let favicon: HTMLElement
       const src = tab.isNewTab ? logoUrl : tab.loading ? undefined : tab.favicon
       if (src) {
-        icon = el('img')
-        ;(icon as HTMLImageElement).src = src
-      } else icon = el('span', 'dot')
+        favicon = el('img')
+        ;(favicon as HTMLImageElement).src = src
+      } else favicon = el('span', 'dot')
 
-      const close = el('button', 'icon close', '✕')
+      const close = el('button', 'icon close')
+      close.append(icon('close', 14))
       close.title = 'Close tab (Ctrl+W)'
       close.addEventListener('mousedown', (e) => e.stopPropagation())
       close.addEventListener('click', () => void raven.tabs.close(tab.id))
@@ -40,7 +44,7 @@ function renderTabs(): void {
         if (e.button === 1) void raven.tabs.close(tab.id)
         else if (e.button === 0) void raven.tabs.activate(tab.id)
       })
-      item.append(icon, el('span', 'title', tab.title), close)
+      item.append(favicon, el('span', 'title', tab.title), close)
       return item
     })
   )
@@ -68,7 +72,6 @@ function render(): void {
 
   const isFav = !!active && !!app.settings?.favorites.some((f) => f.url === active.url)
   const star = $<HTMLButtonElement>('star')
-  star.textContent = isFav ? '★' : '☆'
   star.classList.toggle('on', isFav)
   star.disabled = !active || active.isNewTab
   star.title = isFav ? 'Remove from favorites (Ctrl+D)' : 'Add to favorites (Ctrl+D)'
@@ -102,18 +105,19 @@ $('zoom').addEventListener('click', withActive((id) => void raven.tabs.zoom(id, 
 $('menu').addEventListener('click', () => void raven.chrome.openMenu())
 $('add-extension').addEventListener('click', async () => {
   const button = $<HTMLButtonElement>('add-extension')
+  const label = button.querySelector('span')!
   button.disabled = true
-  button.textContent = '⏳ Installing…'
+  label.textContent = 'Installing…'
   try {
     const ext = await raven.extensions.install(activeTab()?.url ?? '')
-    button.textContent = ext.error ? '⚠️ Installed with problems' : `✅ ${ext.name} added`
+    label.textContent = ext.error ? 'Installed with problems' : `${ext.name} added`
   } catch (err) {
-    button.textContent = '⚠️ Failed'
+    label.textContent = 'Couldn’t install'
     button.title = err instanceof Error ? err.message : String(err)
   }
   setTimeout(() => {
     button.disabled = false
-    button.textContent = '🧩 Add to Raven'
+    label.textContent = 'Add to Raven'
     button.title = ''
   }, 3500)
 })
@@ -143,7 +147,7 @@ raven.chrome.onCommand((command) => {
     if (activeTab()?.isNewTab) $('newtab-input').focus()
     else address.focus()
   } else if (command === 'find') openFind()
-  else openHub(command)
+  else toggleHub(command)
 })
 
 // Tell main how tall the toolbar area is: the page view starts below it, and bars come and go.
@@ -161,7 +165,7 @@ function renderBookmarks(): void {
   if (bar.hidden) return
   const favs = app.settings?.favorites ?? []
   if (!favs.length) {
-    bar.replaceChildren(el('span', 'empty', 'Press ☆ or Ctrl+D to add the page you are on.'))
+    bar.replaceChildren(el('span', 'empty', 'Press the star or Ctrl+D to add the page you are on.'))
     return
   }
   bar.replaceChildren(

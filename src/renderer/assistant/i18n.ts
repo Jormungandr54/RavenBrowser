@@ -1,9 +1,9 @@
 /** The assistant's own UI texts, in the user's language (Catalan, Spanish or English). */
 const STRINGS = {
   ca: {
-    noKey: 'Afegeix una clau API a ⋮ → Settings → AI assistant per fer servir Raven.',
+    noKey: 'Afegeix una clau API a Settings (engranatge de la barra) → AI assistant per fer servir Raven.',
     pasteKey: 'Encara no tinc clau API. Enganxa aquí una clau d’Anthropic (Claude, sk-ant-…), de DeepSeek (sk-…) o de Google Gemini (AIza… / AQ.…) i la desaré xifrada al clauer del sistema.',
-    keySaved: '✅ Clau desada i xifrada al clauer del sistema. Ja pots preguntar-me el que vulguis.',
+    keySaved: 'Clau desada i xifrada al clauer del sistema. Ja pots preguntar-me el que vulguis.',
     keyFailed: 'No he pogut desar la clau:',
     wrongKey: (who: string) => `Això sembla una clau de ${who}, no l’he enviada enlloc. Raven funciona amb Claude (clau d’Anthropic, sk-ant-…, de console.anthropic.com), DeepSeek (sk-…, de platform.deepseek.com) o Gemini (AIza…/AQ.…, d’aistudio.google.com).`,
     leaving: (key: string) => `Sense clau API, m’amago. Torna’m a cridar amb ${key}.`,
@@ -18,9 +18,9 @@ const STRINGS = {
     emptyHint: 'Puc explicar el que veus, resumir pàgines o fer coses per tu: obrir webs, omplir formularis, clicar…'
   },
   es: {
-    noKey: 'Añade una clave API en ⋮ → Settings → AI assistant para usar Raven.',
+    noKey: 'Añade una clave API en Settings (engranaje de la barra) → AI assistant para usar Raven.',
     pasteKey: 'Aún no tengo clave API. Pega aquí una clave de Anthropic (Claude, sk-ant-…), de DeepSeek (sk-…) o de Google Gemini (AIza… / AQ.…) y la guardaré cifrada en el llavero del sistema.',
-    keySaved: '✅ Clave guardada y cifrada en el llavero del sistema. Ya puedes preguntarme lo que quieras.',
+    keySaved: 'Clave guardada y cifrada en el llavero del sistema. Ya puedes preguntarme lo que quieras.',
     keyFailed: 'No he podido guardar la clave:',
     wrongKey: (who: string) => `Esto parece una clave de ${who}, no la he enviado a ningún sitio. Raven funciona con Claude (clave de Anthropic, sk-ant-…, de console.anthropic.com), DeepSeek (sk-…, de platform.deepseek.com) o Gemini (AIza…/AQ.…, de aistudio.google.com).`,
     leaving: (key: string) => `Sin clave API, me escondo. Vuelve a llamarme con ${key}.`,
@@ -35,9 +35,9 @@ const STRINGS = {
     emptyHint: 'Puedo explicar lo que ves, resumir páginas o hacer cosas por ti: abrir webs, rellenar formularios, hacer clic…'
   },
   en: {
-    noKey: 'Add an API key in ⋮ → Settings → AI assistant, or paste it in the chat.',
+    noKey: 'Add an API key in Settings (the gear in the toolbar) → AI assistant, or paste it in the chat.',
     pasteKey: 'I don’t have an API key yet. Paste an Anthropic (Claude, sk-ant-…), DeepSeek (sk-…) or Google Gemini (AIza… / AQ.…) key here and I’ll save it encrypted in your system keychain.',
-    keySaved: '✅ Key saved and encrypted in your system keychain. Ask me anything!',
+    keySaved: 'Key saved and encrypted in your system keychain. Ask me anything!',
     keyFailed: 'Couldn’t save the key:',
     wrongKey: (who: string) => `That looks like a ${who} key, so I didn’t send it anywhere. Raven works with Claude (Anthropic key, sk-ant-…, from console.anthropic.com), DeepSeek (sk-…, from platform.deepseek.com) or Gemini (AIza…/AQ.…, from aistudio.google.com).`,
     leaving: (key: string) => `No API key, so I’ll hide. Call me back with ${key}.`,
@@ -56,19 +56,19 @@ const STRINGS = {
 /** Starter ideas on the empty chat. `page` = also send the page's text. */
 const SUGGESTIONS = {
   ca: [
-    { text: '📝 Resumeix aquesta pàgina', page: true },
-    { text: '💡 Explica’m el text que he seleccionat', page: false },
-    { text: '🔎 Busca’m una recepta fàcil per sopar', page: false }
+    { text: 'Resumeix aquesta pàgina', page: true },
+    { text: 'Explica’m el text que he seleccionat', page: false },
+    { text: 'Busca’m una recepta fàcil per sopar', page: false }
   ],
   es: [
-    { text: '📝 Resume esta página', page: true },
-    { text: '💡 Explícame el texto que he seleccionado', page: false },
-    { text: '🔎 Búscame una receta fácil para cenar', page: false }
+    { text: 'Resume esta página', page: true },
+    { text: 'Explícame el texto que he seleccionado', page: false },
+    { text: 'Búscame una receta fácil para cenar', page: false }
   ],
   en: [
-    { text: '📝 Summarize this page', page: true },
-    { text: '💡 Explain the text I selected', page: false },
-    { text: '🔎 Find me an easy dinner recipe', page: false }
+    { text: 'Summarize this page', page: true },
+    { text: 'Explain the text I selected', page: false },
+    { text: 'Find me an easy dinner recipe', page: false }
   ]
 }
 

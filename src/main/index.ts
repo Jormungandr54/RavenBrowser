@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu, nativeTheme } from 'electron'
-import appIcon from '../../build/icon.png?asset'
+import iconIco from '../../build/icon.ico?asset'
+import iconPng from '../../build/icon.png?asset'
 import { AssistantOverlay } from './assistant'
 import { attachContextMenu, attachShortcuts } from './browser/commands'
 import { loadSavedSession, TabManager, toUrl } from './browser/tabs'
@@ -15,6 +16,10 @@ import { setupUpdater } from './updater'
 
 // One window per app instance; a second launch focuses the existing one.
 if (!app.requestSingleInstanceLock()) app.quit()
+
+// Windows groups taskbar buttons and picks their icon by this id; without it,
+// a development build shows Electron's icon instead of Raven's.
+if (process.platform === 'win32') app.setAppUserModelId('org.ravenbrowser.app')
 
 registerUiScheme()
 
@@ -40,6 +45,27 @@ if (
 const TILING_COMPOSITOR = /hyprland|sway|river|niri|qtile/i
 const frameless = process.platform === 'linux' && TILING_COMPOSITOR.test(process.env.XDG_CURRENT_DESKTOP ?? '')
 
+/** Tab strip height in the UI (styles.css #tabstrip); the window buttons are drawn this tall. */
+const TABSTRIP_HEIGHT = 38
+
+/**
+ * No native title bar: the tab strip takes its place. On Windows and Linux the
+ * system draws its own minimize/maximize/close buttons over the strip's right
+ * end (Window Controls Overlay), in the strip's colors; macOS keeps its
+ * traffic lights on the left. Tiling compositors get no buttons at all.
+ */
+function titleBarOptions(): Electron.BrowserWindowConstructorOptions {
+  if (frameless) return { frame: false }
+  if (process.platform === 'darwin') return { titleBarStyle: 'hiddenInset' }
+  return { titleBarStyle: 'hidden', titleBarOverlay: titleBarColors() }
+}
+
+/** Matches --surface-2 and --text in theme.css. */
+function titleBarColors(): Electron.TitleBarOverlay {
+  const dark = nativeTheme.shouldUseDarkColors
+  return { color: dark ? '#2b2936' : '#ecebf3', symbolColor: dark ? '#ecebf3' : '#1c1a24', height: TABSTRIP_HEIGHT }
+}
+
 function applyTheme(): void {
   nativeTheme.themeSource = settingsStore().get().theme
 }
@@ -57,9 +83,9 @@ function createWindow(): void {
     title: 'RavenBrowser',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#16151c' : '#f6f5fa',
     autoHideMenuBar: true,
-    frame: !frameless,
-    // macOS takes the icon from the app bundle.
-    icon: process.platform === 'darwin' ? undefined : appIcon,
+    ...titleBarOptions(),
+    // Windows uses the multi-size .ico (crisp in the taskbar); macOS takes the icon from the app bundle.
+    icon: process.platform === 'win32' ? iconIco : process.platform === 'darwin' ? undefined : iconPng,
     webPreferences: {
       preload: preloadPath('ui'),
       sandbox: true,
@@ -67,6 +93,15 @@ function createWindow(): void {
       nodeIntegration: false
     }
   })
+
+  // Keep the window buttons in the strip's colors when the theme changes.
+  if (!frameless && process.platform !== 'darwin') {
+    const recolor = (): void => {
+      if (!win.isDestroyed()) win.setTitleBarOverlay(titleBarColors())
+    }
+    nativeTheme.on('updated', recolor)
+    win.on('closed', () => nativeTheme.off('updated', recolor))
+  }
 
   const tabs = new TabManager(win)
   const assistant = new AssistantOverlay(win)

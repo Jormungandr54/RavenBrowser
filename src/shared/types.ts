@@ -231,7 +231,7 @@ export interface FindResult {
 }
 
 /** Commands the main process asks the chrome UI to perform (from shortcuts/menus). */
-export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'accounts' | 'extensions' | 'downloads' | 'passwords'
+export type ChromeCommand = 'focus-address' | 'find' | 'settings' | 'history' | 'accounts' | 'extensions' | 'downloads' | 'passwords'
 
 export type DownloadState = 'progressing' | 'paused' | 'completed' | 'cancelled' | 'interrupted'
 
@@ -332,6 +332,7 @@ export const IPC = {
   // history
   historyList: 'history:list',
   historyClear: 'history:clear',
+  historyRemove: 'history:remove',
   // accounts (signed-in sites)
   accountsList: 'accounts:list',
   accountsSignOut: 'accounts:sign-out',

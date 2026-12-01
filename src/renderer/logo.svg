@@ -1,13 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="546 546 840 840" role="img" aria-label="RavenBrowser">
-  <defs><clipPath id="raven-inner"><circle cx="966" cy="966" r="331"/></clipPath></defs>
+  <defs>
+    <clipPath id="raven-inner"><circle cx="966" cy="966" r="331"/></clipPath>
+    <clipPath id="raven-outer"><circle cx="966" cy="966" r="420"/></clipPath>
+  </defs>
   <circle class="ring" cx="966" cy="966" r="420" fill="#000"/>
   <g class="bird" clip-path="url(#raven-inner)">
     <circle class="head" cx="966" cy="966" r="331" fill="#cdcdcd"/>
     <path class="body" fill="#4b4b4b" d="M745 1212C720 1080 750 960 830 880C900 815 980 800 1052 803L1310 803 1310 1310 745 1310Z"/>
     <path class="wing" fill="#747474" d="M1110 1265C990 1200 935 1110 940 1010C945 920 990 850 1052 805L1310 805 1310 1310Z"/>
-    <path class="shadow" fill="#000" d="M978 885C995 850 1020 820 1050 790C1150 772 1240 780 1268 800L1310 800 1310 990 1297 997C1262 1048 1210 1076 1150 1076C1050 1076 974 1000 978 905Z"/>
+  </g>
+  <!-- Not clipped to the inner circle: it runs into the black ring, so no grey seam shows where they meet. -->
+  <path class="shadow" clip-path="url(#raven-outer)" fill="#000" d="M978 885C995 850 1020 820 1050 790C1150 772 1240 780 1268 800L1340 790 1340 990 1297 997C1262 1048 1210 1076 1150 1076C1050 1076 974 1000 978 905Z"/>
+  <g class="bird" clip-path="url(#raven-inner)">
+    <!-- The lower beak reaches up under the upper one, so no gap opens between them. -->
+    <path class="beak-low" fill="#707070" d="M1012 755C1035 765 1048 785 1052 803C1130 790 1210 785 1268 808C1220 760 1100 725 1012 755Z"/>
     <path class="beak" fill="#9a9a9a" d="M1012 752C1050 730 1068 700 1055 672C1130 678 1190 690 1225 718C1250 740 1262 775 1268 808C1220 770 1120 745 1012 752Z"/>
-    <path class="beak-low" fill="#707070" d="M1012 755C1035 765 1048 785 1052 803C1130 790 1210 785 1268 808C1210 768 1110 748 1012 755Z"/>
     <circle class="eye" cx="949" cy="718" r="32" fill="#8b7b67"/>
   </g>
 </svg>

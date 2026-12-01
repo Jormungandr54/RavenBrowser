@@ -108,3 +108,7 @@ body.left #dock { flex-direction: row-reverse; }
 .toggle { border: 1px solid transparent; border-radius: 10px; padding: 3px 7px; background: transparent; cursor: pointer; opacity: 0.5; }
 .toggle:hover { opacity: 0.85; background: var(--surface-2); }
 .toggle[aria-pressed='true'] { opacity: 1; border-color: var(--accent); background: var(--accent-soft); }
+
+/* Lucide icons (icons.ts): sit on the text line and follow its color. */
+.ico { display: inline-block; vertical-align: -0.2em; flex: none; }
+#send, .toggle, #minimize { display: inline-grid; place-items: center; }

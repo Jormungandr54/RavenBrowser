@@ -4,7 +4,13 @@ body { overflow: hidden; user-select: none; }
 :root { --chrome-h: 84px; }
 #chrome { display: flex; flex-direction: column; background: var(--surface-2); border-bottom: 1px solid var(--border); }
 
-#tabstrip { height: 38px; flex: none; display: flex; align-items: flex-end; gap: 4px; padding: 0 8px; -webkit-app-region: drag; }
+/* The strip is the title bar: draggable, with room for the system's window buttons
+   (Window Controls Overlay on Windows/Linux; traffic lights on macOS). */
+#tabstrip {
+  height: 38px; flex: none; display: flex; align-items: flex-end; gap: 4px; -webkit-app-region: drag;
+  padding: 0 calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 8px) 0 8px;
+}
+.platform-darwin #tabstrip { padding-left: 80px; }
 #tabs { display: flex; gap: 2px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .tab {
   -webkit-app-region: no-drag;
@@ -30,13 +36,17 @@ body { overflow: hidden; user-select: none; }
   border: 1px solid var(--border); background: var(--bg); outline: none;
 }
 #address:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
-#shield { color: var(--muted); padding: 0 6px; font-size: 12px; white-space: nowrap; }
-#shield.active b { color: var(--accent); }
+#shield { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); padding: 0 6px; font-size: 12px; white-space: nowrap; }
+#shield.active, #shield.active b { color: var(--accent); }
 
 button.icon {
-  -webkit-app-region: no-drag;
-  width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 16px;
+  -webkit-app-region: no-drag; display: inline-grid; place-items: center; flex: none;
+  width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; color: var(--text);
 }
+/* Lucide icons (icons.ts): sit on the text line and follow its color. */
+.ico { display: inline-block; vertical-align: -0.2em; flex: none; }
+#new-tab { width: 28px; height: 28px; margin-bottom: 3px; }
+#settings-btn.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
 button.icon:hover { background: var(--surface-2); }
 button.icon:disabled { opacity: 0.35; cursor: default; background: transparent; }
 
@@ -44,10 +54,12 @@ button.icon:disabled { opacity: 0.35; cursor: default; background: transparent; 
 #hub { position: fixed; inset: var(--chrome-h) 0 0 0; display: flex; background: var(--bg); user-select: text; }
 #hub[hidden] { display: none; }
 .hub-nav { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 20px 10px; border-right: 1px solid var(--border); background: var(--surface); }
-.hub-nav button { text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13.5px; }
+.hub-nav button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13.5px; }
 .hub-nav button:hover { background: var(--surface-2); }
 .hub-nav button.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 600; }
-.hub-nav .close-hub { margin-top: auto; color: var(--muted); }
+/* Always-visible way out, top right of the hub (also Esc and the same shortcut again). */
+.hub-close { position: absolute; top: 14px; right: 18px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border) !important; background: var(--surface) !important; }
+.hub-close:hover { background: var(--surface-2) !important; }
 .hub-body { flex: 1; overflow: auto; }
 @media (max-width: 620px) { .hub-nav { width: 120px; } }
 .panel { max-width: 680px; margin: 0 auto; padding: 24px 20px 64px; }
@@ -144,6 +156,11 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .hint { display: block; margin: 8px 0 10px; color: var(--muted); }
 
 #star.on { color: var(--accent); }
+#star.on .ico { fill: currentColor; }
+.pill { display: inline-flex; align-items: center; gap: 5px; }
+.infobar .key { display: inline-grid; place-items: center; color: var(--accent); }
+.fav .remove { place-items: center; }
+.fav:hover .remove { display: grid; }
 .pill {
   -webkit-app-region: no-drag; height: 24px; padding: 0 8px; border-radius: 12px; border: 1px solid var(--border);
   background: var(--bg); font-size: 11px; cursor: pointer;
@@ -194,7 +211,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
   -webkit-mask: radial-gradient(circle, transparent 9px, #000 9.5px);
   mask: radial-gradient(circle, transparent 9px, #000 9.5px);
 }
-#downloads-btn .arrow { position: relative; }
+#downloads-btn .arrow { position: relative; display: inline-grid; }
 #downloads-btn.done .arrow { color: var(--accent); animation: bump 0.5s 2; }
 @keyframes bump { 50% { transform: translateY(3px); } }
 
@@ -238,6 +255,21 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 @media (prefers-reduced-motion: reduce) {
   #intro.play::before, #intro.play svg * { animation: none !important; }
   #intro.play svg { animation: intro-fade 0.45s ease-out both; }
+  /* The glow isn't motion and keeps the black ring visible on dark backgrounds. */
+  #intro.play::before { animation: intro-fade 0.45s ease-out both !important; }
   #intro.done svg { transform: none; }
 }
 @keyframes intro-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* History panel: one list per day */
+#history-search { width: 100%; margin: 10px 0 4px; }
+.list.history li { padding: 0 6px 0 0; }
+.list.history a { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 10px; color: var(--text); text-decoration: none; border-radius: 10px; }
+.list.history a:hover { background: var(--surface-2); }
+.list.history img, .list.history .avatar { width: 18px; height: 18px; border-radius: 4px; font-size: 10px; }
+.list.history .time { width: 42px; flex: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.list.history .title { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.list.history .sub { flex: none; max-width: 40%; }
+.list.history button.icon { width: 28px; height: 28px; color: var(--muted); visibility: hidden; }
+.list.history li:hover button.icon { visibility: visible; }
+.card h3 span { display: inline-flex; gap: 4px; align-items: center; text-transform: none; }

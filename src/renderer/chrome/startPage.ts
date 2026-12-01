@@ -1,6 +1,8 @@
 // The start page shown in new tabs: clock, search, favorites, tasks, notes, recent pages, Ask Raven.
 import { SEARCH_ENGINES, type Task } from '@shared/types'
+import { icon } from '../icons'
 import { $, app, el, hostname, openUrl, raven } from './dom'
+import { openHub } from './panels'
 
 const lang = navigator.language
 
@@ -51,7 +53,8 @@ function renderFavorites(): void {
       img.addEventListener('error', () => tile.replaceChildren(letter))
       tile.append(img)
     } else tile.textContent = letter
-    const remove = el('button', 'remove', '✕')
+    const remove = el('button', 'remove')
+    remove.append(icon('close', 11))
     remove.title = 'Remove'
     remove.addEventListener('click', (e) => {
       e.preventDefault()
@@ -102,7 +105,8 @@ function renderTasks(): void {
       box.type = 'checkbox'
       box.checked = task.done
       box.addEventListener('change', () => saveTasks(tasks.map((t) => (t.id === task.id ? { ...t, done: box.checked } : t))))
-      const del = el('button', '', '✕')
+      const del = el('button')
+      del.append(icon('close', 13))
       del.title = 'Delete'
       del.addEventListener('click', () => saveTasks(tasks.filter((t) => t.id !== task.id)))
       li.append(box, el('span', '', task.text), del)
@@ -177,6 +181,7 @@ async function renderRecent(): Promise<void> {
   )
 }
 
+$('open-history').addEventListener('click', () => openHub('history'))
 $('clear-history').addEventListener('click', async () => {
   await raven.history.clear()
   void renderRecent()

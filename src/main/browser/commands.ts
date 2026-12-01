@@ -70,6 +70,8 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
       return run(() => sendChromeCommand(ctx, 'focus-address'))
     if (mod && key === 'f') return run(() => sendChromeCommand(ctx, 'find'))
     if (mod && key === ',') return run(() => sendChromeCommand(ctx, 'settings'))
+    // History: Ctrl+H, or Cmd+Y on macOS (Cmd+H hides the app there), like Chrome.
+    if (mod && !input.shift && key === (mac ? 'y' : 'h')) return run(() => sendChromeCommand(ctx, 'history'))
 
     if ((mod && key === 'r') || key === 'F5') {
       const hard = input.shift || (key === 'F5' && input.control)
@@ -104,6 +106,7 @@ export function showMainMenu(ctx: Ctx): void {
     { label: 'New tab', accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
     { label: 'Reopen closed tab', accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
     { type: 'separator' },
+    { label: 'History', accelerator: process.platform === 'darwin' ? 'Cmd+Y' : 'Ctrl+H', click: () => sendChromeCommand(ctx, 'history') },
     { label: 'Downloads', accelerator: `${mod}+J`, click: () => sendChromeCommand(ctx, 'downloads') },
     { label: 'Passwords', click: () => sendChromeCommand(ctx, 'passwords') },
     { label: 'Accounts', click: () => sendChromeCommand(ctx, 'accounts') },

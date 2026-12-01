@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { HistoryEntry } from '@shared/types'
 import { settingsStore } from '../settings/store'
 
-const MAX_ENTRIES = 300
+const MAX_ENTRIES = 1000
 
 /**
  * Visited pages, newest first, kept only on this computer (history.json in
@@ -41,6 +41,11 @@ class History {
 
   list(limit = 50): HistoryEntry[] {
     return this.entries.slice(0, limit)
+  }
+
+  remove(url: string): void {
+    this.entries = this.entries.filter((e) => e.url !== url)
+    this.save()
   }
 
   clear(): void {
