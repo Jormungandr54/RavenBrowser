@@ -15,20 +15,30 @@ publish:
   owner: Jormungandr54
   repo: RavenBrowser
   releaseType: draft
+# Installer names have no version in them, so the README can link straight to
+# releases/latest/download/<file>. The auto-updater reads the names from latest*.yml.
 win:
   target: [nsis]
 nsis:
+  artifactName: RavenBrowser-Setup-x64.exe
   oneClick: false
   allowToChangeInstallationDirectory: true
 linux:
   target: [AppImage, deb]
   category: Network
   maintainer: RavenBrowser contributors
+appImage:
+  artifactName: RavenBrowser-linux-x86_64.AppImage
+deb:
+  artifactName: RavenBrowser-linux-amd64.deb
 mac:
   target: [dmg]
   category: public.app-category.productivity
   # Unsigned for now; signing/notarization needs an Apple Developer account.
   identity: null
+dmg:
+  # CI builds on Apple Silicon runners only (macos-latest).
+  artifactName: RavenBrowser-mac-arm64.dmg
 # Electron Fuses: switch off features an attacker could use to run code
 # through Raven's binary, and check the app archive hasn't been tampered with.
 electronFuses:
