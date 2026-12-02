@@ -1,8 +1,16 @@
 name: Build
 
-# Every push and pull request is built and tested for packaging. Pushing a tag
-# like v0.2.0 also uploads the installers to a draft GitHub release; publish
-# the draft to ship it to users through the auto-updater.
+# Every push and pull request is built (and its dependencies audited). Pushing a
+# tag like v0.2.0 also uploads the installers to a DRAFT GitHub release; publish
+# the draft by hand to ship it to users through the auto-updater.
+#
+# Security layout:
+#  - The build job runs project and dependency code, so it has a read-only token
+#    and never publishes anything.
+#  - Only the small release job, which runs no project code, can write to the
+#    repository, and only for tags.
+#  - Third-party actions are pinned to a commit, not a movable tag (Dependabot
+#    proposes updates, see .github/dependabot.yml).
 on:
   push:
     branches: [main]
@@ -10,39 +18,95 @@ on:
   pull_request:
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
+  audit:
+    # Known vulnerabilities in what ships inside the app. Build-only tools are not counted.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - run: npm audit --omit=dev --audit-level=high
+
   build:
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      # --ignore-scripts: dependencies' install scripts don't run. The build doesn't
+      # need them (electron-builder downloads Electron itself).
+      - run: npm ci --ignore-scripts
       - name: Tag matches package.json version
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
       - run: npm run build
       - name: Package
-        run: npx electron-builder --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}
+        # Never publishes (the release job does). Signing turns on by itself once the
+        # CSC_LINK / CSC_KEY_PASSWORD secrets exist, and only for tag builds.
+        run: npx electron-builder --publish never
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # macOS builds are unsigned for now.
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-      - uses: actions/upload-artifact@v4
+          CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_LINK || '' }}
+          CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_KEY_PASSWORD || '' }}
+          # Without a certificate the build is unsigned (macOS: see electron-builder.yml).
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_LINK != '' && 'true' || 'false' }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: RavenBrowser-${{ matrix.os }}
+          # latest*.yml carries the checksums the auto-updater verifies, so it ships with the installers.
           path: |
             dist/*.exe
             dist/*.AppImage
             dist/*.deb
             dist/*.dmg
-          if-no-files-found: warn
+            dist/*.blockmap
+            dist/latest*.yml
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    # Runs no project code: it only attaches the built files to a draft release.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [audit, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: RavenBrowser-*
+          merge-multiple: true
+          path: dist
+      - name: Create or update the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l dist
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" dist/* --repo "$REPO" --draft --verify-tag --title "$TAG"
+          fi
