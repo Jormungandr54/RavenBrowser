@@ -8,6 +8,24 @@ A light desktop browser built to help you get more done on your computer, with *
 
 Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 
+## Download
+
+Get the latest version from the **[Releases page](https://github.com/Jormungandr54/RavenBrowser/releases/latest)**:
+
+| System | File to download |
+|---|---|
+| Windows | `RavenBrowser.Setup.<version>.exe` |
+| Linux | `RavenBrowser-<version>.AppImage` (any distribution) or `raven-browser_<version>_amd64.deb` (Debian, Ubuntu) |
+| macOS | `RavenBrowser-<version>-arm64.dmg` (Apple Silicon only, no Intel build yet) |
+
+> **Important: these builds are not code-signed yet.** Until they are:
+>
+> - **Windows** shows "Windows protected your PC" / "unknown publisher". Choose **More info → Run anyway**. Computers with strict app policies (such as Smart App Control) can block the installer completely.
+> - **macOS** refuses to open the app at first. Right-click the app and choose **Open**. Raven can't update itself on macOS; download new versions by hand.
+> - On **Windows and Linux**, Raven updates itself from GitHub Releases and checks each download against a SHA-512 hash. Without a signature, that protects against corrupted files, not against a compromised publishing account (see [SECURITY.md](SECURITY.md)).
+>
+> Only download Raven from this repository's Releases page.
+
 ## Features (current state)
 
 | Feature | Status |
