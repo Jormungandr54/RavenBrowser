@@ -301,7 +301,7 @@ function renderDownloads(): void {
           const status = {
             progressing: d.total ? `${size(d.received)} of ${size(d.total)}` : size(d.received),
             paused: `Paused · ${size(d.received)}${d.total ? ` of ${size(d.total)}` : ''}`,
-            completed: `${size(d.total || d.received)} · ${hostname(d.url)}${d.risky ? ' · ⚠ Can run programs, open with care' : ''}`,
+            completed: `${size(d.total || d.received)} · ${hostname(d.url)}${d.risky ? ' · Can run programs, open with care' : ''}`,
             cancelled: 'Cancelled',
             interrupted: 'Failed or interrupted'
           }[d.state]
