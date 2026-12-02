@@ -2,9 +2,15 @@
 
 **Your very own browser.**
 
-> Still in construction.
+Raven is made to stand up to the browsers of the big tech corporations: a browser that works for you, not for advertisers. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
 
-A light desktop browser built to help you get more done on your computer, with **no data collection**. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
+> **We don't collect your data. None.**
+> Raven has no accounts, no telemetry and no servers of ours that your browsing goes through. Your history, passwords and settings stay on your computer. Because we have nothing about you, there is nothing we could share, sell or hand over to anyone who asks, and what you do with Raven stays yours (and your responsibility).
+
+> [!WARNING]
+> **Raven is still in an early stage.** Don't use it yet for very important things such as your bank accounts; keep a well-known browser for those for now. And remember: the best protection for your computer will always be you. Keep your system updated and think before you click or download.
+
+**Found a problem?** Please [open an issue](https://github.com/Jormungandr54/RavenBrowser/issues) and tell us what happened. We'll work on it as soon as possible. For security problems, use private reporting instead (see [SECURITY.md](SECURITY.md)). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Download
 
@@ -39,13 +45,7 @@ Older versions and release notes are on the [Releases page](https://github.com/J
 
 **Make it yours.** Theme, accent color, homepage, search engine, the assistant's corner, AI model and instructions.
 
-### New in 1.0.1: safer by default
-
-- Seeing a saved password asks for Windows Hello, Touch ID or your system password, and logins are only filled into fields you can see.
-- Before Raven installs an extension it shows you what that extension can do, and it checks the extension's signature.
-- The assistant asks you before risky actions, and it ignores instructions hidden in web pages.
-- Websites can only open popups, new tabs or apps like your email app right after you click.
-- Settings are checked before they are saved or loaded.
+**Your language.** 27 languages, from Catalan, Basque and Aranese to Chinese, Hindi and Arabic. Raven follows your computer's language, or pick one in Settings.
 
 <details>
 <summary><b>Keyboard shortcuts</b></summary>
