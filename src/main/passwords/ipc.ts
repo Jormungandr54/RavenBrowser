@@ -1,6 +1,7 @@
 import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type WebContents } from 'electron'
 import { IPC, type PasswordOffer, type PasswordsInfo } from '@shared/types'
 import { settingsStore } from '../settings/store'
+import { confirmIdentity } from './auth'
 import { passwords } from './store'
 
 interface Pending {
@@ -35,7 +36,20 @@ export function registerPasswordIpc(opts: {
 
   // ---- Raven's UI
   opts.handle(IPC.passwordsList, async (): Promise<PasswordsInfo> => ({ entries: store.list(), secure: await store.isSecure() }))
-  opts.handle(IPC.passwordsReveal, (id: string) => store.reveal(id))
+  // Showing or copying a password needs the person at the keyboard to prove it (Windows Hello,
+  // Touch ID, or a confirmation where neither exists). Cancelling returns nothing.
+  opts.handle(IPC.passwordsReveal, async (id: string) => {
+    const entry = store.get(String(id))
+    if (!entry) return undefined
+    let where = entry.origin
+    try {
+      where = new URL(entry.origin).host
+    } catch {
+      /* show the raw origin */
+    }
+    const ok = await confirmIdentity(`Show the saved password for ${entry.username || 'this account'} on ${where}`)
+    return ok ? store.reveal(entry.id) : undefined
+  })
   opts.handle(IPC.passwordsRemove, (id: string) => store.remove(id))
   opts.handle(IPC.passwordsDecide, async (decision: 'save' | 'never' | 'dismiss') => {
     const p = pending

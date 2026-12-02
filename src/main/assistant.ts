@@ -28,12 +28,18 @@ export class AssistantOverlay {
   constructor(private readonly win: BrowserWindow) {
     this.view = new WebContentsView({
       webPreferences: {
-        preload: preloadPath('ui'),
+        preload: preloadPath('assistant'),
         sandbox: true,
         contextIsolation: true,
-        nodeIntegration: false
+        nodeIntegration: false,
+        webviewTag: false
       }
     })
+    // Like the main window: this page never navigates away or opens windows. Its
+    // preload would otherwise be handed to whatever site it ended up on.
+    const wc = this.view.webContents
+    wc.on('will-navigate', (e) => e.preventDefault())
+    wc.setWindowOpenHandler(() => ({ action: 'deny' }))
     this.view.setBackgroundColor('#00000000')
     void loadUiPage(this.view.webContents, 'assistant')
     win.on('resize', () => this.layout())

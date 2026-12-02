@@ -1,4 +1,5 @@
 import type Anthropic from '@anthropic-ai/sdk'
+import { neutralize, oneLine } from './untrusted'
 
 type Message = Anthropic.Beta.Messages.BetaMessageParam
 type Block = Anthropic.Beta.Messages.BetaContentBlockParam
@@ -14,12 +15,16 @@ export interface PageContext {
 /** Longest page text we send with a question. Longer pages are cut and the user is told. */
 export const PAGE_TEXT_LIMIT = 30_000
 
-/** Prepends a <page> block describing what the user is looking at. */
+/**
+ * Prepends a <page> block describing what the user is looking at. Everything in
+ * it comes from the website, so it is stripped of anything that could close the
+ * block early (see untrusted.ts); the user's own message follows after it.
+ */
 export function withPage(text: string, page: PageContext | undefined): string {
   if (!page) return text
-  const lines = [`<page url="${page.url}" title="${page.title.replace(/"/g, "'")}">`]
-  if (page.selection) lines.push(`<selection>\n${page.selection}\n</selection>`)
-  if (page.text) lines.push(`<content>\n${page.text}\n</content>`)
+  const lines = [`<page url="${oneLine(page.url, 500)}" title="${oneLine(page.title)}">`]
+  if (page.selection) lines.push(`<selection>\n${neutralize(page.selection)}\n</selection>`)
+  if (page.text) lines.push(`<content>\n${neutralize(page.text)}\n</content>`)
   lines.push('</page>', '', text)
   return lines.join('\n')
 }

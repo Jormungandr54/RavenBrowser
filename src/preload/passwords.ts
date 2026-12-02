@@ -120,12 +120,16 @@ export function startPasswordHelper(): void {
 
   const fill = async (account: Account, field: HTMLInputElement): Promise<void> => {
     hidePicker()
+    const password = field.type === 'password' ? field : passwordFields(scopeOf(field))[0]
+    const user = field.type === 'password' ? (password ? usernameFieldFor(password) : undefined) : field
+    // Never hand a password to a field a person couldn't see (transparent, tiny, off-screen,
+    // hidden by a parent): that is how a page would collect it without the user noticing.
+    // Checked before asking for the password, so it never even leaves the main process.
+    if ([password, user].some((f) => f && !reallyVisible(f))) return
     const login = (await ipcRenderer.invoke(IPC.pagePasswordsFill, account.id).catch(() => null)) as
       | { username: string; password: string }
       | null
     if (!login) return
-    const password = field.type === 'password' ? field : passwordFields(scopeOf(field))[0]
-    const user = field.type === 'password' ? (password ? usernameFieldFor(password) : undefined) : field
     filling = true
     try {
       if (user && login.username) setValue(user, login.username)
@@ -212,6 +216,17 @@ function setValue(el: HTMLInputElement, value: string): void {
     el.dispatchEvent(new Event('input', { bubbles: true }))
   }
   el.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+/**
+ * Stricter than isVisible, used before filling a password: also rejects zero
+ * opacity (on the field or any parent), fields smaller than a few pixels, and
+ * fields pushed off the top or left of the page.
+ */
+function reallyVisible(el: HTMLElement): boolean {
+  if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false
+  const r = el.getBoundingClientRect()
+  return r.width >= 8 && r.height >= 8 && r.right + scrollX > 0 && r.bottom + scrollY > 0
 }
 
 function isVisible(el: HTMLElement): boolean {

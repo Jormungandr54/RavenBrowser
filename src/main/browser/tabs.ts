@@ -52,6 +52,27 @@ export const pageWebPreferences = {
   nodeIntegrationInSubFrames: true
 }
 
+/**
+ * A page may only open popups, new tabs or other programs (mailto:, tel:) right
+ * after the person clicked or pressed a key in it, the way browsers treat
+ * "user activation". Without it a page could open windows or launch the mail app
+ * on its own, with no one asking.
+ */
+const ACTIVATION_MS = 5000
+const lastInput = new WeakMap<WebContents, number>()
+
+function trackUserInput(wc: WebContents): void {
+  if (lastInput.has(wc)) return
+  lastInput.set(wc, 0)
+  wc.on('input-event', (_e, input) => {
+    if (input.type === 'mouseDown' || input.type === 'rawKeyDown' || input.type === 'keyDown' || input.type === 'touchStart')
+      lastInput.set(wc, Date.now())
+  })
+}
+
+/** Whether the person has clicked or pressed a key in this page in the last few seconds. */
+const hasRecentInput = (wc: WebContents): boolean => Date.now() - (lastInput.get(wc) ?? 0) <= ACTIVATION_MS
+
 /** Open tabs saved for "continue where you left off". */
 export interface SavedSession {
   urls: string[]
@@ -243,7 +264,10 @@ export class TabManager {
 
   /** Popups (e.g. "Sign in with Google") keep their link to the opener; links open as tabs. */
   private handleWindowOpen(wc: WebContents): void {
+    trackUserInput(wc)
     wc.setWindowOpenHandler(({ url, disposition }) => {
+      // Without a recent click or key press the page is acting on its own: no popup, tab or program.
+      if (!hasRecentInput(wc)) return { action: 'deny' }
       if (/^mailto:|^tel:/i.test(url)) {
         void shell.openExternal(url)
         return { action: 'deny' }

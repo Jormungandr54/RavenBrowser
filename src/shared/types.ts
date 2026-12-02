@@ -144,7 +144,8 @@ export const DEFAULT_SETTINGS: Settings = {
   assistant: { visible: true, corner: 'bottom-right' },
   startup: 'restore',
   bookmarksBar: false,
-  downloads: { askWhereToSave: false },
+  // Ask by default: a site can't drop files into Downloads without you seeing it.
+  downloads: { askWhereToSave: true },
   updates: { auto: true },
   passwords: { offerToSave: true, neverSave: [] }
 }
@@ -203,8 +204,22 @@ export interface AIProviderInfo {
   hasKey: boolean
 }
 
+/**
+ * A browser action the assistant wants to take that the user must approve first.
+ * kind: 'click' (a risky-looking button or link), 'submit' (sending a form),
+ * 'sensitive' (typing into a card / one-time-code field), 'navigate' (opening
+ * another site after reading a page). detail is page-controlled text: show it
+ * as plain text only.
+ */
+export interface ConfirmQuery {
+  kind: 'click' | 'submit' | 'sensitive' | 'navigate'
+  detail: string
+  site: string
+}
+
 export type ChatEvent =
   | { requestId: string; type: 'delta'; text: string }
+  | ({ requestId: string; type: 'confirm'; confirmId: string } & ConfirmQuery)
   /** The assistant is doing something in the browser (opening a page, clicking…). */
   | { requestId: string; type: 'action'; text: string }
   | { requestId: string; type: 'notice'; text: string }
@@ -249,6 +264,8 @@ export interface DownloadInfo {
   total: number
   /** ms since epoch. */
   started: number
+  /** The file type can run code (program, script, installer...): opening it asks first. Filled in when listed. */
+  risky?: boolean
 }
 
 /** A saved login. The password itself is only sent to Raven's UI when you ask to see it. */
@@ -408,6 +425,8 @@ export const IPC = {
   aiCancel: 'ai:cancel',
   aiReset: 'ai:reset',
   aiEvent: 'ai:event',
+  /** assistant UI -> main: the user's answer to a 'confirm' chat event. */
+  aiConfirm: 'ai:confirm',
   // assistant overlay
   /** assistant -> main: resize the overlay for the character's current mode. */
   assistantMode: 'assistant:mode',
