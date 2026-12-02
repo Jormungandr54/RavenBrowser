@@ -69,6 +69,9 @@ jobs:
           CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_LINK || '' }}
           CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_KEY_PASSWORD || '' }}
           # Without a certificate the build is unsigned (macOS: see electron-builder.yml).
+          # Pull requests get no certificate secrets (see above), so this only lets the macOS
+          # ad-hoc signature happen there; electron-builder skips all signing in PRs otherwise.
+          CSC_FOR_PULL_REQUEST: 'true'
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_LINK != '' && 'true' || 'false' }}
       - name: macOS app has a valid signature and starts
         # Apple Silicon kills apps whose signature doesn't match their files ("damaged").
