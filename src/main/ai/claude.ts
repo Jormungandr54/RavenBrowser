@@ -53,15 +53,16 @@ export class ClaudeProvider implements AIProvider {
           cache_control: { type: 'ephemeral' },
           // Chat and simple browsing don't need deep reasoning: fewer thinking tokens.
           output_config: { effort: 'low' },
-          // Once the conversation is big, old page reads are cleared server-side
-          // (in chunks, so the cache isn't invalidated every turn).
+          // Page reads are the biggest part of a conversation (up to ~7k tokens each) and are
+          // re-sent on every step: once it passes 20k tokens, all but the 2 newest are cleared
+          // server-side, in chunks of at least 8k so the cache isn't invalidated every turn.
           context_management: {
             edits: [
               {
                 type: 'clear_tool_uses_20250919',
-                trigger: { type: 'input_tokens', value: 30_000 },
-                keep: { type: 'tool_uses', value: 3 },
-                clear_at_least: { type: 'input_tokens', value: 10_000 }
+                trigger: { type: 'input_tokens', value: 20_000 },
+                keep: { type: 'tool_uses', value: 2 },
+                clear_at_least: { type: 'input_tokens', value: 8_000 }
               }
             ]
           },

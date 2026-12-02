@@ -50,7 +50,12 @@ sendBtn.setAttribute('aria-label', t.send)
 $('character').setAttribute('aria-label', t.name)
 document.title = t.name
 
-let current: { id: string; el: HTMLLIElement; text: string } | null = null
+/**
+ * The reply being written. A reply that uses the browser is split into several bubbles,
+ * one per stretch of text, with the actions between them in the order they happened.
+ * `last` is the newest bubble that has text (where the token count goes at the end).
+ */
+let current: { id: string; el: HTMLLIElement; text: string; last: HTMLLIElement | null } | null = null
 let total = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
 
 // ---------- overlay size (the view is only as big as what it shows)
@@ -129,7 +134,11 @@ function showUsage(li: HTMLLIElement, u: TokenUsage): void {
     cacheRead: total.cacheRead + u.cacheRead,
     cacheWrite: total.cacheWrite + u.cacheWrite
   }
-  $('total').textContent = `${fmt(total.input + total.output + total.cacheRead + total.cacheWrite)} ${t.tokens}`
+  // Tokens read back from the cache cost ~10% of the price, so they'd make the count look far
+  // bigger than what's billed: the header shows the full-price ones, the tooltip the cached ones.
+  $('total').textContent = `${fmt(total.input + total.output + total.cacheWrite)} ${t.tokens}`
+  $('total').title = total.cacheRead ? t.usage(total.input + total.cacheWrite, total.output, total.cacheRead) : ''
+  list.scrollTop = list.scrollHeight
 }
 
 function setOpen(open: boolean): void {
@@ -169,7 +178,7 @@ function send(text: string): void {
   setIncludePage(false) // page text is opt-in per message
 
   const id = crypto.randomUUID()
-  current = { id, el: addLine('assistant', '…'), text: '' }
+  current = { id, el: addLine('assistant', '…'), text: '', last: null }
   setBusy(true)
   void raven.ai.chat(id, text, { includePage })
 }
@@ -289,25 +298,32 @@ raven.ai.onEvent((event) => {
   if (event.type === 'action') {
     // "kind|detail" from browserTools.describe: the kind becomes an icon.
     const [kind, detail] = event.text.split('|', 2)
-    const line = addLine('action', kind === 'read' ? t.reading : (detail ?? event.text), c.el)
+    const label = kind === 'read' ? t.reading : (detail ?? event.text)
+    // Text already written stays above the action; what comes after goes in a new bubble below it.
+    const wrote = !!c.text.trim()
+    const line = addLine('action', label, wrote ? undefined : c.el)
     const name = ACTION_ICONS[kind]
     if (name) line.prepend(icon(name, 13), ' ')
+    if (wrote) {
+      c.el = addLine('assistant', '…')
+      c.el.classList.add('cont') // same reply: no second avatar
+      c.text = ''
+    }
     return
   }
   if (event.type === 'delta') {
     c.text += event.text
     c.el.textContent = c.text.trim() || '…'
+    if (c.text.trim()) c.last = c.el
     list.scrollTop = list.scrollHeight
     return
   }
+  // The bubble still waiting for text goes; what was already written stays.
+  if (!c.text.trim()) c.el.remove()
   if (event.type === 'error') {
-    c.el.remove()
     addLine('error', event.message)
     mark.setMood('error')
-  } else {
-    if (!c.text.trim()) c.el.remove()
-    else if (event.usage) showUsage(c.el, event.usage)
-  }
+  } else if (event.usage && c.last) showUsage(c.last, event.usage)
   // A question still open when the request ends can no longer be answered.
   list.querySelectorAll<HTMLButtonElement>('li.confirm button').forEach((b) => (b.disabled = true))
   current = null
