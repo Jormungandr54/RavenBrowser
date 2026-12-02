@@ -4,42 +4,51 @@
 
 > Still in construction.
 
-A light desktop browser built to help you get more done on your computer, with **no data collection**. It rejects cookie banners for you automatically, and it has an AI assistant (shown as a character in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
+A light desktop browser built to help you get more done on your computer, with **no data collection**. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
 
-Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
+## Download
 
-## Features (current state)
-
-| Feature | Status |
+| System | Installer |
 |---|---|
-| Tabs, address bar, back/forward/reload, find in page, zoom, reopen closed tab | ✅ |
-| History page (Ctrl+H): grouped by day, searchable, remove single pages or clear all | ✅ |
-| Start page / work center: clock, search, favorites, tasks, notes, recent pages, Ask Raven | ✅ |
-| Accounts: see which services you're signed in to (Google with email, GitHub with user…) and sign out | ✅ |
-| Chrome extensions: install from the Chrome Web Store ("🧩 Add to Raven") or a folder, toolbar buttons and popups | ✅ most extensions |
-| Right-click menu, DevTools / Inspect, view page source, print | ✅ |
-| Google sign-in (and "Sign in with Google" popups) | ✅ |
-| Privacy defaults: permissions denied by default, Global Privacy Control + DNT headers, no telemetry | ✅ |
-| Ad and tracker blocking (EasyList, EasyPrivacy, uBlock Origin lists via Ghostery's engine, all on this computer), with a per-site allowlist | ✅ |
-| HTTPS-first: sites load securely, with a warning before falling back to an insecure connection | ✅ |
-| Tab sleeping: tabs you haven't used for 15 min are unloaded and come back where you left them; restored sessions only load the tab you're looking at | ✅ |
-| Automatic updates from GitHub Releases on Windows and Linux, verified before installing | ✅ |
-| Hardened app binary (Electron fuses: no Node mode, no inspector, encrypted cookies, verified app archive) | ✅ |
-| Privacy shield in the toolbar: what was blocked on the page (also a cookie banner rejected on an earlier visit), the blocked sites, and per-site switches | ✅ |
-| Privacy report: every site's blocked trackers and where they were going (grouped by domain), and which cookie banners were rejected | ✅ |
-| Automatic cookie-banner rejection (known consent platforms + multilingual text matching), also inside iframes (e.g. Sourcepoint) | ✅ |
-| Downloads: progress in the toolbar, Downloads panel (open, show in folder, pause, resume, cancel) | ✅ |
-| Favorites bar under the toolbar (Ctrl+Shift+B) | ✅ |
-| Continue where you left off: reopens your tabs on start (or open the start page — your choice) | ✅ |
-| Password manager: offers to save logins, fills them when you pick the account, encrypted with your OS keychain, stays on this computer | ✅ |
-| AI assistant with switchable providers: Claude (Anthropic), DeepSeek and Google Gemini | ✅ chat with page context |
-| Token saving: prompt caching, page text only on request, limited memory, reply length, token counter | ✅ |
-| Assistant can act in the browser: open pages, read them, click, type, pick options, press keys, scroll (also inside embedded frames) | ✅ |
-| The assistant is a little egg in the corner that cracks open when you chat (Ctrl+Shift+A); hides after 5 min with no API key | ✅ |
-| Your logo everywhere (app icon, tabs) and a short logo intro at start-up (a gentle fade with reduced motion) | ✅ |
-| Customization: theme, accent color, homepage, search engine, assistant corner, AI model and instructions | ✅ |
+| **Windows** 10/11 (64-bit) | [RavenBrowser-Setup-x64.exe](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-Setup-x64.exe) |
+| **Linux** (any distribution) | [RavenBrowser-linux-x86_64.AppImage](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-x86_64.AppImage) |
+| **Linux** (Debian, Ubuntu) | [RavenBrowser-linux-amd64.deb](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-amd64.deb) |
+| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) |
 
-## Keyboard shortcuts
+Older versions and release notes are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases). Only download Raven from there.
+
+> **The builds are not code-signed yet**, so your system will warn you the first time:
+>
+> - **Windows**: "Windows protected your PC". Click **More info → Run anyway**.
+> - **macOS**: open **System Settings → Privacy & Security** and click **Open Anyway**. If macOS says the app "is damaged", run `xattr -dr com.apple.quarantine /Applications/RavenBrowser.app` in Terminal.
+> - **Linux AppImage**: make the file executable (`chmod +x RavenBrowser-linux-x86_64.AppImage`) and run it.
+>
+> Raven updates itself on Windows and Linux and checks every update against its SHA-512 checksum. On macOS, download new versions by hand. See [SECURITY.md](SECURITY.md).
+
+## Features
+
+**Browsing.** Tabs, history (Ctrl+H), downloads panel, favorites bar, find in page, zoom, a start page with search, tasks, notes and recent pages. It reopens your tabs where you left off, and unused tabs sleep after 15 minutes to save memory.
+
+**Privacy.** No telemetry. Ads and trackers are blocked on your computer (EasyList, EasyPrivacy and uBlock Origin lists). Cookie banners are rejected automatically, also inside frames. HTTPS-first, website permissions denied by default, and Global Privacy Control headers. The shield in the toolbar shows what was blocked on each page, and the privacy report shows it for every site.
+
+**AI assistant.** Choose Claude, DeepSeek or Gemini. Raven can explain the page or act in the browser for you: open pages, click, type, fill forms and scroll. It saves tokens by sending page text only when needed.
+
+**Extensions and accounts.** Install most Chrome extensions straight from the Chrome Web Store. Google sign-in works, and you can see which services you're signed in to.
+
+**Passwords.** Raven offers to save logins, encrypts them with your system's keychain, and keeps them on your computer.
+
+**Make it yours.** Theme, accent color, homepage, search engine, the assistant's corner, AI model and instructions.
+
+### New in 1.0.1: safer by default
+
+- Seeing a saved password asks for Windows Hello, Touch ID or your system password, and logins are only filled into fields you can see.
+- Before Raven installs an extension it shows you what that extension can do, and it checks the extension's signature.
+- The assistant asks you before risky actions, and it ignores instructions hidden in web pages.
+- Websites can only open popups, new tabs or apps like your email app right after you click.
+- Settings are checked before they are saved or loaded.
+
+<details>
+<summary><b>Keyboard shortcuts</b></summary>
 
 `Ctrl` is `Cmd` on macOS.
 
@@ -58,9 +67,11 @@ Runs on **Windows** and **Linux**, and on **macOS** (unsigned builds for now).
 | F11, Ctrl+, | Full screen, settings (press again to close) |
 | Ctrl+Shift+A | Call or send away Raven |
 
+</details>
+
 ## AI setup
 
-Open **Settings (⚙) → AI assistant**, choose a provider (Claude, DeepSeek or Gemini) and model, and paste your API key — or just paste the key on its own in Raven's chat. Anthropic keys start with `sk-ant-` (console.anthropic.com), DeepSeek keys with `sk-` (platform.deepseek.com), Gemini keys with `AIza` or `AQ.` (aistudio.google.com). The key is encrypted with your operating system's keychain and is only ever sent to that provider. For development you can instead set `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY` or `GEMINI_API_KEY` (see `.env.example`).
+Open **Settings → AI assistant**, choose a provider and model, and paste your API key (or just paste the key in Raven's chat). Keys come from [console.anthropic.com](https://console.anthropic.com) (Claude), [platform.deepseek.com](https://platform.deepseek.com) (DeepSeek) or [aistudio.google.com](https://aistudio.google.com) (Gemini). The key is encrypted with your system's keychain and is only sent to that provider.
 
 ## Building from source
 
