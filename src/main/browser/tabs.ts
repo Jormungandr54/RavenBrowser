@@ -15,6 +15,7 @@ import { allowInsecure, failedUpgrade, insecureWarningPage } from '../privacy/ht
 import { BROWSING_PARTITION } from '../privacy/session'
 import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
+import { hasRecentInput, trackUserInput } from './gesture'
 import { history } from './history'
 import { canSleep, restoreFromSleep, saveForSleep, SLEEP_CHECK_MS, type SleepState } from './tabSleep'
 
@@ -243,7 +244,10 @@ export class TabManager {
 
   /** Popups (e.g. "Sign in with Google") keep their link to the opener; links open as tabs. */
   private handleWindowOpen(wc: WebContents): void {
+    trackUserInput(wc)
     wc.setWindowOpenHandler(({ url, disposition }) => {
+      // Without a recent click or key press the page is acting on its own: no popup, tab or program.
+      if (!hasRecentInput(wc)) return { action: 'deny' }
       if (/^mailto:|^tel:/i.test(url)) {
         void shell.openExternal(url)
         return { action: 'deny' }
