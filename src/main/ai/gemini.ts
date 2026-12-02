@@ -1,11 +1,12 @@
+import { app } from 'electron'
 import type { TokenUsage } from '@shared/types'
 import type { ToolDef } from './browserTools'
 import { type AIProvider, type ChatRequest, MAX_TOKENS, systemPrompt } from './provider'
 
 /** Most browser actions in one turn before the assistant stops and reports back. */
 const MAX_STEPS = 30
-/** GEMINI_BASE_URL is for development only (e.g. a local mock server). */
-const baseUrl = (): string => process.env['GEMINI_BASE_URL'] || 'https://generativelanguage.googleapis.com'
+/** GEMINI_BASE_URL is for development only (e.g. a local mock server). Ignored in the installed app, as the API key goes to this address. */
+const baseUrl = (): string => (!app.isPackaged && process.env['GEMINI_BASE_URL']) || 'https://generativelanguage.googleapis.com'
 
 /** One piece of a message. thoughtSignature (Gemini 3) must be sent back exactly as received. */
 interface Part {

@@ -1,10 +1,16 @@
+import { app } from 'electron'
 import type { TokenUsage } from '@shared/types'
 import { type AIProvider, type ChatRequest, MAX_TOKENS, systemPrompt } from './provider'
 
 /** Most browser actions in one turn before the assistant stops and reports back. */
 const MAX_STEPS = 30
-/** DEEPSEEK_BASE_URL is for development only (e.g. a local mock server). */
-const endpoint = (): string => `${process.env['DEEPSEEK_BASE_URL'] || 'https://api.deepseek.com'}/chat/completions`
+/**
+ * DEEPSEEK_BASE_URL is for development only (e.g. a local mock server). It is ignored in
+ * the installed app: the API key is sent to this address, so a stray or planted
+ * environment variable must not be able to redirect it.
+ */
+const endpoint = (): string =>
+  `${(!app.isPackaged && process.env['DEEPSEEK_BASE_URL']) || 'https://api.deepseek.com'}/chat/completions`
 
 interface ToolCall {
   id: string
