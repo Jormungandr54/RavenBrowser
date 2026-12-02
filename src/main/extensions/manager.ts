@@ -1,8 +1,13 @@
-import { app, net, type Session } from 'electron'
+import { app, BrowserWindow, dialog, net, type Session } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ExtensionInfo } from '@shared/types'
-import { crxToZip, extractZip } from './zip'
+import { verifyCrx } from './crx'
+import { summarizePermissions } from './permissions'
+import { extractZip } from './zip'
+
+/** Biggest extension package accepted from the store. */
+const MAX_CRX_BYTES = 100 * 1024 * 1024
 
 /**
  * Chrome extensions, using Electron's built-in extension support.
@@ -54,17 +59,27 @@ export class ExtensionManager {
       `&prodversion=${process.versions.chrome}&x=${encodeURIComponent(`id=${id}&uc`)}`
     const res = await net.fetch(url)
     if (!res.ok) throw new Error(`Couldn't download the extension (${res.status}).`)
+    if (Number(res.headers.get('content-length') ?? 0) > MAX_CRX_BYTES) throw new Error('The extension package is too large.')
     const crx = Buffer.from(await res.arrayBuffer())
     if (crx.length < 100) throw new Error('The Chrome Web Store returned no package for this extension.')
+    if (crx.length > MAX_CRX_BYTES) throw new Error('The extension package is too large.')
+    // Must be signed by the key behind this id; unsigned or swapped packages are refused.
+    const zip = verifyCrx(crx, id)
 
     const target = join(this.dir, id)
     const tmp = `${target}.tmp`
-    rmSync(tmp, { recursive: true, force: true })
-    mkdirSync(tmp, { recursive: true })
-    extractZip(crxToZip(crx), tmp)
-    // Chrome refuses unpacked extensions with reserved names like _metadata.
-    rmSync(join(tmp, '_metadata'), { recursive: true, force: true })
-    if (!existsSync(join(tmp, 'manifest.json'))) throw new Error('The package has no manifest.json.')
+    try {
+      rmSync(tmp, { recursive: true, force: true })
+      mkdirSync(tmp, { recursive: true })
+      extractZip(zip, tmp)
+      // Chrome refuses unpacked extensions with reserved names like _metadata.
+      rmSync(join(tmp, '_metadata'), { recursive: true, force: true })
+      if (!existsSync(join(tmp, 'manifest.json'))) throw new Error('The package has no manifest.json.')
+      if (!(await this.approve(tmp))) throw new Error('Installation cancelled.')
+    } catch (err) {
+      rmSync(tmp, { recursive: true, force: true })
+      throw err
+    }
 
     await this.unload(id)
     rmSync(target, { recursive: true, force: true })
@@ -79,6 +94,7 @@ export class ExtensionManager {
 
   async loadFolder(path: string): Promise<ExtensionInfo> {
     if (!existsSync(join(path, 'manifest.json'))) throw new Error('That folder has no manifest.json.')
+    if (!(await this.approve(path))) throw new Error('Cancelled.')
     const existing = this.entries.find((e) => e.path === path)
     const entry: Entry = existing ?? { key: `folder-${Date.now()}`, path, source: 'folder', enabled: true }
     entry.enabled = true
@@ -87,6 +103,35 @@ export class ExtensionManager {
     await this.unload(entry.key)
     await this.load(entry)
     return this.info(entry)
+  }
+
+  /** Shows what the extension can do and asks before it is added. Cancel is the default answer. */
+  private async approve(path: string): Promise<boolean> {
+    let manifest: Record<string, unknown>
+    try {
+      manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf-8'))
+    } catch {
+      throw new Error('The extension’s manifest.json could not be read.')
+    }
+    const clean = (s: string): string => s.replace(/\s+/g, ' ').trim().slice(0, 80)
+    const name = clean(localized(path, manifest, String(manifest.name ?? 'Unknown extension')))
+    const version = clean(String(manifest.version ?? ''))
+    const { lines, serious } = summarizePermissions(manifest)
+    const options = {
+      type: serious ? ('warning' as const) : ('question' as const),
+      title: 'Add extension?',
+      message: `Add “${name}”${version ? ` (version ${version})` : ''} to Raven?`,
+      detail:
+        (lines.length ? `It will be able to:\n${lines.map((l) => `• ${l}`).join('\n')}` : 'It asks for no special permissions.') +
+        '\n\nExtensions can see and change what you do on the sites they have access to. Only add ones you trust.',
+      buttons: ['Cancel', 'Add extension'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true
+    }
+    const win = BrowserWindow.getFocusedWindow()
+    const { response } = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options)
+    return response === 1
   }
 
   async setEnabled(key: string, enabled: boolean): Promise<void> {
