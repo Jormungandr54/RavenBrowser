@@ -14,7 +14,8 @@
     "dist:win": "npm run build && electron-builder --win --publish never",
     "dist:linux": "npm run build && electron-builder --linux --publish never",
     "dist:mac": "npm run build && electron-builder --mac --publish never",
-    "test": "electron-vite build && electron test/app.test.cjs"
+    "test": "electron-vite build && electron test/app.test.cjs && electron test/languages.test.cjs",
+    "check:locales": "node scripts/check-locales.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
