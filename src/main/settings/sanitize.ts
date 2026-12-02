@@ -78,6 +78,17 @@ const RULES: Record<string, Clean> = {
 }
 
 /**
+ * What a setting without its own entry in RULES may hold, judged by its default:
+ * a boolean, a short text or a plain number. Lists and anything else need an entry.
+ */
+function defaultRule(model: unknown): Clean | undefined {
+  if (typeof model === 'boolean') return bool
+  if (typeof model === 'string') return text()
+  if (typeof model === 'number') return int(-1_000_000, 1_000_000)
+  return undefined
+}
+
+/**
  * Returns only the part of `patch` that is valid for `base` (the shape of the
  * defaults). `version` can't be set from outside.
  */
@@ -95,8 +106,12 @@ export function sanitizeSettings(base: Record<string, unknown>, patch: unknown, 
       if (Object.keys(inner).length) out[key] = inner
       continue
     }
-    const rule = RULES[full] ?? (typeof model === 'boolean' ? bool : undefined)
-    if (!rule) continue
+    const rule = RULES[full] ?? defaultRule(model)
+    if (!rule) {
+      // A list of something this file knows nothing about: say so, or the setting would never save.
+      console.warn(`Setting "${full}" has no rule in sanitize.ts, so it is ignored. Add one to RULES.`)
+      continue
+    }
     const cleaned = rule(value)
     if (cleaned !== BAD && cleaned !== undefined) out[key] = cleaned
   }

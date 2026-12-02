@@ -63,7 +63,7 @@ export function summarizePermissions(manifest: Record<string, unknown>): Permiss
   const serious: string[] = []
   const normal: string[] = []
 
-  if ([...hosts].some(isBroadHost)) serious.push('⚠ Read and change everything you do on every website')
+  if ([...hosts].some(isBroadHost)) serious.push('Read and change everything you do on every website')
   else if (hosts.size) {
     const names = [...hosts].map((h) => h.replace(/^[^:]+:\/\/(\*\.)?/, '').replace(/\/.*$/, '') || h)
     const shown = [...new Set(names)].slice(0, 6)
@@ -76,7 +76,7 @@ export function summarizePermissions(manifest: Record<string, unknown>): Permiss
     if (isHostPattern(p) || QUIET.has(p)) continue
     const known = KNOWN[p]
     if (!known) unknown.push(p)
-    else (known.serious ? serious : normal).push(`${known.serious ? '⚠ ' : ''}${known.text}`)
+    else (known.serious ? serious : normal).push(known.text)
   }
   if (unknown.length) normal.push(`Other permissions: ${unknown.slice(0, 8).join(', ')}${unknown.length > 8 ? '…' : ''}`)
 
