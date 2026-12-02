@@ -64,7 +64,12 @@ jobs:
       - name: Package
         # Never publishes (the release job does). Signing turns on by itself once the
         # CSC_LINK / CSC_KEY_PASSWORD secrets exist, and only for tag builds.
-        run: npx electron-builder --publish never
+        shell: bash
+        run: |
+          # An empty CSC_LINK is read as a certificate path (the project folder) and fails
+          # the build, so drop the variables when there is no certificate.
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; fi
+          npx electron-builder --publish never
         env:
           CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_LINK || '' }}
           CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_KEY_PASSWORD || '' }}
