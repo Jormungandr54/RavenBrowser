@@ -58,6 +58,11 @@ const server = http.createServer((req, res) => {
             '<script>function reject() { document.cookie = "consent=rejected; path=/; max-age=3600"; document.getElementById("onetrust-banner-sdk").remove() }</script>')
     )
   }
+  // A button covering the page that opens a tab when clicked.
+  if (req.url === '/popup')
+    return res.end(
+      '<title>Popup test</title><button style="position:fixed;left:0;top:0;width:300px;height:300px" onclick="window.open(\'/pop-target\', \'_blank\')">open</button>'
+    )
   if (req.url === '/long') res.end('<title>Long page</title><div style="height:5000px">long</div>')
   else res.end(`<title>Page ${req.url}</title><p>${req.url}</p>`)
 })
@@ -86,6 +91,58 @@ async function run() {
   check('only the active tab loads; the others wait asleep', !s.tabs[0].asleep && s.tabs[1].asleep && s.tabs[2].asleep)
   const [longTab, aTab, bTab] = s.tabs.map((t) => t.id)
 
+  console.log('Assistant isolation')
+  for (let i = 0; i < 40 && !page('/assistant/'); i++) await wait(500) // slower on a busy machine
+  const assistantView = page('/assistant/')
+  check('the assistant page is loaded', !!assistantView)
+  if (assistantView) {
+    const keys = await assistantView.executeJavaScript('Object.keys(window.raven).sort().join(",")')
+    check('assistant only gets the small API', keys === 'ai,assistant,platform,settings', keys)
+    const homepageBefore = (await ui('raven.settings.get()')).homepage
+    await assistantView.executeJavaScript(`raven.settings.update({ homepage: 'https://evil.example/', ai: { memory: 12 } })`)
+    check('assistant cannot change settings outside its AI ones', (await ui('raven.settings.get()')).homepage === homepageBefore)
+    await assistantView.executeJavaScript(`location.href = ${JSON.stringify(`${base}/a`)}`).catch(() => {})
+    await wait(1500)
+    check('assistant page cannot navigate away', assistantView.getURL().includes('/assistant/'), assistantView.getURL())
+  }
+  const uiKeys = await ui('Object.keys(window.raven).includes("passwords")')
+  check('the browser UI keeps the full API', uiKeys === true)
+
+  console.log('Settings validation')
+  const get = () => ui('raven.settings.get()')
+  const set = (patchJs) => ui(`raven.settings.update(${patchJs})`)
+  const before = await get()
+  // settings.json (written before start) held a javascript: homepage and an unknown theme.
+  check('invalid values in settings.json are ignored on load', before.homepage === '' && before.theme === 'system', `${before.homepage} / ${before.theme}`)
+  await set(`{ homepage: 'javascript:alert(1)', theme: 'neon', accentColor: 'red;}body{display:none', intro: 'yes' }`)
+  const bad = await get()
+  check(
+    'invalid settings are refused',
+    bad.homepage === '' && bad.theme === 'system' && bad.accentColor === before.accentColor && bad.intro === before.intro,
+    `${bad.homepage} / ${bad.theme} / ${bad.accentColor} / ${bad.intro}`
+  )
+  await set(`{ performance: { sleepAfterMinutes: -5 }, ai: { memory: 99999 }, evil: 1, version: 99 }`)
+  const range = await get()
+  check(
+    'out-of-range numbers, unknown keys and the version are refused',
+    range.performance.sleepAfterMinutes === before.performance.sleepAfterMinutes &&
+      range.ai.memory === before.ai.memory &&
+      !('evil' in range) &&
+      range.version === before.version
+  )
+  await set(`JSON.parse('{"__proto__":{"polluted":"yes"},"ai":{"__proto__":{"polluted2":"yes"}}}')`)
+  check('__proto__ in a patch pollutes nothing', ({}).polluted === undefined && ({}).polluted2 === undefined && !('polluted' in (await get())))
+  await set(
+    `{ favorites: [{ title: 'Ok', url: 'https://ok.example/' }, { title: 'Bad', url: 'javascript:alert(1)' }, { title: 'Missing' }], theme: 'dark', startup: 'newtab' }`
+  )
+  const good = await get()
+  check(
+    'valid values are kept and bad list entries dropped',
+    good.theme === 'dark' && good.startup === 'newtab' && good.favorites.length === 1 && good.favorites[0].url === 'https://ok.example/',
+    JSON.stringify(good.favorites)
+  )
+  await set(`{ theme: ${JSON.stringify(before.theme)}, startup: ${JSON.stringify(before.startup)}, favorites: ${JSON.stringify(before.favorites)} }`)
+
   console.log('Background tabs')
   await ui(`raven.tabs.create(${JSON.stringify(`${base}/c`)})`)
   await ui(`raven.tabs.activate(${longTab})`)
@@ -93,6 +150,12 @@ async function run() {
   check('activating a tab works after opening another', s.activeId === longTab)
 
   console.log('Tab sleeping')
+  // The first tab may still be finishing its load on a busy machine.
+  for (let i = 0; i < 30 && !page('/long'); i++) await wait(500)
+  if (!page('/long')) {
+    console.log('  urls open:', webContents.getAllWebContents().map((w) => w.getURL()).join(' | '))
+    console.log('  tabs:', JSON.stringify((await state()).tabs.map((t) => ({ id: t.id, url: t.url, asleep: t.asleep }))))
+  }
   await page('/long').executeJavaScript('window.scrollTo(0, 1200)')
   await wait(1000)
   await ui(`raven.tabs.activate(${aTab})`)
@@ -112,11 +175,18 @@ async function run() {
 
   console.log('Cookie banners')
   await ui(`raven.tabs.activate(${bTab})`)
-  await wait(1500) // let the restored tab finish waking up before navigating it
+  // Let the restored tab finish waking up before navigating it (slower on a busy machine).
+  for (let i = 0; i < 40 && (await state()).tabs.find((t) => t.id === bTab).asleep; i++) await wait(500)
+  await wait(3000)
   await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/cmp`)})`)
-  for (let i = 0; i < 20 && !(await state()).tabs.find((t) => t.id === bTab).bannersRejected; i++) await wait(250)
+  const t0 = Date.now()
+  for (let i = 0; i < 80 && !(await state()).tabs.find((t) => t.id === bTab).bannersRejected; i++) await wait(250)
   s = await state()
-  check('the banner is rejected on the first visit', s.tabs.find((t) => t.id === bTab).bannersRejected === 1)
+  check(
+    'the banner is rejected on the first visit',
+    s.tabs.find((t) => t.id === bTab).bannersRejected === 1,
+    `${Date.now() - t0} ms`
+  )
   await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/a`)})`)
   await wait(1000)
   await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/cmp`)})`)
@@ -127,6 +197,26 @@ async function run() {
     again.bannersRejected === 0 && typeof again.bannerRejectedAt === 'number',
     `rejected now: ${again.bannersRejected}, earlier: ${again.bannerRejectedAt ? 'yes' : 'no'}`
   )
+
+  console.log('Popups need a user gesture')
+  await ui(`raven.tabs.navigate(${bTab}, ${JSON.stringify(`${base}/popup`)})`)
+  await ui(`raven.tabs.activate(${bTab})`)
+  for (let i = 0; i < 40 && !page('/popup'); i++) await wait(250)
+  await wait(1500)
+  const popPage = page('/popup')
+  const tabCount = async () => (await state()).tabs.length
+  const tabsBefore = await tabCount()
+  // A page opening a tab on its own (no click or key press) is refused.
+  await popPage.executeJavaScript(`window.open('/pop-target', '_blank'); 0`)
+  await wait(2500)
+  check('a page cannot open a tab by itself', (await tabCount()) === tabsBefore && !page('/pop-target'), `${tabsBefore} -> ${await tabCount()} tabs`)
+  // The same call right after a real click goes through.
+  popPage.focus()
+  popPage.sendInputEvent({ type: 'mouseMove', x: 50, y: 50 })
+  popPage.sendInputEvent({ type: 'mouseDown', x: 50, y: 50, button: 'left', clickCount: 1 })
+  popPage.sendInputEvent({ type: 'mouseUp', x: 50, y: 50, button: 'left', clickCount: 1 })
+  for (let i = 0; i < 20 && !page('/pop-target'); i++) await wait(250)
+  check('a click lets the page open a tab', !!page('/pop-target') && (await tabCount()) === tabsBefore + 1, `${tabsBefore} -> ${await tabCount()} tabs`)
 
   console.log('Auto-update')
   // Record every state the UI is told about.
@@ -178,7 +268,7 @@ server.listen(0, '127.0.0.1', () => {
   fs.writeFileSync(devConfig, ['provider: generic', `url: ${base}/updates/`, 'updaterCacheDirName: raven-browser-test-updater'].join('\n'))
   process.on('exit', () => fs.rmSync(devConfig, { force: true }))
   // Shortest sleep time, so the test doesn't take 15 minutes.
-  fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ performance: { sleepTabs: true, sleepAfterMinutes: 1 } }))
+  fs.writeFileSync(path.join(profile, 'settings.json'), JSON.stringify({ performance: { sleepTabs: true, sleepAfterMinutes: 1 }, homepage: 'javascript:alert(1)', theme: 'neon' }))
 
   require(path.join(__dirname, '../out/main/index.js'))
   app

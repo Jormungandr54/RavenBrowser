@@ -16,8 +16,10 @@ export default defineConfig({
       externalizeDeps: false,
       rollupOptions: {
         input: {
-          // Preload for Raven's own UI (tab strip + assistant).
+          // Preload for Raven's browser UI (tab strip, toolbar, panels): the full API.
           ui: resolve('src/preload/ui.ts'),
+          // Preload for the assistant overlay: only what the chat needs.
+          assistant: resolve('src/preload/assistant.ts'),
           // Preload injected into every website (cookie banner rejection).
           page: resolve('src/preload/page.ts')
         }
