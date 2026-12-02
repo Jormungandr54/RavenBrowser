@@ -28,7 +28,7 @@ pageToggle.replaceChildren(icon('page', 16))
 const NO_KEY_TIMEOUT = 5 * 60_000
 /** API keys Raven can use, pasted on their own into the chat: provider id + its first model. */
 const SUPPORTED_KEYS: { re: RegExp; provider: string; model: string }[] = [
-  { re: /^sk-ant-[A-Za-z0-9_-]{20,}$/, provider: 'claude', model: 'claude-haiku-5-5' },
+  { re: /^sk-ant-[A-Za-z0-9_-]{20,}$/, provider: 'claude', model: 'claude-sonnet-5-5' },
   // DeepSeek keys are "sk-" followed by 32 hex characters.
   { re: /^sk-[0-9a-f]{32}$/, provider: 'deepseek', model: 'deepseek-chat' },
   // Google keys: the classic "AIza…" and the newer "AQ.…" format.

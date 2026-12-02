@@ -14,8 +14,8 @@ const MAX_STEPS = 30
 export class ClaudeProvider implements AIProvider {
   readonly id = 'claude'
   readonly name = 'Claude (Anthropic)'
-  // Haiku is by far the cheapest; Opus is the most capable.
-  readonly models = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-fable-5-2']
+  // Sonnet is the default (price and reliability); Haiku is by far the cheapest; Opus and Fable the most capable.
+  readonly models = ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5', 'claude-fable-5-2']
 
   private conversation = new Conversation()
 
@@ -35,6 +35,8 @@ export class ClaudeProvider implements AIProvider {
     conv.beginTurn(req.userText, req.memory, `${req.model}\n${system}`)
 
     const tools = req.tools.definitions.map((t) => ({ ...t, eager_input_streaming: true }))
+    // Haiku has no server-side fallback model, and its docs say not to send the parameter.
+    const fallback = !req.model.startsWith('claude-haiku')
     const usage: TokenUsage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
     let jsonRetries = 0
     let thinkingRetried = false
@@ -68,8 +70,8 @@ export class ClaudeProvider implements AIProvider {
           },
           // If the model declines for safety reasons, the API retries on a
           // suitable fallback model inside the same request.
-          betas: ['server-side-fallback-2026-07-01', 'context-management-2025-06-27'],
-          fallbacks: 'default'
+          betas: fallback ? ['server-side-fallback-2026-07-01', 'context-management-2025-06-27'] : ['context-management-2025-06-27'],
+          ...(fallback ? { fallbacks: 'default' as const } : {})
         },
         { signal: req.signal }
       )

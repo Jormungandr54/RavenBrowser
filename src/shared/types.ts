@@ -139,7 +139,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ai: {
     enabled: true,
     provider: 'claude',
-    model: 'claude-opus-5-5',
+    // Half Opus's price and reliable on multi-step browsing; Opus and Haiku are in Settings.
+    model: 'claude-sonnet-5-5',
     customInstructions: '',
     replyLength: 'normal',
     memory: 12
