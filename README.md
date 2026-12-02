@@ -2,9 +2,15 @@
 
 **Your very own browser.**
 
-> Still in construction.
+Raven is made to fight back against the mega-corporations that run the web: a browser that works for you, not for advertisers. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
 
-A light desktop browser built to help you get more done on your computer, with **no data collection**. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
+> **We don't collect your data. None.**
+> Raven has no accounts, no telemetry and no servers of ours that your browsing goes through. Your history, passwords and settings stay on your computer. Because we have nothing about you, there is nothing we could share, sell or hand over to anyone who asks, and what you do with Raven stays yours (and your responsibility).
+
+> [!WARNING]
+> **Raven is still in an early stage.** Don't use it yet for very important things such as your bank accounts; keep a well-known browser for those for now. And remember: the best protection for your computer will always be you. Keep your system updated and think before you click or download.
+
+**Found a problem?** Please [open an issue](https://github.com/Jormungandr54/RavenBrowser/issues) and tell us what happened. We'll work on it as soon as possible. For security problems, use private reporting instead (see [SECURITY.md](SECURITY.md)). What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Download
 
@@ -13,7 +19,7 @@ A light desktop browser built to help you get more done on your computer, with *
 | **Windows** 10/11 (64-bit) | [RavenBrowser-Setup-x64.exe](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-Setup-x64.exe) |
 | **Linux** (any distribution) | [RavenBrowser-linux-x86_64.AppImage](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-x86_64.AppImage) |
 | **Linux** (Debian, Ubuntu) | [RavenBrowser-linux-amd64.deb](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-amd64.deb) |
-| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) |
+| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) (the Mac app in 1.0.2 may not open; fixed in the next version) |
 
 Older versions and release notes are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases). Only download Raven from there.
 
@@ -38,14 +44,6 @@ Older versions and release notes are on the [Releases page](https://github.com/J
 **Passwords.** Raven offers to save logins, encrypts them with your system's keychain, and keeps them on your computer.
 
 **Make it yours.** Theme, accent color, homepage, search engine, the assistant's corner, AI model and instructions.
-
-### New in 1.0.1: safer by default
-
-- Seeing a saved password asks for Windows Hello, Touch ID or your system password, and logins are only filled into fields you can see.
-- Before Raven installs an extension it shows you what that extension can do, and it checks the extension's signature.
-- The assistant asks you before risky actions, and it ignores instructions hidden in web pages.
-- Websites can only open popups, new tabs or apps like your email app right after you click.
-- Settings are checked before they are saved or loaded.
 
 <details>
 <summary><b>Keyboard shortcuts</b></summary>
