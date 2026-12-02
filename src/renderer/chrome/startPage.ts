@@ -1,10 +1,9 @@
 // The start page shown in new tabs: clock, search, favorites, tasks, notes, recent pages, Ask Raven.
 import { SEARCH_ENGINES, type Task } from '@shared/types'
+import { locale as lang, t } from '../i18n'
 import { icon } from '../icons'
 import { $, app, el, hostname, openUrl, raven } from './dom'
 import { openHub } from './panels'
-
-const lang = navigator.language
 
 function tick(): void {
   const now = new Date()
@@ -16,7 +15,7 @@ setInterval(tick, 10_000)
 
 export function renderStart(): void {
   const engine = SEARCH_ENGINES.find((e) => e.id === app.settings?.searchEngine) ?? SEARCH_ENGINES[0]
-  $<HTMLInputElement>('newtab-input').placeholder = `Search with ${engine.name} or enter address`
+  $<HTMLInputElement>('newtab-input').placeholder = t('start.searchWith', { engine: engine.name })
   renderFavorites()
   renderTasks()
   if (document.activeElement !== $('notes')) $<HTMLTextAreaElement>('notes').value = app.settings?.workspace.notes ?? ''
@@ -55,7 +54,7 @@ function renderFavorites(): void {
     } else tile.textContent = letter
     const remove = el('button', 'remove')
     remove.append(icon('close', 11))
-    remove.title = 'Remove'
+    remove.title = t('common.remove')
     remove.addEventListener('click', (e) => {
       e.preventDefault()
       e.stopPropagation()
@@ -65,7 +64,7 @@ function renderFavorites(): void {
     return a
   })
   const add = el('button', 'fav')
-  add.append(el('span', 'tile', '+'), el('span', 'name', 'Add site'))
+  add.append(el('span', 'tile', '+'), el('span', 'name', t('start.addSite')))
   add.addEventListener('click', () => {
     $('fav-form').hidden = false
     $('fav-title').focus()
@@ -107,7 +106,7 @@ function renderTasks(): void {
       box.addEventListener('change', () => saveTasks(tasks.map((t) => (t.id === task.id ? { ...t, done: box.checked } : t))))
       const del = el('button')
       del.append(icon('close', 13))
-      del.title = 'Delete'
+      del.title = t('common.delete')
       del.addEventListener('click', () => saveTasks(tasks.filter((t) => t.id !== task.id)))
       li.append(box, el('span', '', task.text), del)
       return li
@@ -149,11 +148,11 @@ function ago(time: number): string {
 async function renderRecent(): Promise<void> {
   const entries = await raven.history.list(12)
   if (!app.settings?.privacy.history) {
-    $('recent').replaceChildren(el('li', 'muted', 'History is turned off in Settings.'))
+    $('recent').replaceChildren(el('li', 'muted', t('start.historyOff')))
     return
   }
   if (!entries.length) {
-    $('recent').replaceChildren(el('li', 'muted', 'Pages you visit will show up here.'))
+    $('recent').replaceChildren(el('li', 'muted', t('history.empty')))
     return
   }
   $('recent').replaceChildren(

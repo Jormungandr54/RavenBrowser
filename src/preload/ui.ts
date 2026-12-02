@@ -19,6 +19,7 @@ import {
   type PrivacyReport,
   type Settings,
   type TabsState,
+  type UiLanguage,
   type UpdateInfo
 } from '@shared/types'
 
@@ -31,6 +32,8 @@ const subscribe = <T>(channel: string, fn: (value: T) => void): (() => void) => 
 /** The API Raven's own UI pages get as `window.raven`. Websites never see it. */
 const api = {
   platform: process.platform,
+  /** The UI language and its texts (asked once, synchronously, so pages can draw right away). */
+  i18n: ipcRenderer.sendSync(IPC.i18nGet) as UiLanguage,
   tabs: {
     create: (url?: string): Promise<number> => ipcRenderer.invoke(IPC.tabsNew, url),
     close: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsClose, id),

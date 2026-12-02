@@ -38,3 +38,21 @@ export function openUrl(url: string, e?: MouseEvent): void {
   if (e && (e.ctrlKey || e.metaKey || e.button === 1)) void raven.tabs.create(url)
   else void raven.tabs.navigate(app.state.activeId, url)
 }
+
+/** sessionStorage lasts until Raven closes and survives the page reloading (after a language change). */
+export function sessionGet(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function sessionSet(key: string, value: string | null): void {
+  try {
+    if (value === null) sessionStorage.removeItem(key)
+    else sessionStorage.setItem(key, value)
+  } catch {
+    /* storage unavailable: the page just reloads without reopening Settings */
+  }
+}

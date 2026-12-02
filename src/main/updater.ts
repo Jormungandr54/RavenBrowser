@@ -39,13 +39,13 @@ function set(next: UpdateStatus): void {
   for (const fn of listeners) fn(updateInfo())
 }
 
-/** Why this copy of Raven can't update itself, if it can't. */
+/** Why this copy of Raven can't update itself, if it can't (a message key the UI translates). */
 function unsupportedReason(): string | undefined {
   // Tests point an unpackaged build at a local server (see test/app.test.cjs).
-  if (!app.isPackaged) return process.env.RAVEN_UPDATE_FEED ? undefined : 'Updates are checked in installed builds only.'
-  if (process.platform === 'darwin') return 'On macOS, download new versions from GitHub.'
+  if (!app.isPackaged) return process.env.RAVEN_UPDATE_FEED ? undefined : 'update.devBuild'
+  if (process.platform === 'darwin') return 'update.mac'
   if (process.platform === 'linux' && !process.env.APPIMAGE && !existsSync(join(process.resourcesPath, 'package-type')))
-    return 'This Linux build updates through your package manager.'
+    return 'update.linuxPackage'
   return undefined
 }
 

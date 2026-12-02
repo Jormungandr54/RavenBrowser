@@ -17,6 +17,7 @@ import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
 import { history } from './history'
 import { canSleep, restoreFromSleep, saveForSleep, SLEEP_CHECK_MS, type SleepState } from './tabSleep'
+import { t } from '../i18n'
 
 interface Tab {
   /** Raven's own tab id. Stable for the tab's life; the WebContents behind it is replaced when it sleeps. */
@@ -421,7 +422,7 @@ export class TabManager {
     try {
       source = await (await wc.session.fetch(url)).text()
     } catch (err) {
-      source = `Could not load the source: ${err instanceof Error ? err.message : String(err)}`
+      source = t('source.error', { error: err instanceof Error ? err.message : String(err) })
     }
     const escape = (s: string): string =>
       s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -429,7 +430,7 @@ export class TabManager {
       .split('\n')
       .map((line) => `<li>${escape(line) || ' '}</li>`)
       .join('')
-    const html = `<!doctype html><meta charset="utf-8"><title>Source of ${escape(url)}</title>
+    const html = `<!doctype html><meta charset="utf-8"><title>${escape(t('source.title', { url }))}</title>
 <style>
   body{margin:0;font:12px/1.5 ui-monospace,Consolas,monospace;background:#fff;color:#222}
   @media (prefers-color-scheme:dark){body{background:#16151c;color:#ddd} ol{color:#777}}
@@ -541,11 +542,11 @@ export class TabManager {
       const title = sleep
         ? sleep.title
         : tab.insecureUrl
-          ? `Not secure: ${hostOf(tab.insecureUrl)}`
-          : wc.getTitle() || url || 'Loading…'
+          ? t('insecure.tabTitle', { host: hostOf(tab.insecureUrl) })
+          : wc.getTitle() || url || t('common.loading')
       return {
         id,
-        title: tab.isNewTab ? 'New tab' : title,
+        title: tab.isNewTab ? t('toolbar.newTab') : title,
         url: tab.isNewTab ? '' : url,
         isNewTab: tab.isNewTab,
         loading: !sleep && wc.isLoading(),

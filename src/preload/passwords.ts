@@ -25,6 +25,8 @@ export function startPasswordHelper(): void {
 
   let accounts: Account[] | undefined
   let querying: Promise<Account[]> | undefined
+  /** The picker's texts, in Raven's language (sent with the accounts). */
+  let labels = { heading: 'Saved in Raven', noUsername: '(no username)' }
   /** Username typed in an earlier step of a two-step login (same page). */
   let lastUsername = ''
   let lastSent = ''
@@ -33,9 +35,12 @@ export function startPasswordHelper(): void {
 
   const loadAccounts = (): Promise<Account[]> => {
     if (accounts) return Promise.resolve(accounts)
-    querying ??= (ipcRenderer.invoke(IPC.pagePasswordsQuery) as Promise<Account[]>)
-      .catch(() => [])
-      .then((list) => (accounts = Array.isArray(list) ? list : []))
+    querying ??= (ipcRenderer.invoke(IPC.pagePasswordsQuery) as Promise<{ accounts: Account[]; labels: typeof labels }>)
+      .catch(() => undefined)
+      .then((reply) => {
+        if (reply?.labels) labels = reply.labels
+        return (accounts = Array.isArray(reply?.accounts) ? reply.accounts : [])
+      })
     return querying
   }
 
@@ -167,13 +172,13 @@ export function startPasswordHelper(): void {
     box.className = 'box'
     const head = document.createElement('div')
     head.className = 'head'
-    head.textContent = 'Saved in Raven'
+    head.textContent = labels.heading
     box.append(head)
     for (const account of list) {
       const b = document.createElement('button')
       const u = document.createElement('span')
       u.className = 'u'
-      u.textContent = account.username || '(no username)'
+      u.textContent = account.username || labels.noUsername
       b.append('🔑', u)
       // mousedown keeps focus in the field; only real clicks count.
       b.addEventListener('mousedown', (e) => {

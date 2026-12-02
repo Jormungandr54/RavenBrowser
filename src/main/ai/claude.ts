@@ -2,6 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import type { TokenUsage } from '@shared/types'
 import { Conversation } from './conversation'
 import { type AIProvider, type ChatRequest, MAX_TOKENS, systemPrompt } from './provider'
+import { t } from '../i18n'
 
 type BetaMessage = Anthropic.Beta.Messages.BetaMessage
 type ToolResultBlock = Anthropic.Beta.Messages.BetaToolResultBlockParam
@@ -110,8 +111,8 @@ export class ClaudeProvider implements AIProvider {
         conv.append({ role: 'assistant', content: text.length ? text : [{ type: 'text', text: '…' }] })
         req.onDelta(
           message.stop_reason === 'refusal'
-            ? "\n\n_I can't help with that one._"
-            : '\n\n_(I ran out of space for this reply. Choose a longer reply length in Settings.)_'
+            ? `\n\n_${t('ai.refusal')}_`
+            : `\n\n_(${t('ai.outOfSpace')})_`
         )
         return { usage }
       }

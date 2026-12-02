@@ -3,6 +3,7 @@ import type { AssistantApi } from '../../preload/assistant'
 import { applyTheme } from '../applyTheme'
 import { icon, type IconName } from '../icons'
 import { createCharacter, EGG_SVG } from './character'
+import { locale } from '../i18n'
 import { confirmText, suggestions, t } from './i18n'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
@@ -44,6 +45,10 @@ $('clear').textContent = t.newChat
 pageToggle.title = t.page
 $('empty-title').textContent = t.empty
 $('empty-hint').textContent = t.emptyHint
+$('minimize').setAttribute('aria-label', t.close)
+sendBtn.setAttribute('aria-label', t.send)
+$('character').setAttribute('aria-label', t.name)
+document.title = t.name
 
 let current: { id: string; el: HTMLLIElement; text: string } | null = null
 let total = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
@@ -111,13 +116,12 @@ function addLine(role: 'user' | 'assistant' | 'error' | 'notice' | 'action' | 'c
   return li
 }
 
-const fmt = (n: number): string => n.toLocaleString()
+const fmt = (n: number): string => n.toLocaleString(locale)
 
 function showUsage(li: HTMLLIElement, u: TokenUsage): void {
   const span = document.createElement('span')
   span.className = 'usage'
-  const cached = u.cacheRead ? ` · ${fmt(u.cacheRead)} cached` : ''
-  span.textContent = `${fmt(u.input + u.cacheRead + u.cacheWrite)} in${cached} · ${fmt(u.output)} out`
+  span.textContent = t.usage(u.input + u.cacheRead + u.cacheWrite, u.output, u.cacheRead)
   li.append(span)
   total = {
     input: total.input + u.input,
@@ -177,7 +181,7 @@ $('suggestions').replaceChildren(
     b.textContent = s.text
     b.addEventListener('click', () => {
       setIncludePage(s.page)
-      send(s.text.replace(/^\S+\s/, '')) // without the emoji
+      send(s.text)
     })
     return b
   })

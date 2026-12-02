@@ -11,49 +11,50 @@
     <link rel="stylesheet" href="../theme.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
+  <!-- Texts are filled in from @shared/i18n: data-i18n, data-i18n-placeholder and data-i18n-title (see ../i18n.ts). -->
   <body>
     <header id="chrome">
       <div id="tabstrip">
         <div id="tabs" role="tablist"></div>
-        <button id="new-tab" class="icon" data-icon="plus" title="New tab (Ctrl+T)" aria-label="New tab"></button>
+        <button id="new-tab" class="icon" data-icon="plus" data-i18n-title="toolbar.newTab" data-keys="Ctrl+T"></button>
       </div>
       <nav id="toolbar">
-        <button id="back" class="icon" data-icon="back" title="Back" aria-label="Back"></button>
-        <button id="forward" class="icon" data-icon="forward" title="Forward" aria-label="Forward"></button>
-        <button id="reload" class="icon" data-icon="reload" title="Reload (Ctrl+R)" aria-label="Reload"></button>
-        <button id="home" class="icon" data-icon="home" title="Start page (Alt+Home)" aria-label="Start page"></button>
+        <button id="back" class="icon" data-icon="back" data-i18n-title="common.back"></button>
+        <button id="forward" class="icon" data-icon="forward" data-i18n-title="common.forward"></button>
+        <button id="reload" class="icon" data-icon="reload" data-i18n-title="common.reload" data-keys="Ctrl+R"></button>
+        <button id="home" class="icon" data-icon="home" data-i18n-title="toolbar.home" data-keys="Alt+Home"></button>
         <form id="address-form">
-          <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address" />
+          <input id="address" type="text" spellcheck="false" autocomplete="off" data-i18n-placeholder="toolbar.address" />
         </form>
-        <button id="add-extension" class="pill accent" data-icon="extension" data-icon-size="13" hidden><span>Add to Raven</span></button>
-        <button id="zoom" class="pill" title="Reset zoom (Ctrl+0)" hidden></button>
-        <button id="star" class="icon" data-icon="star" title="Add to favorites (Ctrl+D)" aria-label="Add to favorites"></button>
-        <button id="downloads-btn" class="icon" title="Downloads (Ctrl+J)" aria-label="Downloads" hidden><span class="ring"></span><span class="arrow" data-icon="download"></span></button>
+        <button id="add-extension" class="pill accent" data-icon="extension" data-icon-size="13" hidden><span data-i18n="toolbar.addToRaven"></span></button>
+        <button id="zoom" class="pill" data-i18n-title="toolbar.resetZoom" data-keys="Ctrl+0" hidden></button>
+        <button id="star" class="icon" data-icon="star" data-i18n-title="toolbar.addFavorite" data-keys="Ctrl+D"></button>
+        <button id="downloads-btn" class="icon" data-i18n-title="nav.downloads" data-keys="Ctrl+J" hidden><span class="ring"></span><span class="arrow" data-icon="download"></span></button>
         <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
-        <button id="shield" type="button" data-icon="shield" data-icon-size="15" title="Privacy protection on this page" aria-label="Privacy protection on this page"><b id="shield-count">0</b></button>
-        <button id="settings-btn" class="icon" data-icon="settings" title="Settings (Ctrl+,)" aria-label="Settings"></button>
-        <button id="menu" class="icon" data-icon="menu" title="Menu" aria-label="Menu"></button>
+        <button id="shield" type="button" data-icon="shield" data-icon-size="15" data-i18n-title="toolbar.shield"><b id="shield-count">0</b></button>
+        <button id="settings-btn" class="icon" data-icon="settings" data-i18n-title="nav.settings" data-keys="Ctrl+,"></button>
+        <button id="menu" class="icon" data-icon="menu" data-i18n-title="toolbar.menu"></button>
       </nav>
       <div id="bookmarks" hidden></div>
       <div id="updatebar" class="infobar" hidden>
         <span class="key" data-icon="update"></span>
         <span id="updatebar-text" class="grow"></span>
-        <button id="update-restart" type="button" class="primary">Restart</button>
-        <button id="update-later" type="button" class="icon" data-icon="close" title="Later (installs when you close Raven)" aria-label="Later"></button>
+        <button id="update-restart" type="button" class="primary" data-i18n="update.restart"></button>
+        <button id="update-later" type="button" class="icon" data-icon="close" data-i18n-title="update.laterHint"></button>
       </div>
       <div id="infobar" class="infobar" hidden>
         <span class="key" data-icon="key"></span>
         <span id="infobar-text" class="grow"></span>
-        <button id="pw-save" type="button" class="primary">Save</button>
-        <button id="pw-never" type="button">Never for this site</button>
-        <button id="pw-dismiss" type="button" class="icon" data-icon="close" title="Not now" aria-label="Not now"></button>
+        <button id="pw-save" type="button" class="primary" data-i18n="common.save"></button>
+        <button id="pw-never" type="button" data-i18n="passwordBar.never"></button>
+        <button id="pw-dismiss" type="button" class="icon" data-icon="close" data-i18n-title="passwordBar.notNow"></button>
       </div>
       <form id="findbar" hidden>
-        <input id="find-input" type="text" spellcheck="false" placeholder="Find in page" />
+        <input id="find-input" type="text" spellcheck="false" data-i18n-placeholder="find.placeholder" />
         <span id="find-count"></span>
-        <button id="find-prev" type="button" class="icon" data-icon="up" title="Previous (Shift+Enter)" aria-label="Previous"></button>
-        <button id="find-next" type="submit" class="icon" data-icon="down" title="Next (Enter)" aria-label="Next"></button>
-        <button id="find-close" type="button" class="icon" data-icon="close" title="Close (Esc)" aria-label="Close find"></button>
+        <button id="find-prev" type="button" class="icon" data-icon="up" data-i18n-title="find.previous" data-keys="Shift+Enter"></button>
+        <button id="find-next" type="submit" class="icon" data-icon="down" data-i18n-title="find.next" data-keys="Enter"></button>
+        <button id="find-close" type="button" class="icon" data-icon="close" data-i18n-title="find.close" data-keys="Esc"></button>
       </form>
     </header>
 
@@ -69,30 +70,30 @@
         </form>
         <div id="favorites"></div>
         <form id="fav-form" hidden>
-          <input id="fav-title" type="text" placeholder="Name" required />
+          <input id="fav-title" type="text" data-i18n-placeholder="start.name" required />
           <input id="fav-url" type="text" placeholder="example.com" required />
-          <button type="submit">Add</button>
-          <button type="button" id="fav-cancel">Cancel</button>
+          <button type="submit" data-i18n="common.add"></button>
+          <button type="button" id="fav-cancel" data-i18n="common.cancel"></button>
         </form>
 
         <div class="cards">
           <article class="card">
-            <h3>Tasks <span id="task-count" class="muted"></span></h3>
-            <form id="task-form"><input id="task-input" type="text" placeholder="Add a task and press Enter" autocomplete="off" /></form>
+            <h3><span data-i18n="start.tasks"></span> <span id="task-count" class="muted"></span></h3>
+            <form id="task-form"><input id="task-input" type="text" data-i18n-placeholder="start.taskPlaceholder" autocomplete="off" /></form>
             <ul id="tasks"></ul>
           </article>
           <article class="card">
-            <h3>Notes</h3>
-            <textarea id="notes" placeholder="Quick notes, saved automatically on this computer"></textarea>
+            <h3 data-i18n="start.notes"></h3>
+            <textarea id="notes" data-i18n-placeholder="start.notesPlaceholder"></textarea>
           </article>
           <article class="card">
-            <h3>Recent <span><button id="open-history" class="link" type="button">See all</button> · <button id="clear-history" class="link" type="button">Clear</button></span></h3>
+            <h3><span data-i18n="start.recent"></span> <span><button id="open-history" class="link" type="button" data-i18n="start.seeAll"></button> · <button id="clear-history" class="link" type="button" data-i18n="start.clear"></button></span></h3>
             <ul id="recent"></ul>
           </article>
           <article class="card ask">
-            <h3>Ask Raven</h3>
-            <form id="ask-form"><input id="ask-input" type="text" placeholder="Ask a question or give a task…" autocomplete="off" /></form>
-            <small class="muted">Raven can also open pages, fill in forms and click for you.</small>
+            <h3 data-i18n="start.ask"></h3>
+            <form id="ask-form"><input id="ask-input" type="text" data-i18n-placeholder="start.askPlaceholder" autocomplete="off" /></form>
+            <small class="muted" data-i18n="start.askHint"></small>
           </article>
         </div>
       </div>
@@ -101,174 +102,164 @@
     <!-- Settings, history, downloads, passwords, accounts, extensions: covers the page while open. -->
     <section id="hub" hidden>
       <aside class="hub-nav">
-        <button data-section="settings" data-icon="settings">Settings</button>
-        <button data-section="history" data-icon="history">History</button>
-        <button data-section="privacy" data-icon="shield">Privacy report</button>
-        <button data-section="downloads" data-icon="download">Downloads</button>
-        <button data-section="passwords" data-icon="key">Passwords</button>
-        <button data-section="accounts" data-icon="user">Accounts</button>
-        <button data-section="extensions" data-icon="extension">Extensions</button>
+        <button data-section="settings" data-icon="settings"><span data-i18n="nav.settings"></span></button>
+        <button data-section="history" data-icon="history"><span data-i18n="nav.history"></span></button>
+        <button data-section="privacy" data-icon="shield"><span data-i18n="nav.privacy"></span></button>
+        <button data-section="downloads" data-icon="download"><span data-i18n="nav.downloads"></span></button>
+        <button data-section="passwords" data-icon="key"><span data-i18n="nav.passwords"></span></button>
+        <button data-section="accounts" data-icon="user"><span data-i18n="nav.accounts"></span></button>
+        <button data-section="extensions" data-icon="extension"><span data-i18n="nav.extensions"></span></button>
       </aside>
-      <button id="hub-close" class="icon hub-close" data-icon="close" data-icon-size="18" title="Close (Esc)" aria-label="Close"></button>
+      <button id="hub-close" class="icon hub-close" data-icon="close" data-icon-size="18" data-i18n-title="common.close" data-keys="Esc"></button>
 
       <div class="hub-body">
         <!-- Settings -->
         <div class="panel" data-panel="settings">
-          <h1>Settings</h1>
+          <h1 data-i18n="nav.settings"></h1>
 
-          <h2>Appearance</h2>
-          <label>Theme
+          <h2 data-i18n="settings.appearance"></h2>
+          <label><span data-i18n="settings.language"></span> <select id="s-language"></select></label>
+          <label><span data-i18n="settings.theme"></span>
             <select id="s-theme">
-              <option value="system">Follow system</option>
-              <option value="light">Light</option>
-              <option value="dark">Dark</option>
+              <option value="system" data-i18n="settings.themeSystem"></option>
+              <option value="light" data-i18n="settings.themeLight"></option>
+              <option value="dark" data-i18n="settings.themeDark"></option>
             </select>
           </label>
-          <label>Accent color <input id="s-accent" type="color" /></label>
-          <label class="check"><input id="s-intro" type="checkbox" /> Play the logo animation when Raven starts</label>
+          <label><span data-i18n="settings.accent"></span> <input id="s-accent" type="color" /></label>
+          <label class="check"><input id="s-intro" type="checkbox" /> <span data-i18n="settings.intro"></span></label>
 
-          <h2>Browsing</h2>
-          <label>Homepage <input id="s-homepage" type="text" placeholder="Empty = Raven's start page" /></label>
-          <label>Search engine <select id="s-search"></select></label>
-          <label>On startup
+          <h2 data-i18n="settings.browsing"></h2>
+          <label><span data-i18n="settings.homepage"></span> <input id="s-homepage" type="text" data-i18n-placeholder="settings.homepagePlaceholder" /></label>
+          <label><span data-i18n="settings.searchEngine"></span> <select id="s-search"></select></label>
+          <label><span data-i18n="settings.startup"></span>
             <select id="s-startup">
-              <option value="restore">Continue where I left off</option>
-              <option value="newtab">Open the start page</option>
+              <option value="restore" data-i18n="settings.startupRestore"></option>
+              <option value="newtab" data-i18n="settings.startupNewTab"></option>
             </select>
           </label>
-          <label class="check"><input id="s-bookmarks-bar" type="checkbox" /> Show favorites in a bar under the toolbar (Ctrl+Shift+B)</label>
-          <label class="check"><input id="s-ask-download" type="checkbox" /> Ask where to save each download</label>
-          <label class="check"><input id="s-gpc" type="checkbox" /> Ask sites not to sell or share my data (Global Privacy Control)</label>
-          <label class="check"><input id="s-history" type="checkbox" /> Remember visited pages (only on this computer)</label>
+          <label class="check"><input id="s-bookmarks-bar" type="checkbox" /> <span data-i18n="settings.bookmarksBar"></span></label>
+          <label class="check"><input id="s-ask-download" type="checkbox" /> <span data-i18n="settings.askDownload"></span></label>
+          <label class="check"><input id="s-gpc" type="checkbox" /> <span data-i18n="settings.gpc"></span></label>
+          <label class="check"><input id="s-history" type="checkbox" /> <span data-i18n="settings.history"></span></label>
 
-          <h2>Security</h2>
-          <label class="check"><input id="s-https-only" type="checkbox" /> Always use secure connections (HTTPS), and warn before opening a site without one</label>
-          <label class="check"><input id="s-block-trackers" type="checkbox" /> Block ads and trackers</label>
-          <label>Don't block ads on these sites (one per line)
+          <h2 data-i18n="settings.security"></h2>
+          <label class="check"><input id="s-https-only" type="checkbox" /> <span data-i18n="settings.httpsOnly"></span></label>
+          <label class="check"><input id="s-block-trackers" type="checkbox" /> <span data-i18n="settings.blockTrackers"></span></label>
+          <label><span data-i18n="settings.blockerAllowlist"></span>
             <textarea id="s-blocker-allowlist" rows="3" placeholder="example.com"></textarea>
           </label>
 
-          <h2>Updates</h2>
-          <label class="check"><input id="s-auto-update" type="checkbox" /> Update Raven automatically (checks GitHub for new versions; installs when you restart)</label>
-          <p class="muted"><span id="s-update-status"></span> <button id="s-update-check" class="link" type="button">Check now</button></p>
+          <h2 data-i18n="settings.updates"></h2>
+          <label class="check"><input id="s-auto-update" type="checkbox" /> <span data-i18n="settings.autoUpdate"></span></label>
+          <p class="muted"><span id="s-update-status"></span> <button id="s-update-check" class="link" type="button" data-i18n="settings.checkNow"></button></p>
 
-          <h2>Performance</h2>
-          <label class="check"><input id="s-sleep-tabs" type="checkbox" /> Put tabs to sleep when you haven't used them for a while, to save memory</label>
-          <label>Sleep after
-            <select id="s-sleep-after">
-              <option value="5">5 minutes</option>
-              <option value="15">15 minutes</option>
-              <option value="30">30 minutes</option>
-              <option value="60">1 hour</option>
-              <option value="120">2 hours</option>
-            </select>
+          <h2 data-i18n="settings.performance"></h2>
+          <label class="check"><input id="s-sleep-tabs" type="checkbox" /> <span data-i18n="settings.sleepTabs"></span></label>
+          <label><span data-i18n="settings.sleepAfter"></span>
+            <select id="s-sleep-after"></select>
           </label>
 
-          <h2>Cookie banners</h2>
-          <label class="check"><input id="s-cookies" type="checkbox" /> Reject cookie banners automatically</label>
-          <label>Leave banners alone on these sites (one per line)
+          <h2 data-i18n="settings.cookieBanners"></h2>
+          <label class="check"><input id="s-cookies" type="checkbox" /> <span data-i18n="settings.rejectCookies"></span></label>
+          <label><span data-i18n="settings.cookieAllowlist"></span>
             <textarea id="s-allowlist" rows="3" placeholder="example.com"></textarea>
           </label>
 
-          <h2>AI assistant</h2>
-          <label class="check"><input id="s-ai" type="checkbox" /> Enable the assistant</label>
-          <label class="check"><input id="s-assistant-visible" type="checkbox" /> Show the assistant button (<span id="s-assistant-key"></span>)</label>
-          <label>Corner
+          <h2 data-i18n="settings.ai"></h2>
+          <label class="check"><input id="s-ai" type="checkbox" /> <span data-i18n="settings.aiEnabled"></span></label>
+          <label class="check"><input id="s-assistant-visible" type="checkbox" /> <span id="s-assistant-visible-text"></span></label>
+          <label><span data-i18n="settings.corner"></span>
             <select id="s-corner">
-              <option value="bottom-right">Bottom right</option>
-              <option value="bottom-left">Bottom left</option>
+              <option value="bottom-right" data-i18n="settings.cornerRight"></option>
+              <option value="bottom-left" data-i18n="settings.cornerLeft"></option>
             </select>
           </label>
-          <label>Provider <select id="s-provider"></select></label>
-          <label>Model <select id="s-model"></select></label>
-          <label>API key
+          <label><span data-i18n="settings.provider"></span> <select id="s-provider"></select></label>
+          <label><span data-i18n="settings.model"></span> <select id="s-model"></select></label>
+          <label><span data-i18n="settings.apiKey"></span>
             <span class="row">
-              <input id="s-key" type="password" autocomplete="off" placeholder="Paste your API key" />
-              <button id="s-key-save" type="button">Save</button>
-              <button id="s-key-clear" type="button">Remove</button>
+              <input id="s-key" type="password" autocomplete="off" data-i18n-placeholder="settings.apiKeyPlaceholder" />
+              <button id="s-key-save" type="button" data-i18n="common.save"></button>
+              <button id="s-key-clear" type="button" data-i18n="common.remove"></button>
             </span>
             <small id="s-key-status"></small>
           </label>
-          <label>Reply length
+          <label><span data-i18n="settings.replyLength"></span>
             <select id="s-length">
-              <option value="short">Short (fewest tokens)</option>
-              <option value="normal">Normal</option>
-              <option value="long">Long</option>
+              <option value="short" data-i18n="settings.lengthShort"></option>
+              <option value="normal" data-i18n="settings.lengthNormal"></option>
+              <option value="long" data-i18n="settings.lengthLong"></option>
             </select>
           </label>
-          <label>Conversation memory
-            <select id="s-memory">
-              <option value="6">Last 6 messages (fewest tokens)</option>
-              <option value="12">Last 12 messages</option>
-              <option value="24">Last 24 messages</option>
-              <option value="0">Whole conversation</option>
-            </select>
-            <small>Older messages are forgotten. Shorter memory = cheaper messages.</small>
+          <label><span data-i18n="settings.memory"></span>
+            <select id="s-memory"></select>
+            <small data-i18n="settings.memoryHint"></small>
           </label>
-          <small class="hint">Saving tokens: Claude Haiku, deepseek-chat and Gemini Flash-Lite are the cheapest models. Page text is only sent when you turn on the page button in the chat. Repeated parts of a conversation are cached and cost ~10%.</small>
-          <label>Extra instructions for the assistant
-            <textarea id="s-instructions" rows="3" placeholder="e.g. Answer in Catalan. Keep it short."></textarea>
+          <small class="hint" data-i18n="settings.tokenHint"></small>
+          <label><span data-i18n="settings.instructions"></span>
+            <textarea id="s-instructions" rows="3" data-i18n-placeholder="settings.instructionsPlaceholder"></textarea>
           </label>
         </div>
 
         <!-- History -->
         <div class="panel" data-panel="history" hidden>
-          <h1>History</h1>
-          <p class="muted">Pages you visited, kept only on this computer. <button id="clear-all-history" class="link" type="button">Clear all history</button></p>
-          <input id="history-search" type="search" placeholder="Search history" autocomplete="off" />
+          <h1 data-i18n="nav.history"></h1>
+          <p class="muted"><span data-i18n="history.intro"></span> <button id="clear-all-history" class="link" type="button" data-i18n="history.clearAll"></button></p>
+          <input id="history-search" type="search" data-i18n-placeholder="history.search" autocomplete="off" />
           <div id="history-list"></div>
         </div>
 
         <!-- Privacy report -->
         <div class="panel" data-panel="privacy" hidden>
-          <h1>Privacy report</h1>
-          <p class="muted">What Raven blocked for you, site by site, and where it was trying to go. Kept only on this computer and cleared with your history. <button id="clear-privacy" class="link" type="button">Clear report</button></p>
+          <h1 data-i18n="nav.privacy"></h1>
+          <p class="muted"><span data-i18n="privacy.intro"></span> <button id="clear-privacy" class="link" type="button" data-i18n="privacy.clear"></button></p>
           <div id="privacy-summary" class="summary"></div>
-          <input id="privacy-search" type="search" placeholder="Search sites or trackers" autocomplete="off" />
+          <input id="privacy-search" type="search" data-i18n-placeholder="privacy.search" autocomplete="off" />
           <div id="privacy-list"></div>
         </div>
 
         <!-- Downloads -->
         <div class="panel" data-panel="downloads" hidden>
-          <h1>Downloads</h1>
-          <p class="muted">Files you download in Raven. This list is kept only on this computer. <button id="clear-downloads" class="link" type="button">Clear list</button></p>
+          <h1 data-i18n="nav.downloads"></h1>
+          <p class="muted"><span data-i18n="downloads.intro"></span> <button id="clear-downloads" class="link" type="button" data-i18n="downloads.clear"></button></p>
           <ul id="downloads" class="list"></ul>
         </div>
 
         <!-- Passwords -->
         <div class="panel" data-panel="passwords" hidden>
-          <h1>Passwords</h1>
-          <p class="muted">Logins you saved in Raven, encrypted with your operating system's keychain and kept only on this computer. To fill one in, click a login field on the site and pick the account.</p>
-          <p id="pw-insecure" class="warn" hidden>Your system has no keychain Raven can use, so saving passwords is turned off. On Linux, install and start gnome-keyring, KWallet or KeePassXC (with Secret Service enabled), then restart Raven.</p>
-          <label class="check"><input id="s-offer-passwords" type="checkbox" /> Offer to save passwords</label>
-          <input id="pw-search" type="search" placeholder="Search saved logins" autocomplete="off" />
+          <h1 data-i18n="nav.passwords"></h1>
+          <p class="muted" data-i18n="passwords.intro"></p>
+          <p id="pw-insecure" class="warn" data-i18n="passwords.insecure" hidden></p>
+          <label class="check"><input id="s-offer-passwords" type="checkbox" /> <span data-i18n="passwords.offer"></span></label>
+          <input id="pw-search" type="search" data-i18n-placeholder="passwords.search" autocomplete="off" />
           <ul id="passwords" class="list"></ul>
-          <h2>Never saved</h2>
+          <h2 data-i18n="passwords.neverSaved"></h2>
           <ul id="never-save" class="list compact"></ul>
         </div>
 
         <!-- Accounts -->
         <div class="panel" data-panel="accounts" hidden>
-          <h1>Accounts</h1>
-          <p class="muted">Services you're signed in to in RavenBrowser, read from the browser's own data on this computer. Signing out deletes that site's cookies and stored data.</p>
-          <h2>Signed in</h2>
+          <h1 data-i18n="nav.accounts"></h1>
+          <p class="muted" data-i18n="accounts.intro"></p>
+          <h2 data-i18n="accounts.signedIn"></h2>
           <ul id="accounts" class="list"></ul>
-          <h2>Other sites storing data <button id="refresh-accounts" class="link" type="button">Refresh</button></h2>
+          <h2><span data-i18n="accounts.otherSites"></span> <button id="refresh-accounts" class="link" type="button" data-i18n="accounts.refresh"></button></h2>
           <ul id="sites" class="list compact"></ul>
         </div>
 
         <!-- Extensions -->
         <div class="panel" data-panel="extensions" hidden>
-          <h1>Extensions</h1>
-          <p class="muted">Open an extension in the <a href="#" id="open-store">Chrome Web Store</a> and press <b>Add to Raven</b> in the toolbar, or paste its link here.</p>
+          <h1 data-i18n="nav.extensions"></h1>
+          <p id="ext-intro" class="muted"></p>
           <form id="ext-form" class="row">
             <input id="ext-input" type="text" placeholder="https://chromewebstore.google.com/detail/…" autocomplete="off" />
-            <button type="submit">Install</button>
-            <button id="ext-folder" type="button">Load folder…</button>
+            <button type="submit" data-i18n="extensions.install"></button>
+            <button id="ext-folder" type="button" data-i18n="extensions.loadFolder"></button>
           </form>
           <small id="ext-status"></small>
           <ul id="extensions" class="list"></ul>
-          <small class="hint">Most extensions work: their buttons appear in the toolbar. A few Chrome features aren't available, so some extensions may only partly work. After installing, reload open pages.</small>
+          <small class="hint" data-i18n="extensions.hint"></small>
         </div>
       </div>
     </section>

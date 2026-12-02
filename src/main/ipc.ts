@@ -22,6 +22,7 @@ import type { ExtensionManager } from './extensions/manager'
 import { registerPasswordIpc } from './passwords/ipc'
 import { CMP_RULES } from '../preload/consent/rules'
 import { blockLog } from './privacy/blockLog'
+import { currentLanguage, t, uiLanguage } from './i18n'
 import { consentLog } from './privacy/consentLog'
 import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
@@ -138,7 +139,7 @@ export function registerIpc(opts: {
   handle(IPC.extensionsInstall, (input: string) => opts.extensions.installFromStore(input))
   handle(IPC.extensionsLoadFolder, async () => {
     const pick = await dialog.showOpenDialog(opts.win, {
-      title: 'Choose an unpacked extension folder (with manifest.json)',
+      title: t('extensions.chooseFolder'),
       properties: ['openDirectory']
     })
     if (pick.canceled || !pick.filePaths[0]) return null
@@ -174,11 +175,22 @@ export function registerIpc(opts: {
     // The assistant may only change its own AI settings (picking the provider after saving a key).
     store.update(caller && isAssistant(caller) ? { ai: patch?.ai } : patch)
   )
+  // A new language: Raven's UI pages reload to pick up the new texts.
+  let language = currentLanguage()
   opts.onDispose(
     store.onChange((s) => {
       for (const wc of opts.trusted()) wc.send(IPC.settingsChanged, s)
+      if (currentLanguage() === language) return
+      language = currentLanguage()
+      for (const wc of opts.trusted()) wc.reload()
     })
   )
+
+  // ---- language (sync, from the UI pages' preloads at start-up)
+  ipcMain.on(IPC.i18nGet, (event) => {
+    const ok = isTrusted(event.sender) && event.senderFrame === event.sender.mainFrame
+    event.returnValue = ok ? uiLanguage() : null
+  })
 
   // ---- assistant overlay + chrome UI
   handle(IPC.assistantMode, (mode: AssistantMode) => assistant.setMode(mode))
@@ -211,7 +223,7 @@ export function registerIpc(opts: {
       if (!sender.isDestroyed()) sender.send(IPC.aiEvent, e)
     }
     const { ai } = store.get()
-    if (!ai.enabled) return send({ requestId, type: 'error', message: 'The assistant is turned off in Settings.' })
+    if (!ai.enabled) return send({ requestId, type: 'error', message: t('ai.off') })
 
     const controller = new AbortController()
     running.set(requestId, controller)
@@ -220,7 +232,7 @@ export function registerIpc(opts: {
       send({
         requestId,
         type: 'notice',
-        text: `This page is long, so only its first ${PAGE_TEXT_LIMIT.toLocaleString()} characters were sent.`
+        text: t('ai.pageTruncated', { count: PAGE_TEXT_LIMIT })
       })
 
     // Risky browser actions wait here for the user's OK. No answer in 2 minutes, or

@@ -5,7 +5,8 @@ import {
   type ChatEvent,
   type ChatOptions,
   IPC,
-  type Settings
+  type Settings,
+  type UiLanguage
 } from '@shared/types'
 
 /**
@@ -23,6 +24,8 @@ const subscribe = <T>(channel: string, fn: (value: T) => void): (() => void) => 
 
 const api = {
   platform: process.platform,
+  /** The UI language and its texts (asked once, synchronously, so pages can draw right away). */
+  i18n: ipcRenderer.sendSync(IPC.i18nGet) as UiLanguage,
   settings: {
     get: (): Promise<Settings> => ipcRenderer.invoke(IPC.settingsGet),
     update: (patch: Partial<Settings>): Promise<Settings> => ipcRenderer.invoke(IPC.settingsSet, patch),

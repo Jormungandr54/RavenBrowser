@@ -3,6 +3,7 @@
 // (just a fade with "reduced motion" on). About 1.7 s; the first page keeps
 // loading underneath. Click or press a key to skip it.
 import logoSvg from '../logo.svg?raw'
+import { t } from '../i18n'
 import { $, raven } from './dom'
 
 const intro = $('intro')
@@ -30,7 +31,8 @@ export function playIntro(enabled: boolean): void {
     void raven.chrome.setPanelOpen(false)
     return
   }
-  intro.innerHTML = `${logoSvg}<p class="tagline">Your very own browser</p>`
+  intro.innerHTML = logoSvg
+  intro.append(Object.assign(document.createElement('p'), { className: 'tagline', textContent: t('intro.tagline') }))
   intro.classList.add('play')
   setTimeout(finish, PLAY_MS)
   intro.addEventListener('pointerdown', finish)

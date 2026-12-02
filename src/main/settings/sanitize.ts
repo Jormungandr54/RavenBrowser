@@ -1,3 +1,4 @@
+import { LANGUAGE_CODES } from '@shared/i18n'
 import { SEARCH_ENGINES } from '@shared/types'
 
 /**
@@ -57,6 +58,7 @@ const shape =
   }
 
 const RULES: Record<string, Clean> = {
+  language: oneOf('auto', ...LANGUAGE_CODES),
   theme: oneOf('system', 'light', 'dark'),
   accentColor: (v) => (typeof v === 'string' && /^[#a-z0-9(),.%\s-]{1,40}$/i.test(v) ? v : BAD),
   homepage: (v) => (v === '' ? '' : webUrl(v)),

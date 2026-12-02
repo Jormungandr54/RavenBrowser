@@ -1,8 +1,11 @@
 // The Settings panel: every field saves itself as soon as it changes.
+import { LANGUAGES, languageInfo, type MessageKey } from '@shared/i18n'
 import { assistantShortcut, SEARCH_ENGINES, type Settings } from '@shared/types'
-import { $, app, raven } from './dom'
+import { systemLang, t } from '../i18n'
+import { $, app, raven, sessionSet } from './dom'
 
 const field = {
+  language: $<HTMLSelectElement>('s-language'),
   theme: $<HTMLSelectElement>('s-theme'),
   accent: $<HTMLInputElement>('s-accent'),
   intro: $<HTMLInputElement>('s-intro'),
@@ -34,13 +37,28 @@ const field = {
 }
 
 field.search.replaceChildren(...SEARCH_ENGINES.map((e) => new Option(e.name, e.id)))
-$('s-assistant-key').textContent = assistantShortcut(raven.platform)
+$('s-assistant-visible-text').textContent = t('settings.assistantVisible', { key: assistantShortcut(raven.platform) })
+// Each language is listed in its own name, so anyone can find theirs.
+field.language.replaceChildren(
+  new Option(t('settings.languageAuto', { name: languageInfo(systemLang).name }), 'auto'),
+  ...LANGUAGES.map((l) => new Option(l.name, l.code))
+)
+field.sleepAfter.replaceChildren(
+  ...[5, 15, 30].map((m) => new Option(t('settings.minutes', { count: m }), String(m))),
+  ...[1, 2].map((h) => new Option(t('settings.hours', { count: h }), String(h * 60)))
+)
+field.memory.replaceChildren(
+  new Option(`${t('settings.memoryLast', { count: 6 })} (${t('settings.fewestTokens')})`, '6'),
+  ...[12, 24].map((n) => new Option(t('settings.memoryLast', { count: n }), String(n))),
+  new Option(t('settings.memoryAll'), '0')
+)
 
 /** Show the current settings in the form. */
 export async function fillSettings(): Promise<void> {
   if (!app.settings) return
   const s = app.settings
   const providers = await raven.ai.providers()
+  field.language.value = s.language
   field.theme.value = s.theme
   field.accent.value = s.accentColor
   field.intro.checked = s.intro
@@ -68,8 +86,8 @@ export async function fillSettings(): Promise<void> {
   field.model.replaceChildren(...models.map((m) => new Option(m, m)))
   field.model.value = s.ai.model
   field.keyStatus.textContent = provider?.hasKey
-    ? 'A key is available (saved keys are encrypted with your OS keychain).'
-    : `No key saved for ${provider?.name ?? 'this provider'}. You can also paste it in Raven's chat.`
+    ? t('settings.keyAvailable')
+    : t('settings.noKey', { provider: provider?.name ?? t('settings.thisProvider') })
   field.length.value = s.ai.replyLength
   field.memory.value = String(s.ai.memory)
   if (!field.memory.value) field.memory.value = '12'
@@ -94,6 +112,11 @@ const hostList = (text: string): string[] =>
     .map((h) => h.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
     .filter(Boolean)
 
+// Raven's pages reload in the new language (src/main/ipc.ts); Settings opens again afterwards.
+field.language.addEventListener('change', () => {
+  sessionSet('raven.reopen', 'settings')
+  void raven.settings.update({ language: field.language.value })
+})
 bind(field.theme, () => ({ theme: field.theme.value as Settings['theme'] }))
 bind(field.accent, () => ({ accentColor: field.accent.value }))
 bind(field.intro, () => ({ intro: field.intro.checked }))
@@ -130,19 +153,10 @@ field.provider.addEventListener('change', async () => {
 })
 
 /** What each provider's keys start with, so a key pasted in the wrong place is caught early. */
-const KEY_CHECKS: Record<string, { ok: (key: string) => boolean; hint: string }> = {
-  claude: {
-    ok: (k) => k.startsWith('sk-ant-'),
-    hint: "That isn't an Anthropic key. Claude keys start with sk-ant- (create one at console.anthropic.com)."
-  },
-  gemini: {
-    ok: (k) => /^(AIza|AQ\.)/.test(k),
-    hint: "That isn't a Google key. Gemini keys start with AIza or AQ. (create one at aistudio.google.com)."
-  },
-  deepseek: {
-    ok: (k) => k.startsWith('sk-') && !k.startsWith('sk-ant-'),
-    hint: "That isn't a DeepSeek key. DeepSeek keys start with sk- (create one at platform.deepseek.com)."
-  }
+const KEY_CHECKS: Record<string, { ok: (key: string) => boolean; hint: MessageKey }> = {
+  claude: { ok: (k) => k.startsWith('sk-ant-'), hint: 'settings.notAnthropicKey' },
+  gemini: { ok: (k) => /^(AIza|AQ\.)/.test(k), hint: 'settings.notGoogleKey' },
+  deepseek: { ok: (k) => k.startsWith('sk-') && !k.startsWith('sk-ant-'), hint: 'settings.notDeepSeekKey' }
 }
 
 $('s-key-save').addEventListener('click', async () => {
@@ -151,7 +165,7 @@ $('s-key-save').addEventListener('click', async () => {
   if (!key || !s) return
   const check = KEY_CHECKS[s.ai.provider]
   if (check && !check.ok(key)) {
-    field.keyStatus.textContent = check.hint
+    field.keyStatus.textContent = t(check.hint)
     return
   }
   try {

@@ -1,4 +1,6 @@
 import { isIP } from 'node:net'
+import { languageInfo } from '@shared/i18n'
+import { currentLanguage, t } from '../i18n'
 import { settingsStore } from '../settings/store'
 
 /**
@@ -100,7 +102,10 @@ export function insecureWarningPage(httpUrl: string): string {
   } catch {
     /* keep the raw URL */
   }
-  const html = `<!doctype html><meta charset="utf-8"><title>Not secure: ${escapeHtml(host)}</title>
+  const lang = currentLanguage()
+  // Texts are escaped; only the host is wrapped in <b> after escaping.
+  const text = (key: Parameters<typeof t>[0]): string => escapeHtml(t(key, { host: '\u0000' })).replace('\u0000', `<b>${escapeHtml(host)}</b>`)
+  const html = `<!doctype html><html lang="${lang}" dir="${languageInfo(lang).dir}"><meta charset="utf-8"><title>${escapeHtml(t('insecure.tabTitle', { host }))}</title>
 <meta name="color-scheme" content="light dark">
 <style>
   :root{--bg:#f6f5fa;--fg:#1d1b26;--muted:#5d5a6b;--card:#fff;--line:#e4e1ee;--accent:#7c5cff}
@@ -115,12 +120,12 @@ export function insecureWarningPage(httpUrl: string): string {
   a{color:var(--muted);border:1px solid var(--line)}
 </style>
 <main>
-  <h1>This site doesn't offer a secure connection</h1>
-  <p>Raven tried to open <b>${escapeHtml(host)}</b> securely (HTTPS), but it didn't work.</p>
-  <p>Over an insecure connection, anyone on your network could see or change what you send and receive. Don't enter passwords or personal details.</p>
+  <h1>${text('insecure.heading')}</h1>
+  <p>${text('insecure.tried')}</p>
+  <p>${text('insecure.risk')}</p>
   <div class="row">
-    <button onclick="history.length > 1 ? history.back() : window.close()">Go back</button>
-    <a href="${escapeHtml(httpUrl)}">Continue anyway</a>
+    <button onclick="history.length > 1 ? history.back() : window.close()">${text('insecure.goBack')}</button>
+    <a href="${escapeHtml(httpUrl)}">${text('insecure.continue')}</a>
   </div>
 </main>`
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`

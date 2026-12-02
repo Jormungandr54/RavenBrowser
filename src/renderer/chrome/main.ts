@@ -2,15 +2,17 @@
 // The start page lives in startPage.ts, the ⋮ hub (settings and panels) in panels.ts and settings.ts.
 import type { UpdateInfo } from '@shared/types'
 import { applyTheme } from '../applyTheme'
+import { localize, t } from '../i18n'
 import { hydrateIcons, icon } from '../icons'
 import logoUrl from '../logo.svg'
 import { playIntro } from './intro'
-import { $, activeTab, app, el, hostname, openUrl, raven } from './dom'
-import { loadDownloads, refreshPanels, toggleHub } from './panels'
+import { $, activeTab, app, el, hostname, openUrl, raven, sessionGet, sessionSet } from './dom'
+import { loadDownloads, openHub, refreshPanels, toggleHub } from './panels'
 import { renderStart } from './startPage'
 
 const address = $<HTMLInputElement>('address')
 document.documentElement.classList.add(`platform-${raven.platform}`)
+localize()
 hydrateIcons()
 
 /** Chrome Web Store extension page -> its id. */
@@ -25,7 +27,7 @@ function renderTabs(): void {
       const classes = ['tab', tab.id === app.state.activeId && 'active', tab.loading && 'loading', tab.asleep && 'asleep']
       const item = el('div', classes.filter(Boolean).join(' '))
       item.setAttribute('role', 'tab')
-      item.title = tab.asleep ? `${tab.title} (sleeping to save memory)` : tab.title
+      item.title = tab.asleep ? t('tab.sleeping', { title: tab.title }) : tab.title
 
       let favicon: HTMLElement
       const src = tab.isNewTab ? logoUrl : tab.loading ? undefined : tab.favicon
@@ -36,7 +38,7 @@ function renderTabs(): void {
 
       const close = el('button', 'icon close')
       close.append(icon('close', 14))
-      close.title = 'Close tab (Ctrl+W)'
+      close.title = `${t('tab.close')} (Ctrl+W)`
       close.addEventListener('mousedown', (e) => e.stopPropagation())
       close.addEventListener('click', () => void raven.tabs.close(tab.id))
 
@@ -65,7 +67,9 @@ function render(): void {
   $('shield-count').textContent = String(rejected + blocked)
   shield.classList.toggle('active', rejected + blocked > 0)
   shield.disabled = !active || active.isNewTab
-  shield.title = `${blocked} ads and trackers blocked${rejected ? ', cookie banner rejected' : ''}. Click for details.`
+  shield.title = [t('shield.blocked', { count: blocked }), rejected ? t('shield.bannerRejected') : '', t('shield.details')]
+    .filter(Boolean)
+    .join(' · ')
 
   const zoom = $<HTMLButtonElement>('zoom')
   zoom.hidden = !active || active.zoom === 100
@@ -77,7 +81,7 @@ function render(): void {
   const star = $<HTMLButtonElement>('star')
   star.classList.toggle('on', isFav)
   star.disabled = !active || active.isNewTab
-  star.title = isFav ? 'Remove from favorites (Ctrl+D)' : 'Add to favorites (Ctrl+D)'
+  star.title = `${t(isFav ? 'toolbar.removeFavorite' : 'toolbar.addFavorite')} (Ctrl+D)`
 
   renderBookmarks()
 
@@ -114,17 +118,17 @@ $('add-extension').addEventListener('click', async () => {
   const button = $<HTMLButtonElement>('add-extension')
   const label = button.querySelector('span')!
   button.disabled = true
-  label.textContent = 'Installing…'
+  label.textContent = t('common.installing')
   try {
     const ext = await raven.extensions.install(activeTab()?.url ?? '')
-    label.textContent = ext.error ? 'Installed with problems' : `${ext.name} added`
+    label.textContent = ext.error ? t('extension.installedProblems') : t('extension.added', { name: ext.name })
   } catch (err) {
-    label.textContent = 'Couldn’t install'
+    label.textContent = t('extension.failed')
     button.title = err instanceof Error ? err.message : String(err)
   }
   setTimeout(() => {
     button.disabled = false
-    label.textContent = 'Add to Raven'
+    label.textContent = t('toolbar.addToRaven')
     button.title = ''
   }, 3500)
 })
@@ -172,7 +176,7 @@ function renderBookmarks(): void {
   if (bar.hidden) return
   const favs = app.settings?.favorites ?? []
   if (!favs.length) {
-    bar.replaceChildren(el('span', 'empty', 'Press the star or Ctrl+D to add the page you are on.'))
+    bar.replaceChildren(el('span', 'empty', t('bookmarks.empty')))
     return
   }
   bar.replaceChildren(
@@ -210,11 +214,9 @@ function renderBookmarks(): void {
 raven.passwords.onOffer((offer) => {
   $('infobar').hidden = !offer
   if (!offer) return
-  const who = offer.username ? ` for ${offer.username}` : ''
-  $('infobar-text').textContent = offer.update
-    ? `Update the saved password${who} on ${offer.host}?`
-    : `Save the password${who} on ${offer.host} in Raven?`
-  $('pw-save').textContent = offer.update ? 'Update' : 'Save'
+  const key = offer.update ? (offer.username ? 'passwordBar.updateUser' : 'passwordBar.update') : offer.username ? 'passwordBar.saveUser' : 'passwordBar.save'
+  $('infobar-text').textContent = t(key, { user: offer.username, host: offer.host })
+  $('pw-save').textContent = t(offer.update ? 'passwordBar.updateButton' : 'common.save')
 })
 $('pw-save').addEventListener('click', () => void raven.passwords.decide('save'))
 $('pw-never').addEventListener('click', () => void raven.passwords.decide('never'))
@@ -228,17 +230,17 @@ function renderUpdate(info: UpdateInfo): void {
   const st = info.status
   const ready = st.state === 'ready' && st.version !== updateDismissed
   $('updatebar').hidden = !ready
-  if (st.state === 'ready') $('updatebar-text').textContent = `Raven ${st.version} is ready. Restart to update.`
+  if (st.state === 'ready') $('updatebar-text').textContent = t('update.readyBar', { version: st.version })
   const text: Record<UpdateInfo['status']['state'], string> = {
-    unsupported: st.state === 'unsupported' ? st.reason : '',
+    unsupported: st.state === 'unsupported' ? t(st.reason) : '',
     idle: '',
-    checking: 'Checking for updates…',
-    none: 'Raven is up to date.',
-    downloading: st.state === 'downloading' ? `Downloading ${st.version}… ${st.percent}%` : '',
-    ready: st.state === 'ready' ? `Version ${st.version} is ready: restart Raven to install it.` : '',
-    error: st.state === 'error' ? `Couldn't check for updates (${st.message.split('\n')[0].slice(0, 120)}).` : ''
+    checking: t('update.checking'),
+    none: t('update.none'),
+    downloading: st.state === 'downloading' ? t('update.downloading', { version: st.version, percent: st.percent }) : '',
+    ready: st.state === 'ready' ? t('update.ready', { version: st.version }) : '',
+    error: st.state === 'error' ? t('update.error', { message: st.message.split('\n')[0].slice(0, 120) }) : ''
   }
-  $('s-update-status').textContent = `Version ${info.version}. ${text[st.state]}`
+  $('s-update-status').textContent = `${t('update.version', { version: info.version })} ${text[st.state]}`
   $('s-update-check').hidden = st.state === 'unsupported' || st.state === 'checking' || st.state === 'downloading' || st.state === 'ready'
 }
 
@@ -321,7 +323,11 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () 
 void (async () => {
   app.settings = await raven.settings.get()
   applyTheme(app.settings)
-  playIntro(app.settings.intro)
+  // After a language change the page reloads: no logo animation again, and Settings stays open.
+  const reopen = sessionGet('raven.reopen')
+  playIntro(app.settings.intro && !reopen)
+  if (reopen === 'settings') openHub('settings')
+  sessionSet('raven.reopen', null)
   app.state = await raven.tabs.state()
   render()
   renderUpdate(await raven.updates.info())

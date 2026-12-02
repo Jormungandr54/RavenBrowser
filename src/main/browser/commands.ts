@@ -1,7 +1,9 @@
 import { type BrowserWindow, clipboard, Menu, MenuItem, type MenuItemConstructorOptions, type WebContents } from 'electron'
 import { ElectronChromeExtensions } from 'electron-chrome-extensions'
+import { intlLocale } from '@shared/i18n'
 import { type ChromeCommand, IPC } from '@shared/types'
 import type { AssistantOverlay } from '../assistant'
+import { currentLanguage, t } from '../i18n'
 import { settingsStore } from '../settings/store'
 import { searchUrl, type TabManager } from './tabs'
 
@@ -103,28 +105,28 @@ export function showMainMenu(ctx: Ctx): void {
   const id = ctx.tabs.activeTabId()
   const mod = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
   Menu.buildFromTemplate([
-    { label: 'New tab', accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
-    { label: 'Reopen closed tab', accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
+    { label: t('toolbar.newTab'), accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
+    { label: t('menu.reopenTab'), accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
     { type: 'separator' },
-    { label: 'Privacy report', click: () => sendChromeCommand(ctx, 'privacy') },
-    { label: 'History', accelerator: process.platform === 'darwin' ? 'Cmd+Y' : 'Ctrl+H', click: () => sendChromeCommand(ctx, 'history') },
-    { label: 'Downloads', accelerator: `${mod}+J`, click: () => sendChromeCommand(ctx, 'downloads') },
-    { label: 'Passwords', click: () => sendChromeCommand(ctx, 'passwords') },
-    { label: 'Accounts', click: () => sendChromeCommand(ctx, 'accounts') },
-    { label: 'Extensions', click: () => sendChromeCommand(ctx, 'extensions') },
-    { label: 'Settings', accelerator: `${mod}+,`, click: () => sendChromeCommand(ctx, 'settings') },
+    { label: t('nav.privacy'), click: () => sendChromeCommand(ctx, 'privacy') },
+    { label: t('nav.history'), accelerator: process.platform === 'darwin' ? 'Cmd+Y' : 'Ctrl+H', click: () => sendChromeCommand(ctx, 'history') },
+    { label: t('nav.downloads'), accelerator: `${mod}+J`, click: () => sendChromeCommand(ctx, 'downloads') },
+    { label: t('nav.passwords'), click: () => sendChromeCommand(ctx, 'passwords') },
+    { label: t('nav.accounts'), click: () => sendChromeCommand(ctx, 'accounts') },
+    { label: t('nav.extensions'), click: () => sendChromeCommand(ctx, 'extensions') },
+    { label: t('nav.settings'), accelerator: `${mod}+,`, click: () => sendChromeCommand(ctx, 'settings') },
     { type: 'separator' },
     {
-      label: 'Show bookmarks bar',
+      label: t('menu.bookmarksBar'),
       type: 'checkbox',
       checked: settingsStore().get().bookmarksBar,
       accelerator: `${mod}+Shift+B`,
       click: () => toggleBookmarksBar()
     },
-    { label: 'Find in page…', accelerator: `${mod}+F`, click: () => sendChromeCommand(ctx, 'find') },
-    { label: 'Print…', accelerator: `${mod}+P`, click: () => id !== null && ctx.tabs.get(id)?.webContents.print() },
-    { label: 'Developer tools', accelerator: 'F12', click: () => id !== null && ctx.tabs.toggleDevTools(id) },
-    { label: 'Call Raven', accelerator: `${mod}+Shift+A`, click: () => ctx.assistant.toggle() }
+    { label: t('menu.find'), accelerator: `${mod}+F`, click: () => sendChromeCommand(ctx, 'find') },
+    { label: t('common.print'), accelerator: `${mod}+P`, click: () => id !== null && ctx.tabs.get(id)?.webContents.print() },
+    { label: t('menu.devTools'), accelerator: 'F12', click: () => id !== null && ctx.tabs.toggleDevTools(id) },
+    { label: t('menu.callRaven'), accelerator: `${mod}+Shift+A`, click: () => ctx.assistant.toggle() }
   ]).popup({ window: ctx.win })
 }
 
@@ -142,10 +144,12 @@ export function showShieldMenu(ctx: Ctx, x: number, y: number): void {
   const blockingHere = settings.privacy.blockTrackers && !listed(settings.privacy.blockerAllowlist)
   const rejectingHere = settings.cookieRejection.enabled && !listed(settings.cookieRejection.allowlist)
   const reload = (): void => ctx.tabs.get(id)?.webContents.reload()
-  const date = (t: number): string =>
-    new Date(t).toDateString() === new Date().toDateString()
-      ? 'earlier today'
-      : `on ${new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}`
+  const rejectedOn = (time: number): string =>
+    new Date(time).toDateString() === new Date().toDateString()
+      ? t('shield.bannerRejectedToday')
+      : t('shield.bannerRejectedOn', {
+          date: new Date(time).toLocaleDateString(intlLocale(currentLanguage()), { day: 'numeric', month: 'long', year: 'numeric' })
+        })
 
   const blocked = ctx.tabs.blockedHosts(id)
   const items: MenuItemConstructorOptions[] = [
@@ -153,26 +157,26 @@ export function showShieldMenu(ctx: Ctx, x: number, y: number): void {
     { type: 'separator' },
     {
       label: !blockingHere
-        ? 'Ads and trackers are allowed on this site'
+        ? t('shield.allowedHere')
         : tab.trackersBlocked
-          ? `${tab.trackersBlocked} ads and trackers blocked`
-          : 'No ads or trackers found on this page',
+          ? t('shield.blocked', { count: tab.trackersBlocked })
+          : t('shield.noTrackers'),
       enabled: false
     }
   ]
   if (blocked.length)
     items.push({
-      label: 'Blocked sites',
+      label: t('shield.blockedSites'),
       submenu: blocked.slice(0, 15).map(([h, n]) => ({ label: `${h}  (${n})`, enabled: false }))
     })
   items.push({
     label: !rejectingHere
-      ? 'Cookie banners are left alone on this site'
+      ? t('shield.bannersAllowedHere')
       : tab.bannersRejected
-        ? 'Cookie banner rejected on this page'
+        ? t('shield.bannerRejected')
         : tab.bannerRejectedAt
-          ? `Cookie banner rejected ${date(tab.bannerRejectedAt)}; the site remembers it`
-          : 'No cookie banner found on this page',
+          ? rejectedOn(tab.bannerRejectedAt)
+          : t('shield.noBanner'),
     enabled: false
   })
   // Switching a site off adds it to the matching "leave alone" list in Settings; switching it on removes it.
@@ -187,22 +191,22 @@ export function showShieldMenu(ctx: Ctx, x: number, y: number): void {
   items.push(
     { type: 'separator' },
     {
-      label: 'Block ads and trackers on this site',
+      label: t('shield.blockHere'),
       type: 'checkbox',
       checked: blockingHere,
       enabled: settings.privacy.blockTrackers,
       click: (item) => toggle('privacy', item.checked)
     },
     {
-      label: 'Reject cookie banners on this site',
+      label: t('shield.rejectHere'),
       type: 'checkbox',
       checked: rejectingHere,
       enabled: settings.cookieRejection.enabled,
       click: (item) => toggle('cookieRejection', item.checked)
     },
     { type: 'separator' },
-    { label: 'See full privacy report…', click: () => sendChromeCommand(ctx, 'privacy') },
-    { label: 'Privacy settings…', click: () => sendChromeCommand(ctx, 'settings') }
+    { label: t('shield.fullReport'), click: () => sendChromeCommand(ctx, 'privacy') },
+    { label: t('shield.settings'), click: () => sendChromeCommand(ctx, 'settings') }
   )
   Menu.buildFromTemplate(items).popup({ window: ctx.win, x: Math.round(x), y: Math.round(y) })
 }
@@ -217,56 +221,56 @@ export function attachContextMenu(wc: WebContents, ctx: Ctx): void {
 
     if (params.linkURL) {
       items.push(
-        { label: 'Open link in new tab', click: () => ctx.tabs.create(params.linkURL, { background: true }) },
-        { label: 'Copy link address', click: () => clipboard.writeText(params.linkURL) }
+        { label: t('context.openLinkInNewTab'), click: () => ctx.tabs.create(params.linkURL, { background: true }) },
+        { label: t('context.copyLink'), click: () => clipboard.writeText(params.linkURL) }
       )
       sep()
     }
     if (params.mediaType === 'image' && params.srcURL) {
       items.push(
-        { label: 'Open image in new tab', click: () => ctx.tabs.create(params.srcURL, { background: true }) },
-        { label: 'Copy image', click: () => wc.copyImageAt(params.x, params.y) },
-        { label: 'Copy image address', click: () => clipboard.writeText(params.srcURL) }
+        { label: t('context.openImageInNewTab'), click: () => ctx.tabs.create(params.srcURL, { background: true }) },
+        { label: t('context.copyImage'), click: () => wc.copyImageAt(params.x, params.y) },
+        { label: t('context.copyImageAddress'), click: () => clipboard.writeText(params.srcURL) }
       )
       sep()
     }
     if (params.isEditable) {
       items.push(
-        { role: 'undo', enabled: params.editFlags.canUndo },
-        { role: 'redo', enabled: params.editFlags.canRedo },
+        { role: 'undo', label: t('edit.undo'), enabled: params.editFlags.canUndo },
+        { role: 'redo', label: t('edit.redo'), enabled: params.editFlags.canRedo },
         { type: 'separator' },
-        { role: 'cut', enabled: params.editFlags.canCut },
-        { role: 'copy', enabled: params.editFlags.canCopy },
-        { role: 'paste', enabled: params.editFlags.canPaste },
-        { role: 'selectAll' }
+        { role: 'cut', label: t('edit.cut'), enabled: params.editFlags.canCut },
+        { role: 'copy', label: t('edit.copy'), enabled: params.editFlags.canCopy },
+        { role: 'paste', label: t('edit.paste'), enabled: params.editFlags.canPaste },
+        { role: 'selectAll', label: t('edit.selectAll') }
       )
       sep()
     } else if (params.selectionText.trim()) {
       const text = params.selectionText.trim()
       const short = text.length > 30 ? `${text.slice(0, 30)}…` : text
       items.push(
-        { role: 'copy' },
-        { label: `Search for “${short}”`, click: () => ctx.tabs.create(searchUrl(text)) },
-        { label: 'Ask Raven about this', click: () => ctx.assistant.ask(`Explain this:\n"${text}"`) }
+        { role: 'copy', label: t('edit.copy') },
+        { label: t('context.searchFor', { text: short }), click: () => ctx.tabs.create(searchUrl(text)) },
+        { label: t('context.askAbout'), click: () => ctx.assistant.ask(t('context.explainPrompt', { text })) }
       )
       sep()
     }
     if (!params.linkURL && !params.isEditable && !params.selectionText.trim() && params.mediaType === 'none') {
       items.push(
-        { label: 'Back', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
-        { label: 'Forward', enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() },
-        { label: 'Reload', click: () => wc.reload() },
+        { label: t('common.back'), enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
+        { label: t('common.forward'), enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() },
+        { label: t('common.reload'), click: () => wc.reload() },
         { type: 'separator' },
-        { label: 'Add to favorites', click: () => toggleFavorite(ctx) },
-        { label: 'Ask Raven about this page', click: () => ctx.assistant.ask('Summarize this page for me.', true) },
-        { label: 'Print…', click: () => wc.print() }
+        { label: t('toolbar.addFavorite'), click: () => toggleFavorite(ctx) },
+        { label: t('context.askAboutPage'), click: () => ctx.assistant.ask(t('context.summarizePrompt'), true) },
+        { label: t('common.print'), click: () => wc.print() }
       )
       sep()
     }
     const id = ctx.tabs.activeTabId()
     items.push(
-      { label: 'View page source', click: () => id !== null && void ctx.tabs.viewSource(id) },
-      { label: 'Inspect', click: () => ctx.tabs.inspectElement(wc, params.x, params.y) }
+      { label: t('context.viewSource'), click: () => id !== null && void ctx.tabs.viewSource(id) },
+      { label: t('context.inspect'), click: () => ctx.tabs.inspectElement(wc, params.x, params.y) }
     )
     const menu = Menu.buildFromTemplate(items)
     // Items added by extensions (chrome.contextMenus).
