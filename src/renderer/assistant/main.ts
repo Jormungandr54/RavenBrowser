@@ -1,11 +1,13 @@
-import { type AssistantMode, assistantShortcut, type Settings, type TokenUsage } from '@shared/types'
+import { type AssistantMode, assistantShortcut, type ChatEvent, type Settings, type TokenUsage } from '@shared/types'
+import type { AssistantApi } from '../../preload/assistant'
 import { applyTheme } from '../applyTheme'
 import { icon, type IconName } from '../icons'
 import { createCharacter, EGG_SVG } from './character'
-import { suggestions, t } from './i18n'
+import { confirmText, suggestions, t } from './i18n'
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T
-const { raven } = window
+// This page gets the small assistant API (src/preload/assistant.ts), not the whole browser one.
+const raven = window.raven as unknown as AssistantApi
 
 const mark = createCharacter($('stage'))
 // The small eggs in the chat header and empty state (ids made unique so their clip paths don't clash).
@@ -98,7 +100,7 @@ async function checkKey(): Promise<void> {
 
 // ---------- chat
 
-function addLine(role: 'user' | 'assistant' | 'error' | 'notice' | 'action', text: string, before?: Element): HTMLLIElement {
+function addLine(role: 'user' | 'assistant' | 'error' | 'notice' | 'action' | 'confirm', text: string, before?: Element): HTMLLIElement {
   const li = document.createElement('li')
   li.className = role
   li.textContent = text
@@ -276,6 +278,10 @@ raven.ai.onEvent((event) => {
     addLine('notice', event.text, c.el)
     return
   }
+  if (event.type === 'confirm') {
+    askConfirm(event, c.el)
+    return
+  }
   if (event.type === 'action') {
     // "kind|detail" from browserTools.describe: the kind becomes an icon.
     const [kind, detail] = event.text.split('|', 2)
@@ -298,10 +304,35 @@ raven.ai.onEvent((event) => {
     if (!c.text.trim()) c.el.remove()
     else if (event.usage) showUsage(c.el, event.usage)
   }
+  // A question still open when the request ends can no longer be answered.
+  list.querySelectorAll<HTMLButtonElement>('li.confirm button').forEach((b) => (b.disabled = true))
   current = null
   setBusy(false)
   if (event.type === 'error') mark.setMood('error')
 })
+
+/**
+ * Asks before the assistant does something risky in the browser. The wording
+ * is built here; the page's own text (button label, site) is shown as plain
+ * text only, never as HTML.
+ */
+function askConfirm(q: Extract<ChatEvent, { type: 'confirm' }>, before: Element): void {
+  setOpen(true) // the question must be seen, even if the chat was closed
+  const li = addLine('confirm', confirmText[q.kind](q.detail, q.site), before)
+  const row = document.createElement('div')
+  row.className = 'confirm-actions'
+  const answer = (allow: boolean): void => {
+    void raven.ai.confirm(q.confirmId, allow)
+    row.replaceChildren(Object.assign(document.createElement('span'), { textContent: allow ? confirmText.allowed : confirmText.denied }))
+  }
+  const deny = Object.assign(document.createElement('button'), { type: 'button', textContent: confirmText.deny, className: 'deny' })
+  const allow = Object.assign(document.createElement('button'), { type: 'button', textContent: confirmText.allow, className: 'allow' })
+  deny.addEventListener('click', () => answer(false))
+  allow.addEventListener('click', () => answer(true))
+  row.append(deny, allow)
+  li.append(row)
+  deny.focus() // Enter never approves by accident
+}
 
 function applySettings(s: Settings): void {
   applyTheme(s)

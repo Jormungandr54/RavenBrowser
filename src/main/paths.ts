@@ -2,7 +2,7 @@ import { join, normalize, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, net, protocol, type WebContents } from 'electron'
 
-export const preloadPath = (name: 'ui' | 'page'): string =>
+export const preloadPath = (name: 'ui' | 'assistant' | 'page'): string =>
   join(__dirname, '../preload', `${name}.js`)
 
 /**

@@ -1,10 +1,20 @@
-import { app, type DownloadItem, type Session, shell } from 'electron'
+import { app, BrowserWindow, dialog, type DownloadItem, type Session, shell } from 'electron'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import type { DownloadAction, DownloadInfo } from '@shared/types'
 import { settingsStore } from '../settings/store'
+import { isRiskyFile } from './riskyFiles'
 
 const MAX_KEPT = 100
+
+/** The site a download came from, for the warning (blob:, data: and odd URLs have none). */
+function sourceHost(url: string): string {
+  try {
+    return new URL(url).hostname || 'the web'
+  } catch {
+    return 'the web'
+  }
+}
 
 /**
  * Downloads: where files go, their progress, and the list shown in Raven's
@@ -34,7 +44,29 @@ class Downloads {
   }
 
   all(): DownloadInfo[] {
-    return this.list.map((d) => ({ ...d }))
+    return this.list.map((d) => ({ ...d, risky: isRiskyFile(d.path || d.filename) }))
+  }
+
+  /** Opens a finished download with the system's default app, asking first if it can run code. */
+  private async openFile(info: DownloadInfo): Promise<void> {
+    if (isRiskyFile(info.path || info.filename)) {
+      const options = {
+        type: 'warning' as const,
+        title: 'Open this file?',
+        message: `“${info.filename}” can run programs on your computer.`,
+        detail:
+          `It came from ${sourceHost(info.url)}. Only open it if you trust that site and expected this file. ` +
+          'Opening it could install software or give someone control of this computer.',
+        buttons: ['Cancel', 'Open anyway'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true
+      }
+      const win = BrowserWindow.getFocusedWindow()
+      const { response } = win ? await dialog.showMessageBox(win, options) : await dialog.showMessageBox(options)
+      if (response !== 1) return
+    }
+    await shell.openPath(info.path)
   }
 
   onChange(fn: (list: DownloadInfo[]) => void): () => void {
@@ -52,7 +84,7 @@ class Downloads {
     const item = this.items.get(id)
     switch (action) {
       case 'open':
-        if (info.state === 'completed') void shell.openPath(info.path)
+        if (info.state === 'completed') void this.openFile(info)
         break
       case 'show':
         if (existsSync(info.path)) shell.showItemInFolder(info.path)

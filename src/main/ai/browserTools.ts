@@ -1,5 +1,8 @@
 import type { WebContents, WebFrameMain } from 'electron'
+import { getDomain } from 'tldts-experimental'
+import type { ConfirmQuery } from '@shared/types'
 import { toUrl, type TabManager } from '../browser/tabs'
+import { oneLine, VISIBLE_TEXT_JS, WORLD, wrapUntrusted } from './untrusted'
 
 /**
  * Tools the assistant can use to act in the browser: open pages, read them,
@@ -31,6 +34,16 @@ export interface Toolset {
   /** One short line for the chat, as "kind|detail" (e.g. "open|wikipedia.org"); the chat shows the kind as an icon. */
   describe(name: string, input: Record<string, unknown>): string
   run(name: string, input: Record<string, unknown>): Promise<ToolResult>
+  /**
+   * Asks the user to approve a risky action (resolves true if they allow it).
+   * Set for the duration of a chat request; with none set, risky actions are refused.
+   */
+  confirm?: (q: ConfirmQuery) => Promise<boolean>
+  /**
+   * Called when the user sends a message. `tainted` = page text the assistant
+   * could be steered by was already sent with it (a read_page makes it true too).
+   */
+  beginTurn(tainted: boolean): void
 }
 
 const TEXT_LIMIT = 6000
@@ -137,13 +150,12 @@ function validate(name: string, i: Record<string, unknown>): string | null {
 
 // ---------- scripts run inside the page, in an isolated world the page can't touch
 
-const WORLD = 1987
-
 /**
  * Numbers every visible interactive element (data-raven-ref) and returns a
  * compact snapshot. Refs start after `start`, so frames continue the numbering.
  */
 const snapshot = (start: number, textLimit: number, elementLimit: number): string => `(() => {
+  ${VISIBLE_TEXT_JS}
   const START = ${start}, TEXT_LIMIT = ${textLimit}, ELEMENT_LIMIT = ${elementLimit};
   for (const el of document.querySelectorAll('[data-raven-ref]')) el.removeAttribute('data-raven-ref');
   const clean = (s, n = 80) => (s || '').replace(/\\s+/g, ' ').trim().slice(0, n);
@@ -167,6 +179,11 @@ const snapshot = (start: number, textLimit: number, elementLimit: number): strin
   let n = 0, total = 0;
   for (const el of document.querySelectorAll(SELECTOR)) {
     if (!visible(el)) continue;
+    // Password fields are never given a ref: the assistant can't type into or click them.
+    if (el.tagName === 'INPUT' && (el.getAttribute('type') || '').toLowerCase() === 'password') {
+      lines.push('(password field "' + label(el) + '": not available to you, ask the user to fill it in)');
+      continue;
+    }
     total++;
     if (n >= ELEMENT_LIMIT) continue;
     const ref = START + ++n;
@@ -189,7 +206,7 @@ const snapshot = (start: number, textLimit: number, elementLimit: number): strin
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') line += ' (disabled)';
     lines.push('[' + ref + '] ' + line);
   }
-  let text = (document.body ? document.body.innerText : '').replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();
+  let text = visibleText(TEXT_LIMIT + 1).replace(/[ \\t]+/g, ' ').replace(/\\n\\s*\\n+/g, '\\n').trim();
   const cut = text.length > TEXT_LIMIT;
   if (cut) text = text.slice(0, TEXT_LIMIT);
   return { text, cut, lines, count: n, more: total - n, scroll: Math.round(scrollY), height: document.documentElement.scrollHeight, viewport: innerHeight };
@@ -262,14 +279,71 @@ const frameType = (ref: number, text: string, submit: boolean): string => `(() =
   return {};
 })()`
 
-const locate = (ref: number, prepare: string): string => `(() => {
+const locate = (ref: number, prepare: string, mustBeOnTop = false): string => `(() => {
   const el = document.querySelector('[data-raven-ref="${ref}"]');
   if (!el) return { error: 'No element [${ref}]. The page may have changed: call read_page again.' };
   el.scrollIntoView({ block: 'center', inline: 'center' });
   ${prepare}
   const r = el.getBoundingClientRect();
+  if (${mustBeOnTop}) {
+    // A real click lands on whatever is on top at that point. If that is not this
+    // element (an overlay, a swapped-in decoy), clicking would press something
+    // the user was never asked about.
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    if (!hit || !(hit === el || el.contains(hit)))
+      return { error: 'Element [${ref}] is covered by something else or off screen, so it was not clicked. Scroll or read_page again.' };
+  }
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, label: ((el.innerText || el.value || el.getAttribute('aria-label') || '') + '').trim().slice(0, 40) };
 })()`
+
+/**
+ * Words on a button or link that suggest it can't be undone (buying, sending,
+ * posting, deleting...). Page text is untrusted, so this is only a hint that
+ * adds a question for the user; it never lets anything through on its own.
+ */
+const RISKY_WORDS =
+  /\b(buy|purchase|pay|checkout|place order|order now|confirm|send|post|publish|delete|remove|submit|transfer|subscribe|sign up|donate|book|reserve|comprar|pagar|pago|pedido|confirmar|enviar|publicar|eliminar|borrar|suscribir|donar|reservar|transferir|finalitzar|esborrar|pagament)\b/i
+
+/**
+ * Looks at the element behind a ref, before acting on it, and says whether the
+ * user must approve the action. mode: 'click', 'type' (typing only) or 'submit'
+ * (typing then Enter). Search boxes (role=search / type=search) are not risky.
+ */
+const inspect = (ref: number, mode: 'click' | 'type' | 'submit'): string => `(() => {
+  ${findRef(ref)}
+  const type = (el.getAttribute('type') || '').toLowerCase();
+  const text = ((el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '') + '').replace(/\\s+/g, ' ').trim().slice(0, 60);
+  const form = el.form || (el.closest && el.closest('form'));
+  const search = !!form && (form.getAttribute('role') === 'search' || !!form.querySelector('input[type=search]') || !!form.closest('[role=search]'));
+  const field = el.tagName === 'TEXTAREA' || el.isContentEditable || (el.tagName === 'INPUT' && !/^(submit|button|image|checkbox|radio|reset)$/.test(type));
+  const sensitive = field && /^(cc-|one-time-code|current-password|new-password)/.test(el.getAttribute('autocomplete') || '');
+  const isSubmit = (el.tagName === 'BUTTON' && (type === '' || type === 'submit') && !!form) || (el.tagName === 'INPUT' && (type === 'submit' || type === 'image'));
+  let kind = '';
+  if (${JSON.stringify(mode)} !== 'click' && sensitive) kind = 'sensitive';
+  else if (${JSON.stringify(mode)} === 'submit' && field) { if (form && !search) kind = 'submit'; }
+  else if (${JSON.stringify(mode)} === 'click' && !field) {
+    if (isSubmit && !search) kind = 'submit';
+    else if (new RegExp(${JSON.stringify(RISKY_WORDS.source)}, 'i').test(text)) kind = 'click';
+  }
+  return { kind, text, site: location.hostname };
+})()`
+
+/** Same check for "press Enter": looks at whichever element has the focus. */
+const inspectFocused = `(() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return { kind: '', text: '', site: location.hostname };
+  const form = el.form || (el.closest && el.closest('form'));
+  const search = !!form && (form.getAttribute('role') === 'search' || !!form.querySelector('input[type=search]') || !!form.closest('[role=search]'));
+  const text = ((el.innerText || el.value || el.getAttribute('aria-label') || el.getAttribute('title') || '') + '').replace(/\\s+/g, ' ').trim().slice(0, 60);
+  return { kind: form && !search ? 'submit' : '', text, site: location.hostname };
+})()`
+
+interface Inspected {
+  kind: '' | ConfirmQuery['kind']
+  text: string
+  site: string
+  error?: string
+}
 
 interface Located {
   x: number
@@ -326,7 +400,8 @@ export function browserToolset(tabs: TabManager): Toolset {
     return parts
   }
 
-  const summary = (wc: WebContents): string => `Now on "${wc.getTitle()}" (${wc.getURL().slice(0, 200)})`
+  // The title and address come from the website: keep them on one line and unable to close a fence.
+  const summary = (wc: WebContents): string => `Now on "${oneLine(wc.getTitle(), 120)}" (${oneLine(wc.getURL())})`
 
   const settle = async (wc: WebContents): Promise<void> => {
     await sleep(400)
@@ -356,8 +431,55 @@ export function browserToolset(tabs: TabManager): Toolset {
     }
   }
 
-  return {
+  /** Whether the assistant has read page content this turn, which could carry hidden instructions. */
+  let tainted = false
+
+  const siteOf = (url: string): string => {
+    try {
+      const hostname = new URL(url).hostname
+      return getDomain(hostname) ?? hostname
+    } catch {
+      return ''
+    }
+  }
+
+  /** Asks the user; returns an error result for the assistant when they say no, or null when allowed. */
+  const approve = async (q: ConfirmQuery): Promise<ToolResult | null> => {
+    const allowed = toolset.confirm ? await toolset.confirm(q) : false
+    return allowed
+      ? null
+      : {
+          content:
+            'The user did not approve this action. Do not try it again or look for a way around it: tell the user what you wanted to do and ask how to proceed.',
+          isError: true
+        }
+  }
+
+  /** Checks the element behind `ref` and asks the user first if the action looks risky. */
+  const gate = async (wc: WebContents, ref: number, mode: 'click' | 'type' | 'submit'): Promise<ToolResult | null> =>
+    (await gateSeen(wc, ref, mode)).denied
+
+  /** Like gate, but also returns what was inspected so the caller can check it didn't change. */
+  const gateSeen = async (
+    wc: WebContents,
+    ref: number,
+    mode: 'click' | 'type' | 'submit'
+  ): Promise<{ denied: ToolResult | null; seen?: Inspected }> => {
+    const frame = frameFor(ref)
+    const code = inspect(ref, mode)
+    const r = frame ? await runInFrame<Inspected>(frame, code) : await run<Inspected>(wc, code)
+    if (r.error) return { denied: { content: r.error, isError: true } }
+    if (!r.kind) return { denied: null, seen: r }
+    const denied = await approve({ kind: r.kind, detail: String(r.text).slice(0, 60), site: String(r.site).slice(0, 100) })
+    return { denied, seen: r }
+  }
+
+  const toolset: Toolset = {
     definitions: DEFINITIONS,
+
+    beginTurn(isTainted) {
+      tainted = isTainted
+    },
 
     describe(name, i) {
       switch (name) {
@@ -388,12 +510,24 @@ export function browserToolset(tabs: TabManager): Toolset {
       try {
         switch (name) {
           case 'open_url': {
+            // The assistant may only open web pages: toUrl() also passes file:, data: and
+            // about: through, which a prompt-injected page could abuse to read local files.
+            const target = toUrl(String(input.url))
+            if (!/^https?:\/\//i.test(target))
+              return { content: 'Only http(s) web addresses (or search words) can be opened.', isError: true }
+            // After reading a page, going to a different site needs the user's OK: a page
+            // could otherwise steer the assistant to another site where the user is signed in.
+            const here = tabs.activeInfo()
+            if (tainted && here && !here.isNewTab && /^https?:/i.test(here.url) && siteOf(here.url) !== siteOf(target)) {
+              const denied = await approve({ kind: 'navigate', detail: host(target), site: host(here.url) })
+              if (denied) return denied
+            }
             const current = tabs.activeTabId()
             let id: number
-            if (input.new_tab || current === null) id = tabs.create(toUrl(String(input.url)))
+            if (input.new_tab || current === null) id = tabs.create(target)
             else {
               id = current
-              tabs.navigate(id, String(input.url))
+              tabs.navigate(id, target)
             }
             const wc = tabs.get(id)!.webContents
             await sleep(300)
@@ -402,6 +536,7 @@ export function browserToolset(tabs: TabManager): Toolset {
           }
           case 'read_page': {
             const wc = page()
+            tainted = true
             frameRefs.clear()
             const s = await run<Snapshot>(wc, snapshot(0, TEXT_LIMIT, ELEMENT_LIMIT))
             const parts = [
@@ -410,26 +545,35 @@ export function browserToolset(tabs: TabManager): Toolset {
               `ELEMENTS:\n${s.lines.join('\n') || '(none)'}${s.more > 0 ? `\n…and ${s.more} more (scroll and read again)` : ''}`
             ]
             parts.push(...(await readFrames(wc, s.count)))
-            return { content: parts.join('\n\n') }
+            return { content: wrapUntrusted(parts.join('\n\n')) }
           }
           case 'click': {
             const wc = page()
+            const { denied: declinedClick, seen } = await gateSeen(wc, Number(input.ref), 'click')
+            if (declinedClick) return declinedClick
             const frame = frameFor(Number(input.ref))
             if (frame) {
               const r = await runInFrame<{ label?: string; error?: string }>(frame, frameClick(Number(input.ref)))
               if (r.error) return { content: r.error, isError: true }
               await settle(wc)
-              return { content: `Clicked [${input.ref}] "${r.label}" (in a frame). ${summary(wc)}` }
+              return { content: `Clicked [${input.ref}] "${oneLine(String(r.label ?? ''), 40)}" (in a frame). ${summary(wc)}` }
             }
-            const at = await run<Located>(wc, locate(Number(input.ref), ''))
+            const at = await run<Located>(wc, locate(Number(input.ref), '', true))
             if (at.error) return { content: at.error, isError: true }
             await sleep(150)
+            // The page may have changed the element while the user was being asked: look again
+            // and refuse if it is no longer what was shown and approved.
+            const now = await run<Inspected>(wc, inspect(Number(input.ref), 'click'))
+            if (now.error || now.kind !== seen?.kind || now.text !== seen?.text)
+              return { content: 'The element changed before it was clicked, so nothing was done. Call read_page again.', isError: true }
             clickAt(wc, at.x, at.y)
             await settle(wc)
-            return { content: `Clicked [${input.ref}] "${at.label}". ${summary(wc)}` }
+            return { content: `Clicked [${input.ref}] "${oneLine(String(at.label ?? ''), 40)}". ${summary(wc)}` }
           }
           case 'type_text': {
             const wc = page()
+            const declinedType = await gate(wc, Number(input.ref), input.submit ? 'submit' : 'type')
+            if (declinedType) return declinedType
             const frame = frameFor(Number(input.ref))
             if (frame) {
               const r = await runInFrame<{ error?: string }>(frame, frameType(Number(input.ref), String(input.text), !!input.submit))
@@ -466,10 +610,17 @@ export function browserToolset(tabs: TabManager): Toolset {
               ? await runInFrame<{ error?: string; chosen?: string }>(frame, code)
               : await run<{ error?: string; chosen?: string }>(wc, code)
             if (result.error) return { content: result.error, isError: true }
-            return { content: `Selected "${result.chosen}" in [${input.ref}].` }
+            return { content: `Selected "${oneLine(String(result.chosen ?? ''), 60)}" in [${input.ref}].` }
           }
           case 'press_key': {
             const wc = page()
+            if (input.key === 'Enter') {
+              const r = await run<Inspected>(wc, inspectFocused)
+              if (r.kind) {
+                const declinedKey = await approve({ kind: r.kind, detail: String(r.text).slice(0, 60), site: String(r.site).slice(0, 100) })
+                if (declinedKey) return declinedKey
+              }
+            }
             pressKey(wc, String(input.key))
             await settle(wc)
             return { content: `Pressed ${input.key}. ${summary(wc)}` }
@@ -496,6 +647,7 @@ export function browserToolset(tabs: TabManager): Toolset {
       }
     }
   }
+  return toolset
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))

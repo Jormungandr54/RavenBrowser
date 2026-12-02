@@ -103,6 +103,7 @@ const api = {
       ipcRenderer.invoke(IPC.aiChat, requestId, text, options),
     cancel: (requestId: string): Promise<void> => ipcRenderer.invoke(IPC.aiCancel, requestId),
     reset: (): Promise<void> => ipcRenderer.invoke(IPC.aiReset),
+    confirm: (confirmId: string, allow: boolean): Promise<void> => ipcRenderer.invoke(IPC.aiConfirm, confirmId, allow),
     onEvent: (fn: (e: ChatEvent) => void) => subscribe(IPC.aiEvent, fn)
   },
   chrome: {

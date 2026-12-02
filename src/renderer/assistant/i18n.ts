@@ -74,4 +74,39 @@ const SUGGESTIONS = {
 
 const lang = navigator.language.toLowerCase()
 export const suggestions = lang.startsWith('ca') ? SUGGESTIONS.ca : lang.startsWith('es') ? SUGGESTIONS.es : SUGGESTIONS.en
+/** Questions shown before the assistant does something risky; `detail` and `site` come from the web page. */
+const CONFIRM = {
+  ca: {
+    click: (d: string, s: string) => `Raven vol fer clic a «${d}» a ${s}. Pot ser una acció que no es pot desfer.`,
+    submit: (d: string, s: string) => `Raven vol enviar un formulari a ${s}${d ? ` («${d}»)` : ''}.`,
+    sensitive: (_d: string, s: string) => `Raven vol escriure en un camp de targeta o codi de seguretat a ${s}.`,
+    navigate: (d: string, s: string) => `Raven vol deixar ${s} i obrir ${d}, després de llegir la pàgina.`,
+    allow: 'Permet',
+    deny: 'No',
+    allowed: 'Permès',
+    denied: 'Denegat'
+  },
+  es: {
+    click: (d: string, s: string) => `Raven quiere hacer clic en «${d}» en ${s}. Puede ser una acción que no se puede deshacer.`,
+    submit: (d: string, s: string) => `Raven quiere enviar un formulario en ${s}${d ? ` («${d}»)` : ''}.`,
+    sensitive: (_d: string, s: string) => `Raven quiere escribir en un campo de tarjeta o código de seguridad en ${s}.`,
+    navigate: (d: string, s: string) => `Raven quiere dejar ${s} y abrir ${d}, después de leer la página.`,
+    allow: 'Permitir',
+    deny: 'No',
+    allowed: 'Permitido',
+    denied: 'Denegado'
+  },
+  en: {
+    click: (d: string, s: string) => `Raven wants to click “${d}” on ${s}. It might be something that can’t be undone.`,
+    submit: (d: string, s: string) => `Raven wants to submit a form on ${s}${d ? ` (“${d}”)` : ''}.`,
+    sensitive: (_d: string, s: string) => `Raven wants to type into a card or security-code field on ${s}.`,
+    navigate: (d: string, s: string) => `Raven wants to leave ${s} and open ${d}, after reading the page.`,
+    allow: 'Allow',
+    deny: 'No',
+    allowed: 'Allowed',
+    denied: 'Denied'
+  }
+}
+export const confirmText = lang.startsWith('ca') ? CONFIRM.ca : lang.startsWith('es') ? CONFIRM.es : CONFIRM.en
+
 export const t = lang.startsWith('ca') ? STRINGS.ca : lang.startsWith('es') ? STRINGS.es : STRINGS.en

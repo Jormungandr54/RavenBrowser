@@ -301,7 +301,7 @@ function renderDownloads(): void {
           const status = {
             progressing: d.total ? `${size(d.received)} of ${size(d.total)}` : size(d.received),
             paused: `Paused · ${size(d.received)}${d.total ? ` of ${size(d.total)}` : ''}`,
-            completed: `${size(d.total || d.received)} · ${hostname(d.url)}`,
+            completed: `${size(d.total || d.received)} · ${hostname(d.url)}${d.risky ? ' · ⚠ Can run programs, open with care' : ''}`,
             cancelled: 'Cancelled',
             interrupted: 'Failed or interrupted'
           }[d.state]
@@ -408,7 +408,9 @@ function drawPasswords(): void {
               show.textContent = 'Show'
               return
             }
-            secret.textContent = (await raven.passwords.reveal(p.id)) ?? '(could not decrypt)'
+            const pw = await raven.passwords.reveal(p.id)
+            if (pw === undefined) return // cancelled at the sign-in prompt, or it couldn't be decrypted
+            secret.textContent = pw
             show.textContent = 'Hide'
           })
           const copy = el('button', '', 'Copy')

@@ -97,6 +97,11 @@ body.left #dock { flex-direction: row-reverse; }
 #messages li.error { padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, #e5484d 12%, transparent); color: #e5484d; font-size: 13px; }
 #messages li.notice, #messages li.action { padding-left: 32px; color: var(--muted); font-size: 11.5px; }
 #messages li.action { margin-bottom: -8px; }
+#messages li.confirm { padding: 10px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, #f5a524 14%, transparent); border: 1px solid color-mix(in srgb, #f5a524 45%, transparent); }
+#messages li.confirm .confirm-actions { display: flex; gap: 8px; margin-top: 8px; justify-content: flex-end; align-items: center; font-size: 12px; color: var(--muted); }
+#messages li.confirm button { font: inherit; padding: 5px 14px; border-radius: 9px; cursor: pointer; border: 1px solid var(--border); background: transparent; color: inherit; }
+#messages li.confirm button.allow { background: var(--accent); border-color: var(--accent); color: #fff; }
+#messages li.confirm button:disabled { opacity: 0.5; cursor: default; }
 #messages li .usage { display: block; margin-top: 6px; font-size: 10.5px; color: var(--muted); }
 
 #composer { margin: 0 10px 10px; padding: 9px 9px 7px 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--bg); transition: border-color 0.15s, box-shadow 0.15s; }
