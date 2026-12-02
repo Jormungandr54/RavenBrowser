@@ -12,6 +12,7 @@ import {
 import { chat, listProviders, resetConversations } from './ai'
 import { browserToolset } from './ai/browserTools'
 import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
+import { VISIBLE_TEXT_JS, WORLD } from './ai/untrusted'
 import type { AssistantOverlay } from './assistant'
 import { listAccounts, signOut } from './browser/accounts'
 import { showMainMenu, showShieldMenu, toggleFavorite } from './browser/commands'
@@ -49,11 +50,39 @@ export function registerIpc(opts: {
     ipcMain.removeAllListeners(channel)
   }
 
+  /**
+   * What the assistant overlay may call. Everything else (passwords, extensions,
+   * downloads, tabs, favorites...) is only for the browser UI, so a flaw in the
+   * chat page can't reach it.
+   */
+  const ASSISTANT_CHANNELS = new Set<string>([
+    IPC.aiProviders,
+    IPC.aiSetKey,
+    IPC.aiChat,
+    IPC.aiCancel,
+    IPC.aiReset,
+    IPC.aiConfirm,
+    IPC.settingsGet,
+    IPC.settingsSet,
+    IPC.assistantMode,
+    IPC.assistantLeave
+  ])
+  const isAssistant = (sender: WebContents): boolean => sender.id === assistant.view.webContents.id
   const isTrusted = (sender: WebContents): boolean => opts.trusted().some((wc) => wc.id === sender.id)
+  /** Who is making the call being handled right now (read at the start of a handler). */
+  let caller: WebContents | undefined
   const handle = <A extends unknown[], R>(channel: string, fn: (...args: A) => R): void => {
     ipcMain.handle(channel, (event, ...args) => {
       if (!isTrusted(event.sender)) throw new Error('Untrusted sender')
-      return fn(...(args as A))
+      // Only the top page of the view, never a frame inside it.
+      if (event.senderFrame !== event.sender.mainFrame) throw new Error('Untrusted frame')
+      if (isAssistant(event.sender) && !ASSISTANT_CHANNELS.has(channel)) throw new Error('Not available to the assistant')
+      caller = event.sender
+      try {
+        return fn(...(args as A))
+      } finally {
+        caller = undefined
+      }
     })
   }
 
@@ -141,7 +170,10 @@ export function registerIpc(opts: {
 
   // ---- settings
   handle(IPC.settingsGet, () => store.get())
-  handle(IPC.settingsSet, (patch: Partial<Settings>) => store.update(patch))
+  handle(IPC.settingsSet, (patch: Partial<Settings>) =>
+    // The assistant may only change its own AI settings (picking the provider after saving a key).
+    store.update(caller && isAssistant(caller) ? { ai: patch?.ai } : patch)
+  )
   opts.onDispose(
     store.onChange((s) => {
       for (const wc of opts.trusted()) wc.send(IPC.settingsChanged, s)
@@ -160,6 +192,11 @@ export function registerIpc(opts: {
   // ---- AI
   const tools = browserToolset(tabs)
   const running = new Map<string, AbortController>()
+  /** Approval questions waiting for the user's answer, by id. Only Raven's own UI can answer (handle() checks the sender). */
+  const pendingConfirms = new Map<string, (allow: boolean) => void>()
+  handle(IPC.aiConfirm, (confirmId: string, allow: boolean) => {
+    pendingConfirms.get(String(confirmId))?.(allow === true)
+  })
   handle(IPC.aiProviders, () => listProviders())
   handle(IPC.aiSetKey, (provider: string, key: string | null) => store.setApiKey(provider, key))
   handle(IPC.aiCancel, (requestId: string) => running.get(requestId)?.abort())
@@ -186,6 +223,25 @@ export function registerIpc(opts: {
         text: `This page is long, so only its first ${PAGE_TEXT_LIMIT.toLocaleString()} characters were sent.`
       })
 
+    // Risky browser actions wait here for the user's OK. No answer in 2 minutes, or
+    // stopping the chat, counts as "no".
+    tools.beginTurn(Boolean(page?.context.text || page?.context.selection))
+    tools.confirm = (q) =>
+      new Promise<boolean>((resolve) => {
+        const confirmId = crypto.randomUUID()
+        const finish = (allow: boolean): void => {
+          clearTimeout(timer)
+          controller.signal.removeEventListener('abort', onAbort)
+          pendingConfirms.delete(confirmId)
+          resolve(allow)
+        }
+        const onAbort = (): void => finish(false)
+        const timer = setTimeout(() => finish(false), 120_000)
+        controller.signal.addEventListener('abort', onAbort)
+        pendingConfirms.set(confirmId, finish)
+        send({ requestId, type: 'confirm', confirmId, ...q })
+      })
+
     try {
       const reply = await chat(ai.provider, {
         model: ai.model,
@@ -203,6 +259,7 @@ export function registerIpc(opts: {
       if (controller.signal.aborted || err instanceof Anthropic.APIUserAbortError) send({ requestId, type: 'done' })
       else send({ requestId, type: 'error', message: err instanceof Error ? err.message : String(err) })
     } finally {
+      tools.confirm = undefined
       running.delete(requestId)
     }
   })
@@ -234,10 +291,15 @@ async function pageContext(
   const info = tabs.activeInfo()
   const wc = tabs.active()?.webContents
   if (!info || info.isNewTab || !wc || !/^https?:/i.test(info.url)) return undefined
+  // Read in an isolated world (the page's own scripts can't tamper with the
+  // reading), and only text a person could see: hidden text is how a page would
+  // smuggle instructions to the assistant (see ai/untrusted.ts).
   const read = (code: string): Promise<string> =>
-    wc.executeJavaScript(code, false).then(String, () => '')
+    wc.executeJavaScriptInIsolatedWorld(WORLD, [{ code }]).then(String, () => '')
   const selection = (await read('String(window.getSelection() ?? "")')).trim()
-  let text = includeText ? (await read('document.body ? document.body.innerText : ""')).replace(/\n{3,}/g, '\n\n').trim() : ''
+  let text = includeText
+    ? (await read(`(() => { ${VISIBLE_TEXT_JS}\n return visibleText(${PAGE_TEXT_LIMIT + 1}); })()`)).replace(/\n{3,}/g, '\n\n').trim()
+    : ''
   const trimmed = text.length > PAGE_TEXT_LIMIT
   if (trimmed) text = text.slice(0, PAGE_TEXT_LIMIT)
   return {
