@@ -2,7 +2,7 @@
 
 **Your very own browser.**
 
-Raven is made to stand up to the browsers of the big tech corporations: a browser that works for you, not for advertisers. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
+Raven is made to fight back against the mega-corporations that run the web: a browser that works for you, not for advertisers. It rejects cookie banners for you, blocks ads and trackers, and has an AI assistant (a little egg in the corner of the screen) that can explain what you're looking at or do work for you. It's open source, so you can customize whatever you need.
 
 > **We don't collect your data. None.**
 > Raven has no accounts, no telemetry and no servers of ours that your browsing goes through. Your history, passwords and settings stay on your computer. Because we have nothing about you, there is nothing we could share, sell or hand over to anyone who asks, and what you do with Raven stays yours (and your responsibility).
@@ -19,7 +19,7 @@ Raven is made to stand up to the browsers of the big tech corporations: a browse
 | **Windows** 10/11 (64-bit) | [RavenBrowser-Setup-x64.exe](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-Setup-x64.exe) |
 | **Linux** (any distribution) | [RavenBrowser-linux-x86_64.AppImage](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-x86_64.AppImage) |
 | **Linux** (Debian, Ubuntu) | [RavenBrowser-linux-amd64.deb](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-amd64.deb) |
-| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) |
+| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) (the Mac app in 1.0.2 may not open; fixed in the next version) |
 
 Older versions and release notes are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases). Only download Raven from there.
 
