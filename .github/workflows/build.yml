@@ -70,6 +70,21 @@ jobs:
           CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_KEY_PASSWORD || '' }}
           # Without a certificate the build is unsigned (macOS: see electron-builder.yml).
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.CSC_LINK != '' && 'true' || 'false' }}
+      - name: macOS app has a valid signature and starts
+        # Apple Silicon kills apps whose signature doesn't match their files ("damaged").
+        # Catch that here instead of in users' hands.
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          app=dist/mac-arm64/RavenBrowser.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | grep -E 'Signature|Identifier'
+          # Start it for a few seconds: a broken signature is killed at once.
+          "$app/Contents/MacOS/RavenBrowser" --user-data-dir="$RUNNER_TEMP/raven-smoke" &
+          pid=$!
+          sleep 8
+          if ! kill -0 "$pid" 2>/dev/null; then wait "$pid"; echo "RavenBrowser exited right away (code $?)"; exit 1; fi
+          kill "$pid"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: RavenBrowser-${{ matrix.os }}

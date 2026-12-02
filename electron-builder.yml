@@ -34,8 +34,15 @@ deb:
 mac:
   target: [dmg]
   category: public.app-category.productivity
-  # Unsigned for now; signing/notarization needs an Apple Developer account.
-  identity: null
+  # Ad-hoc signed ("-"): no Apple Developer account needed. Apple Silicon refuses to
+  # run an app without a valid signature, and switching the fuses below changes the
+  # Electron binary, so leaving it unsigned makes macOS report the app as "damaged".
+  # Ad-hoc apps still show the "unidentified developer" warning and can't auto-update.
+  # For real signing, replace "-" with the Developer ID (see SECURITY.md).
+  identity: '-'
+  # Hardened runtime only matters for notarization, and it would refuse to load
+  # Electron's frameworks under an ad-hoc signature (no team ID to match).
+  hardenedRuntime: false
 dmg:
   # CI builds on Apple Silicon runners only (macos-latest).
   artifactName: RavenBrowser-mac-arm64.dmg
