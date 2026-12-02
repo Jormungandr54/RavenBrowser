@@ -2,6 +2,7 @@ import { app, safeStorage } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DEFAULT_SETTINGS, SETTINGS_VERSION, type Settings } from '@shared/types'
+import { sanitizeSettings } from './sanitize'
 
 /**
  * Settings live in a JSON file in the user-data folder. Nothing leaves the
@@ -23,7 +24,7 @@ class SettingsStore {
   }
 
   update(patch: Partial<Settings>): Settings {
-    this.settings = mergeDeep(this.settings, patch)
+    this.settings = mergeDeep(this.settings, sanitizeSettings(DEFAULT_SETTINGS as unknown as Record<string, unknown>, patch))
     writeJson(this.file, this.settings)
     for (const fn of this.listeners) fn(this.get())
     return this.get()
@@ -64,7 +65,10 @@ class SettingsStore {
   private load(): Settings {
     const saved = readJson<Partial<Settings>>(this.file)
     if (!saved) return structuredClone(DEFAULT_SETTINGS)
-    const settings = mergeDeep(DEFAULT_SETTINGS, saved)
+    // The file can be edited by anything running as this user: keep only valid values.
+    const clean = sanitizeSettings(DEFAULT_SETTINGS as unknown as Record<string, unknown>, saved)
+    const settings = mergeDeep(DEFAULT_SETTINGS, clean) as Settings
+    settings.version = typeof saved.version === 'number' ? saved.version : 1
     if ((saved.version ?? 1) < SETTINGS_VERSION) {
       // v2: the old default homepage (DuckDuckGo) was saved by accident; use the start page instead.
       if (settings.homepage === 'https://duckduckgo.com') settings.homepage = ''
