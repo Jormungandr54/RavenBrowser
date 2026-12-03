@@ -9,6 +9,7 @@ import { playIntro } from './intro'
 import { $, activeTab, app, el, hostname, openUrl, raven, sessionGet, sessionSet } from './dom'
 import { loadDownloads, openHub, refreshPanels, toggleHub } from './panels'
 import { renderStart } from './startPage'
+import { startTour } from './tour'
 
 const address = $<HTMLInputElement>('address')
 document.documentElement.classList.add(`platform-${raven.platform}`)
@@ -253,6 +254,7 @@ $('update-later').addEventListener('click', async () => {
   renderUpdate(info)
 })
 $('s-update-check').addEventListener('click', () => void raven.updates.check())
+$('s-show-tour').addEventListener('click', () => startTour())
 
 // ---------- find in page
 
@@ -328,6 +330,14 @@ void (async () => {
   playIntro(app.settings.intro && !reopen)
   if (reopen === 'settings') openHub('settings')
   sessionSet('raven.reopen', null)
+  // Fresh install: the tour starts once the logo animation is gone.
+  if (!app.settings.tutorialDone && !reopen) {
+    const waitForIntro = (): void => {
+      if (document.getElementById('intro')) setTimeout(waitForIntro, 150)
+      else setTimeout(startTour, 300)
+    }
+    waitForIntro()
+  }
   app.state = await raven.tabs.state()
   render()
   renderUpdate(await raven.updates.info())

@@ -2,6 +2,10 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
+## Next version (in progress)
+
+- **A short tour on first install** shows the address bar, the privacy shield, favorites, Settings, the language menu and the assistant. It disappears once you finish or skip it; replay it from **Settings → Show the tour again**.
+
 ## 1.1.0 (December 3, 2026)
 
 - **Raven speaks your language.** 27 languages: English, Spanish (Spain and Latin America), Catalan, Basque, Aranese, French, Chinese, Hindi, Arabic, Portuguese (Brazil), Bengali, Russian, Japanese, German, Indonesian, Korean, Italian, Turkish, Urdu, Vietnamese, Polish, Dutch, Persian, Ukrainian, Thai and Swahili. Raven uses your computer's language, or you can pick one in **Settings → Appearance → Language**. Arabic, Urdu and Persian are shown right to left.

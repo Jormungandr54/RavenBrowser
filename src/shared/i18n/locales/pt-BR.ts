@@ -410,5 +410,31 @@ export default {
   'ai.geminiModel': 'O Gemini não conhece o modelo que você escolheu. Escolha outro em Configurações → IA.',
   'ai.geminiQuota': 'A cota ou o limite do Gemini foi atingido. Tente de novo daqui a pouco ou verifique seu plano no Google AI Studio.',
   'ai.refusal': 'Não posso ajudar com isso.',
-  'ai.outOfSpace': 'Fiquei sem espaço para esta resposta. Escolha um tamanho maior nas Configurações.'
+  'ai.outOfSpace': 'Fiquei sem espaço para esta resposta. Escolha um tamanho maior nas Configurações.',
+
+  // first-run tour
+  'settings.showTour': 'Ver o tour de novo',
+  'tour.next': 'Próximo',
+  'tour.back': 'Voltar',
+  'tour.skip': 'Pular tour',
+  'tour.done': 'Começar a navegar',
+  'tour.step': '{n} de {total}',
+  'tour.welcomeTitle': 'Boas-vindas ao Raven',
+  'tour.welcomeText': 'Um tour rápido pelo básico. Leva um minuto, e você pode pular quando quiser.',
+  'tour.addressTitle': 'Pesquise ou vá a qualquer lugar',
+  'tour.addressText': 'Digite um endereço ou o que quiser pesquisar e pressione Enter.',
+  'tour.shieldTitle': 'Seu escudo de privacidade',
+  'tour.shieldText': 'O Raven bloqueia anúncios e rastreadores e recusa avisos de cookies por você. O número mostra o que foi bloqueado na página; clique para ver os detalhes.',
+  'tour.starTitle': 'Favoritos',
+  'tour.starText': 'Clique na estrela (ou pressione Ctrl+D) para guardar uma página. Seus favoritos aparecem na página inicial.',
+  'tour.settingsTitle': 'Configurações',
+  'tour.settingsText': 'Clique na engrenagem (ou pressione Ctrl+,) para mudar o tema, o mecanismo de pesquisa, a privacidade e o assistente.',
+  'tour.languageTitle': 'Seu idioma',
+  'tour.languageText': 'Escolha o idioma do Raven. Até você escolher, ele segue o do seu computador.',
+  'tour.menuTitle': 'Todo o resto',
+  'tour.menuText': 'Histórico, downloads, senhas, extensões e o relatório de privacidade estão neste menu.',
+  'tour.assistantTitle': 'Conheça o Raven, seu assistente',
+  'tour.assistantText': 'O ovo no canto é um assistente de IA que explica páginas e faz coisas por você. Pressione Ctrl+Shift+A para chamá-lo. Ele precisa de uma chave de API: cole no chat dele ou nas Configurações.',
+  'tour.doneTitle': 'Tudo pronto',
+  'tour.doneText': 'Boa navegação. Este tour não vai aparecer de novo (você pode revê-lo nas Configurações).'
 } satisfies Locale

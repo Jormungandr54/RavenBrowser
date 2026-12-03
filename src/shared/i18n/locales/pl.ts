@@ -424,5 +424,31 @@ export default {
   'ai.geminiModel': 'Gemini nie zna wybranego modelu. Wybierz inny w Ustawienia → AI.',
   'ai.geminiQuota': 'Osiągnięto limit lub przydział Gemini. Spróbuj ponownie za chwilę albo sprawdź swój plan w Google AI Studio.',
   'ai.refusal': 'W tym nie mogę pomóc.',
-  'ai.outOfSpace': 'Zabrakło mi miejsca na tę odpowiedź. Wybierz dłuższe odpowiedzi w Ustawieniach.'
+  'ai.outOfSpace': 'Zabrakło mi miejsca na tę odpowiedź. Wybierz dłuższe odpowiedzi w Ustawieniach.',
+
+  // first-run tour
+  'settings.showTour': 'Pokaż przewodnik ponownie',
+  'tour.next': 'Dalej',
+  'tour.back': 'Wstecz',
+  'tour.skip': 'Pomiń przewodnik',
+  'tour.done': 'Zacznij przeglądać',
+  'tour.step': '{n} z {total}',
+  'tour.welcomeTitle': 'Witaj w Raven',
+  'tour.welcomeText': 'Krótki przegląd podstaw. Zajmie minutę i możesz go pominąć w każdej chwili.',
+  'tour.addressTitle': 'Szukaj lub idź dokądkolwiek',
+  'tour.addressText': 'Wpisz adres strony lub to, czego szukasz, i naciśnij Enter.',
+  'tour.shieldTitle': 'Twoja tarcza prywatności',
+  'tour.shieldText': 'Raven blokuje reklamy i trackery oraz odrzuca za Ciebie banery cookie. Liczba pokazuje, co zablokowano na stronie; kliknij, by zobaczyć szczegóły.',
+  'tour.starTitle': 'Ulubione',
+  'tour.starText': 'Kliknij gwiazdkę (lub naciśnij Ctrl+D), aby zachować stronę. Ulubione pojawiają się na stronie startowej.',
+  'tour.settingsTitle': 'Ustawienia',
+  'tour.settingsText': 'Kliknij koło zębate (lub naciśnij Ctrl+,), aby zmienić motyw, wyszukiwarkę, prywatność i asystenta.',
+  'tour.languageTitle': 'Twój język',
+  'tour.languageText': 'Wybierz język Raven. Dopóki go nie wybierzesz, Raven używa języka komputera.',
+  'tour.menuTitle': 'Wszystko inne',
+  'tour.menuText': 'Historia, pobrane, hasła, rozszerzenia i raport prywatności są w tym menu.',
+  'tour.assistantTitle': 'Poznaj Raven, swojego asystenta',
+  'tour.assistantText': 'Jajko w rogu to asystent AI, który wyjaśnia strony i robi rzeczy za Ciebie. Naciśnij Ctrl+Shift+A, aby go zawołać. Potrzebuje klucza API: wklej go na czacie lub w Ustawieniach.',
+  'tour.doneTitle': 'Wszystko gotowe',
+  'tour.doneText': 'Miłego przeglądania. Ten przewodnik nie pojawi się ponownie (możesz go powtórzyć w Ustawieniach).'
 } satisfies Locale

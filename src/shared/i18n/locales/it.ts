@@ -410,5 +410,31 @@ export default {
   'ai.geminiModel': 'Gemini non conosce il modello scelto. Scegline un altro in Impostazioni → IA.',
   'ai.geminiQuota': 'Quota o limite di Gemini raggiunto. Riprova tra un momento o controlla il tuo piano in Google AI Studio.',
   'ai.refusal': 'Con questo non posso aiutarti.',
-  'ai.outOfSpace': 'Ho finito lo spazio per questa risposta. Scegli una lunghezza maggiore nelle Impostazioni.'
+  'ai.outOfSpace': 'Ho finito lo spazio per questa risposta. Scegli una lunghezza maggiore nelle Impostazioni.',
+
+  // first-run tour
+  'settings.showTour': 'Rivedi il tour',
+  'tour.next': 'Avanti',
+  'tour.back': 'Indietro',
+  'tour.skip': 'Salta il tour',
+  'tour.done': 'Inizia a navigare',
+  'tour.step': '{n} di {total}',
+  'tour.welcomeTitle': 'Benvenuto in Raven',
+  'tour.welcomeText': 'Un rapido giro delle basi. Dura un minuto e puoi saltarlo quando vuoi.',
+  'tour.addressTitle': 'Cerca o vai ovunque',
+  'tour.addressText': 'Scrivi un indirizzo web o ciò che vuoi cercare e premi Invio.',
+  'tour.shieldTitle': 'Il tuo scudo della privacy',
+  'tour.shieldText': 'Raven blocca annunci e tracker e rifiuta i banner dei cookie per te. Il numero indica cosa è stato bloccato nella pagina; fai clic per i dettagli.',
+  'tour.starTitle': 'Preferiti',
+  'tour.starText': 'Fai clic sulla stella (o premi Ctrl+D) per salvare una pagina. I preferiti compaiono nella pagina iniziale.',
+  'tour.settingsTitle': 'Impostazioni',
+  'tour.settingsText': 'Fai clic sull’ingranaggio (o premi Ctrl+,) per cambiare tema, motore di ricerca, privacy e assistente.',
+  'tour.languageTitle': 'La tua lingua',
+  'tour.languageText': 'Scegli la lingua di Raven. Finché non ne scegli una, segue quella del computer.',
+  'tour.menuTitle': 'Tutto il resto',
+  'tour.menuText': 'Cronologia, download, password, estensioni e rapporto sulla privacy sono in questo menu.',
+  'tour.assistantTitle': 'Ecco Raven, il tuo assistente',
+  'tour.assistantText': 'L’uovo nell’angolo è un assistente IA che spiega le pagine e fa cose per te. Premi Ctrl+Maiusc+A per chiamarlo. Gli serve una chiave API: incollala nella sua chat o nelle Impostazioni.',
+  'tour.doneTitle': 'Tutto pronto',
+  'tour.doneText': 'Buona navigazione. Questo tour non comparirà più (puoi rivederlo dalle Impostazioni).'
 } satisfies Locale

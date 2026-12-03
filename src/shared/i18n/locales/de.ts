@@ -410,5 +410,31 @@ export default {
   'ai.geminiModel': 'Gemini kennt das gewählte Modell nicht. Wähle unter Einstellungen → KI ein anderes.',
   'ai.geminiQuota': 'Kontingent oder Limit von Gemini erreicht. Versuch es gleich noch einmal oder prüfe deinen Tarif in Google AI Studio.',
   'ai.refusal': 'Dabei kann ich nicht helfen.',
-  'ai.outOfSpace': 'Für diese Antwort ist mir der Platz ausgegangen. Wähle in den Einstellungen eine längere Antwortlänge.'
+  'ai.outOfSpace': 'Für diese Antwort ist mir der Platz ausgegangen. Wähle in den Einstellungen eine längere Antwortlänge.',
+
+  // first-run tour
+  'settings.showTour': 'Tour noch einmal ansehen',
+  'tour.next': 'Weiter',
+  'tour.back': 'Zurück',
+  'tour.skip': 'Tour überspringen',
+  'tour.done': 'Lossurfen',
+  'tour.step': '{n} von {total}',
+  'tour.welcomeTitle': 'Willkommen bei Raven',
+  'tour.welcomeText': 'Eine kurze Tour durch die Grundlagen. Sie dauert eine Minute, und du kannst sie jederzeit überspringen.',
+  'tour.addressTitle': 'Suchen oder überallhin',
+  'tour.addressText': 'Gib eine Webadresse oder einen Suchbegriff ein und drücke Enter.',
+  'tour.shieldTitle': 'Dein Datenschutzschild',
+  'tour.shieldText': 'Raven blockiert Werbung und Tracker und lehnt Cookie-Banner für dich ab. Die Zahl zeigt, was auf der Seite blockiert wurde; klicke für Details.',
+  'tour.starTitle': 'Favoriten',
+  'tour.starText': 'Klicke auf den Stern (oder drücke Strg+D), um eine Seite zu behalten. Deine Favoriten erscheinen auf der Startseite.',
+  'tour.settingsTitle': 'Einstellungen',
+  'tour.settingsText': 'Klicke auf das Zahnrad (oder drücke Strg+,), um Design, Suchmaschine, Datenschutz und Assistenten zu ändern.',
+  'tour.languageTitle': 'Deine Sprache',
+  'tour.languageText': 'Wähle die Sprache von Raven. Bis du eine wählst, folgt Raven deinem Computer.',
+  'tour.menuTitle': 'Alles andere',
+  'tour.menuText': 'Verlauf, Downloads, Passwörter, Erweiterungen und der Datenschutzbericht sind in diesem Menü.',
+  'tour.assistantTitle': 'Das ist Raven, dein Assistent',
+  'tour.assistantText': 'Das Ei in der Ecke ist ein KI-Assistent, der Seiten erklärt und Dinge für dich erledigt. Drücke Strg+Umschalt+A, um ihn zu rufen. Er braucht einen API-Schlüssel: Füge ihn in seinen Chat oder in die Einstellungen ein.',
+  'tour.doneTitle': 'Alles bereit',
+  'tour.doneText': 'Viel Spaß beim Surfen. Diese Tour erscheint nicht wieder (du kannst sie in den Einstellungen wiederholen).'
 } satisfies Locale

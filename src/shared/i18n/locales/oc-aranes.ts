@@ -410,5 +410,31 @@ export default {
   'ai.geminiModel': 'Gemini non coneish eth modèl qu’as chausit. Chausís-ne un aute enes Paramètres → IA.',
   'ai.geminiQuota': 'S’a arribat ara quòta o ath limit de Gemini. Torna-ac a ensajar en un moment o revisa eth tòn plan en Google AI Studio.',
   'ai.refusal': 'Damb aquerò non te pòi ajudar.',
-  'ai.outOfSpace': 'M’è demorat sense lòc entà aguesta response. Chausís ua longor mès grana enes Paramètres.'
+  'ai.outOfSpace': 'M’è demorat sense lòc entà aguesta response. Chausís ua longor mès grana enes Paramètres.',
+
+  // first-run tour
+  'settings.showTour': 'Tornar a veder eth tutoriau',
+  'tour.next': 'Següent',
+  'tour.back': 'Enrè',
+  'tour.skip': 'Sautar eth tutoriau',
+  'tour.done': 'Començar a navegar',
+  'tour.step': '{n} de {total}',
+  'tour.welcomeTitle': 'Benvenguda a Raven',
+  'tour.welcomeText': 'Un torn rapid peth mès basic. Dure ua minuta e lo pòs sautar quan volgues.',
+  'tour.addressTitle': 'Cerca o vè a qualsevolh lòc',
+  'tour.addressText': 'Escriu ua adreça web o çò que vòs cercar e sauca Entrada.',
+  'tour.shieldTitle': 'Eth tòn escut de privacitat',
+  'tour.shieldText': 'Raven bloque anoncis e traçaires e refuse es avisi de cookies per tu. Eth nombre mòstre çò qu’a blocat ena pagina; hè-i clic entà veder es detalhs.',
+  'tour.starTitle': 'Favorits',
+  'tour.starText': 'Hè clic ena estela (o sauca Ctrl+D) entà enregistrar ua pagina. Es favorits apareishen ena pagina d’inici.',
+  'tour.settingsTitle': 'Paramètres',
+  'tour.settingsText': 'Hè clic en engranatge (o sauca Ctrl+,) entà cambiar eth tèma, eth cercaire, era privacitat e er assistent.',
+  'tour.languageTitle': 'Era tua lengua',
+  'tour.languageText': 'Chausís era lengua de Raven. Enquia que non ne chausisques ua, seguís era der ordenador.',
+  'tour.menuTitle': 'Tot çò de mès',
+  'tour.menuText': 'Er istoric, es telecargaments, es mots de pas, es extensions e er informe de privacitat son en aguest menú.',
+  'tour.assistantTitle': 'Coneish a Raven, eth tòn assistent',
+  'tour.assistantText': 'Er ueu deth canton ei un assistent d’IA qu’explique pagines e hè causes per tu. Sauca Ctrl+Shift+A entà cridar-lo. Li cau ua clau API: pega-la en sòn chat o enes Paramètres.',
+  'tour.doneTitle': 'Ja ei tot prèst',
+  'tour.doneText': 'Profieta dera navegacion. Aguest tutoriau non tornarà a aparéisher (lo pòs tornar a veder dempús des Paramètres).'
 } satisfies Locale

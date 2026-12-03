@@ -403,5 +403,31 @@ export default {
   'ai.geminiModel': 'Gemini가 선택한 모델을 알지 못합니다. 설정 → AI에서 다른 모델을 고르세요.',
   'ai.geminiQuota': 'Gemini 할당량 또는 한도에 도달했습니다. 잠시 후 다시 시도하거나 Google AI Studio에서 요금제를 확인하세요.',
   'ai.refusal': '그건 도와드릴 수 없어요.',
-  'ai.outOfSpace': '이 답변을 쓸 공간이 부족했어요. 설정에서 더 긴 답변 길이를 고르세요.'
+  'ai.outOfSpace': '이 답변을 쓸 공간이 부족했어요. 설정에서 더 긴 답변 길이를 고르세요.',
+
+  // first-run tour
+  'settings.showTour': '둘러보기 다시 보기',
+  'tour.next': '다음',
+  'tour.back': '이전',
+  'tour.skip': '둘러보기 건너뛰기',
+  'tour.done': '탐색 시작',
+  'tour.step': '{n}/{total}',
+  'tour.welcomeTitle': 'Raven에 오신 것을 환영합니다',
+  'tour.welcomeText': '기본 기능을 빠르게 둘러봅니다. 1분이면 끝나고 언제든 건너뛸 수 있어요.',
+  'tour.addressTitle': '검색하거나 어디든 이동',
+  'tour.addressText': '웹 주소나 검색어를 입력하고 Enter를 누르세요.',
+  'tour.shieldTitle': '개인정보 보호막',
+  'tour.shieldText': 'Raven은 광고와 추적기를 차단하고 쿠키 배너를 대신 거부합니다. 숫자는 이 페이지에서 차단한 수이며, 클릭하면 자세히 볼 수 있어요.',
+  'tour.starTitle': '즐겨찾기',
+  'tour.starText': '별표를 클릭(또는 Ctrl+D)하면 페이지를 저장합니다. 즐겨찾기는 시작 페이지에 표시돼요.',
+  'tour.settingsTitle': '설정',
+  'tour.settingsText': '톱니바퀴를 클릭(또는 Ctrl+,)하면 테마, 검색 엔진, 개인정보 보호, 도우미를 바꿀 수 있어요.',
+  'tour.languageTitle': '언어',
+  'tour.languageText': 'Raven의 언어를 선택하세요. 선택하기 전까지는 컴퓨터의 언어를 따릅니다.',
+  'tour.menuTitle': '그 밖의 모든 것',
+  'tour.menuText': '기록, 다운로드, 비밀번호, 확장 프로그램, 개인정보 보고서는 이 메뉴에 있어요.',
+  'tour.assistantTitle': '도우미 Raven을 소개합니다',
+  'tour.assistantText': '구석에 있는 알은 페이지를 설명하고 대신 일을 해 주는 AI 도우미예요. Ctrl+Shift+A를 누르면 불러올 수 있어요. API 키가 필요하니 채팅이나 설정에 붙여넣으세요.',
+  'tour.doneTitle': '준비 완료',
+  'tour.doneText': '즐겁게 탐색하세요. 이 둘러보기는 다시 나타나지 않아요(설정에서 다시 볼 수 있어요).'
 } satisfies Locale

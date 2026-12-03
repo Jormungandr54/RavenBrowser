@@ -403,5 +403,31 @@ export default {
   'ai.geminiModel': 'Gemini tidak mengenal model yang kamu pilih. Pilih model lain di Pengaturan → AI.',
   'ai.geminiQuota': 'Kuota atau batas Gemini tercapai. Coba lagi sebentar lagi, atau periksa paketmu di Google AI Studio.',
   'ai.refusal': 'Aku tidak bisa membantu untuk itu.',
-  'ai.outOfSpace': 'Ruang untuk jawaban ini habis. Pilih panjang jawaban yang lebih panjang di Pengaturan.'
+  'ai.outOfSpace': 'Ruang untuk jawaban ini habis. Pilih panjang jawaban yang lebih panjang di Pengaturan.',
+
+  // first-run tour
+  'settings.showTour': 'Lihat tur lagi',
+  'tour.next': 'Berikutnya',
+  'tour.back': 'Kembali',
+  'tour.skip': 'Lewati tur',
+  'tour.done': 'Mulai menjelajah',
+  'tour.step': '{n} dari {total}',
+  'tour.welcomeTitle': 'Selamat datang di Raven',
+  'tour.welcomeText': 'Tur singkat tentang hal-hal dasar. Hanya semenit, dan bisa dilewati kapan saja.',
+  'tour.addressTitle': 'Cari atau buka apa saja',
+  'tour.addressText': 'Ketik alamat web atau apa pun yang ingin dicari, lalu tekan Enter.',
+  'tour.shieldTitle': 'Perisai privasimu',
+  'tour.shieldText': 'Raven memblokir iklan dan pelacak serta menolak banner cookie untukmu. Angkanya menunjukkan apa yang diblokir di halaman; klik untuk detailnya.',
+  'tour.starTitle': 'Favorit',
+  'tour.starText': 'Klik bintang (atau tekan Ctrl+D) untuk menyimpan halaman. Favoritmu muncul di halaman awal.',
+  'tour.settingsTitle': 'Pengaturan',
+  'tour.settingsText': 'Klik roda gigi (atau tekan Ctrl+,) untuk mengubah tema, mesin pencari, privasi, dan asisten.',
+  'tour.languageTitle': 'Bahasamu',
+  'tour.languageText': 'Pilih bahasa Raven. Sampai kamu memilih, Raven mengikuti bahasa komputermu.',
+  'tour.menuTitle': 'Semua yang lain',
+  'tour.menuText': 'Riwayat, unduhan, sandi, ekstensi, dan laporan privasi ada di menu ini.',
+  'tour.assistantTitle': 'Kenalan dengan Raven, asistenmu',
+  'tour.assistantText': 'Telur di sudut adalah asisten AI yang menjelaskan halaman dan mengerjakan sesuatu untukmu. Tekan Ctrl+Shift+A untuk memanggilnya. Ia butuh kunci API: tempel di obrolannya atau di Pengaturan.',
+  'tour.doneTitle': 'Semua siap',
+  'tour.doneText': 'Selamat menjelajah. Tur ini tidak akan muncul lagi (bisa diputar ulang dari Pengaturan).'
 } satisfies Locale

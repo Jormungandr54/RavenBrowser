@@ -410,5 +410,31 @@ export default {
   'ai.geminiModel': 'Gemini no conoce el modelo que has elegido. Elige otro en Ajustes → IA.',
   'ai.geminiQuota': 'Se ha alcanzado la cuota o el límite de Gemini. Vuelve a intentarlo en un momento o revisa tu plan en Google AI Studio.',
   'ai.refusal': 'Con eso no puedo ayudarte.',
-  'ai.outOfSpace': 'Me he quedado sin espacio para esta respuesta. Elige una longitud mayor en Ajustes.'
+  'ai.outOfSpace': 'Me he quedado sin espacio para esta respuesta. Elige una longitud mayor en Ajustes.',
+
+  // first-run tour
+  'settings.showTour': 'Volver a ver el tutorial',
+  'tour.next': 'Siguiente',
+  'tour.back': 'Atrás',
+  'tour.skip': 'Saltar tutorial',
+  'tour.done': 'Empezar a navegar',
+  'tour.step': '{n} de {total}',
+  'tour.welcomeTitle': 'Te damos la bienvenida a Raven',
+  'tour.welcomeText': 'Un recorrido rápido por lo básico. Dura un minuto y puedes saltarlo cuando quieras.',
+  'tour.addressTitle': 'Busca o ve a cualquier sitio',
+  'tour.addressText': 'Escribe una dirección web o lo que quieras buscar y pulsa Intro.',
+  'tour.shieldTitle': 'Tu escudo de privacidad',
+  'tour.shieldText': 'Raven bloquea anuncios y rastreadores y rechaza los avisos de cookies por ti. El número muestra lo que ha bloqueado en la página; haz clic para ver los detalles.',
+  'tour.starTitle': 'Favoritos',
+  'tour.starText': 'Haz clic en la estrella (o pulsa Ctrl+D) para guardar una página. Tus favoritos aparecen en la página de inicio.',
+  'tour.settingsTitle': 'Ajustes',
+  'tour.settingsText': 'Haz clic en el engranaje (o pulsa Ctrl+,) para cambiar el tema, el buscador, la privacidad y el asistente.',
+  'tour.languageTitle': 'Tu idioma',
+  'tour.languageText': 'Elige el idioma de Raven. Mientras no elijas uno, sigue el de tu ordenador.',
+  'tour.menuTitle': 'Todo lo demás',
+  'tour.menuText': 'El historial, las descargas, las contraseñas, las extensiones y el informe de privacidad están en este menú.',
+  'tour.assistantTitle': 'Te presentamos a Raven, tu asistente',
+  'tour.assistantText': 'El huevo de la esquina es un asistente de IA que explica páginas y hace cosas por ti. Pulsa Ctrl+Shift+A para llamarlo. Necesita una clave API: pégala en su chat o en Ajustes.',
+  'tour.doneTitle': 'Todo listo',
+  'tour.doneText': 'Disfruta navegando. Este tutorial no volverá a aparecer (puedes repetirlo desde Ajustes).'
 } satisfies Locale

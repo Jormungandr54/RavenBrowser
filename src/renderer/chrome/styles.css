@@ -304,3 +304,25 @@ table.dest .num { text-align: end; font-variant-numeric: tabular-nums; width: 64
 table.dest .domain { font-weight: 600; }
 table.dest .kinds { color: var(--muted); width: 32%; }
 table.dest .example { color: var(--muted); font: 11px ui-monospace, Consolas, monospace; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- first-run tour (tour.ts) */
+.tour { position: fixed; inset: 0; z-index: 1000; }
+.tour.dim { background: rgba(0, 0, 0, 0.55); }
+.tour-spot {
+  position: fixed; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  transition: left 0.25s ease, top 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.tour-card {
+  position: fixed; width: min(340px, calc(100vw - 24px)); padding: 16px 18px 14px; border-radius: 16px;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3); transition: left 0.25s ease, top 0.25s ease;
+}
+.tour-card h3 { margin: 0 0 6px; font-family: var(--title-font); font-size: 17px; font-weight: 600; }
+.tour-card p { margin: 0 0 14px; color: var(--muted); line-height: 1.5; font-size: 13.5px; }
+.tour-nav { display: flex; align-items: center; gap: 8px; }
+.tour-count { flex: 1; color: var(--muted); font-size: 12px; }
+.tour-nav button { padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border); background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: 13px; }
+.tour-nav button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tour-nav button.tour-skip { border: 0; padding: 6px 4px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; } }

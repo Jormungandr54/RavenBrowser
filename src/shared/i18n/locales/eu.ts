@@ -410,5 +410,31 @@ export default {
   'ai.geminiModel': 'Gemini-k ez du ezagutzen aukeratu duzun eredua. Aukeratu beste bat Ezarpenak → AA atalean.',
   'ai.geminiQuota': 'Gemini-ren kuota edo muga gainditu da. Saiatu berriro une batean, edo berrikusi zure plana Google AI Studio-n.',
   'ai.refusal': 'Horretan ezin dizut lagundu.',
-  'ai.outOfSpace': 'Lekurik gabe geratu naiz erantzun honetarako. Aukeratu luzera handiagoa Ezarpenetan.'
+  'ai.outOfSpace': 'Lekurik gabe geratu naiz erantzun honetarako. Aukeratu luzera handiagoa Ezarpenetan.',
+
+  // first-run tour
+  'settings.showTour': 'Ikusi berriro tutoriala',
+  'tour.next': 'Hurrengoa',
+  'tour.back': 'Atzera',
+  'tour.skip': 'Saltatu tutoriala',
+  'tour.done': 'Hasi nabigatzen',
+  'tour.step': '{n}/{total}',
+  'tour.welcomeTitle': 'Ongi etorri Raven-era',
+  'tour.welcomeText': 'Oinarrien ibilaldi azkar bat. Minutu bat irauten du, eta nahi duzunean salta dezakezu.',
+  'tour.addressTitle': 'Bilatu edo joan edonora',
+  'tour.addressText': 'Idatzi web-helbide bat edo bilatu nahi duzuna, eta sakatu Sartu.',
+  'tour.shieldTitle': 'Zure pribatutasun-ezkutua',
+  'tour.shieldText': 'Raven-ek iragarkiak eta jarraitzaileak blokeatzen ditu eta cookie-abisuak baztertzen ditu zure ordez. Zenbakiak orrian blokeatu duena erakusten du; egin klik xehetasunak ikusteko.',
+  'tour.starTitle': 'Gogokoak',
+  'tour.starText': 'Egin klik izarrean (edo sakatu Ctrl+D) orri bat gordetzeko. Gogokoak hasierako orrian agertzen dira.',
+  'tour.settingsTitle': 'Ezarpenak',
+  'tour.settingsText': 'Egin klik engranajean (edo sakatu Ctrl+,) gaia, bilatzailea, pribatutasuna eta laguntzailea aldatzeko.',
+  'tour.languageTitle': 'Zure hizkuntza',
+  'tour.languageText': 'Aukeratu Raven-en hizkuntza. Bat aukeratu arte, ordenagailuarena erabiltzen du.',
+  'tour.menuTitle': 'Gainerako guztia',
+  'tour.menuText': 'Historia, deskargak, pasahitzak, gehigarriak eta pribatutasun-txostena menu honetan daude.',
+  'tour.assistantTitle': 'Ezagutu Raven, zure laguntzailea',
+  'tour.assistantText': 'Izkinako arrautza AA laguntzaile bat da: orriak azaltzen ditu eta gauzak egiten ditu zure ordez. Sakatu Ctrl+Shift+A deitzeko. API gako bat behar du: itsatsi bere txatean edo Ezarpenetan.',
+  'tour.doneTitle': 'Dena prest',
+  'tour.doneText': 'Gozatu nabigatzen. Tutorial hau ez da berriro agertuko (Ezarpenetatik errepika dezakezu).'
 } satisfies Locale
