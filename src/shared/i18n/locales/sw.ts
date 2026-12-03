@@ -410,5 +410,40 @@ export default {
   'ai.geminiModel': 'Gemini haitambui modeli uliyochagua. Chagua nyingine kwenye Mipangilio → AI.',
   'ai.geminiQuota': 'Kiwango au kikomo cha Gemini kimefikiwa. Jaribu tena baada ya muda mfupi, au angalia mpango wako kwenye Google AI Studio.',
   'ai.refusal': 'Siwezi kusaidia na hilo.',
-  'ai.outOfSpace': 'Nafasi ya jibu hili imeisha. Chagua urefu mkubwa zaidi wa majibu kwenye Mipangilio.'
+  'ai.outOfSpace': 'Nafasi ya jibu hili imeisha. Chagua urefu mkubwa zaidi wa majibu kwenye Mipangilio.',
+
+  // first-run tour
+  'settings.showTour': 'Ona mwongozo tena',
+  'tour.next': 'Inayofuata',
+  'tour.back': 'Nyuma',
+  'tour.skip': 'Ruka mwongozo',
+  'tour.done': 'Anza kuvinjari',
+  'tour.step': '{n} kati ya {total}',
+  'tour.welcomeTitle': 'Karibu Raven',
+  'tour.welcomeText': 'Ziara fupi ya mambo ya msingi. Inachukua dakika moja, na unaweza kuiruka wakati wowote.',
+  'tour.addressTitle': 'Tafuta au nenda popote',
+  'tour.addressText': 'Andika anwani ya tovuti au unachotaka kutafuta, kisha ubonyeze Enter.',
+  'tour.shieldTitle': 'Ngao yako ya faragha',
+  'tour.shieldText': 'Raven huzuia matangazo na vifuatiliaji na kukataa mabango ya vidakuzi kwa niaba yako. Nambari inaonyesha kilichozuiwa kwenye ukurasa; bofya kuona maelezo.',
+  'tour.starTitle': 'Vipendwa',
+  'tour.starText': 'Bofya nyota (au bonyeza Ctrl+D) kuhifadhi ukurasa. Vipendwa vyako huonekana kwenye ukurasa wa mwanzo.',
+  'tour.settingsTitle': 'Mipangilio',
+  'tour.settingsText': 'Bofya gia (au bonyeza Ctrl+,) kubadilisha mandhari, injini ya utafutaji, faragha na msaidizi.',
+  'tour.languageTitle': 'Lugha yako',
+  'tour.languageText': 'Chagua lugha ya Raven. Hadi utakapochagua, hufuata lugha ya kompyuta yako.',
+  'tour.menuTitle': 'Kila kitu kingine',
+  'tour.menuText': 'Historia, vipakuliwa, manenosiri, viendelezi na ripoti ya faragha viko kwenye menyu hii.',
+  'tour.assistantTitle': 'Mfahamu Raven, msaidizi wako',
+  'tour.assistantText': 'Yai lililo pembeni ni msaidizi wa AI anayeeleza kurasa na kukufanyia mambo. Bonyeza Ctrl+Shift+A kumwita. Anahitaji ufunguo wa API: ubandike kwenye gumzo lake au kwenye Mipangilio.',
+  'tour.doneTitle': 'Kila kitu tayari',
+  'tour.doneText': 'Furahia kuvinjari. Mwongozo huu hautaonekana tena (unaweza kuurudia kwenye Mipangilio).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Onyesha mapya baada ya kusasisha',
+  'news.title': 'Mapya katika Raven {version}',
+  'news.showMe': 'Nionyeshe',
+  'news.changelog': 'Mabadiliko yote',
+  'news.tour': 'Mwongozo mfupi unaonyesha watumiaji wapya mambo ya msingi. Nawe unaweza kuutazama.',
+  'news.updateRestart': 'Baada ya kubofya “Anzisha upya” kusakinisha sasisho, Raven sasa hufunguka tena yenyewe inapomaliza.',
+  'news.thisBar': 'Dokezo hili huonekana mara moja baada ya kila sasisho. Unaweza kulizima kwenye Mipangilio.'
 } satisfies Locale

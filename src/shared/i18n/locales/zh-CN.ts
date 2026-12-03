@@ -396,5 +396,40 @@ export default {
   'ai.geminiModel': 'Gemini 不认识你选择的模型。请在设置 → AI 中选择其他模型。',
   'ai.geminiQuota': '已达到 Gemini 配额或频率限制。请稍后再试，或在 Google AI Studio 中查看你的套餐。',
   'ai.refusal': '这个我帮不了你。',
-  'ai.outOfSpace': '这条回复的空间用完了。请在设置中选择更长的回复长度。'
+  'ai.outOfSpace': '这条回复的空间用完了。请在设置中选择更长的回复长度。',
+
+  // first-run tour
+  'settings.showTour': '重新查看导览',
+  'tour.next': '下一步',
+  'tour.back': '上一步',
+  'tour.skip': '跳过导览',
+  'tour.done': '开始浏览',
+  'tour.step': '{n} / {total}',
+  'tour.welcomeTitle': '欢迎使用 Raven',
+  'tour.welcomeText': '快速了解基本功能，只需一分钟，随时可以跳过。',
+  'tour.addressTitle': '搜索或前往任何地方',
+  'tour.addressText': '输入网址或想搜索的内容，然后按 Enter。',
+  'tour.shieldTitle': '你的隐私盾牌',
+  'tour.shieldText': 'Raven 会为你拦截广告和跟踪器，并拒绝 Cookie 横幅。数字表示在此页面上拦截了多少；点击查看详情。',
+  'tour.starTitle': '收藏夹',
+  'tour.starText': '点击星标（或按 Ctrl+D）收藏页面。收藏的网站会显示在起始页上。',
+  'tour.settingsTitle': '设置',
+  'tour.settingsText': '点击齿轮（或按 Ctrl+,）可更改主题、搜索引擎、隐私选项和助手。',
+  'tour.languageTitle': '你的语言',
+  'tour.languageText': '选择 Raven 使用的语言。在你选择之前，它会跟随电脑的语言。',
+  'tour.menuTitle': '其他所有功能',
+  'tour.menuText': '历史记录、下载、密码、扩展程序和隐私报告都在这个菜单里。',
+  'tour.assistantTitle': '认识 Raven，你的助手',
+  'tour.assistantText': '角落里的蛋是一个 AI 助手，可以解释页面并替你做事。按 Ctrl+Shift+A 呼叫它。它需要 API 密钥：粘贴到它的聊天中或设置中即可。',
+  'tour.doneTitle': '一切就绪',
+  'tour.doneText': '祝你浏览愉快。此导览不会再出现（可在设置中重新查看）。',
+
+  // "What's new" after an update
+  'settings.whatsNew': '更新后显示新功能',
+  'news.title': 'Raven {version} 新功能',
+  'news.showMe': '看看',
+  'news.changelog': '所有更改',
+  'news.tour': '新增简短导览，为新用户介绍基本功能。你也可以看看。',
+  'news.updateRestart': '点击“重新启动”安装更新后，Raven 现在会在安装完成时自动重新打开。',
+  'news.thisBar': '每次更新后此提示只显示一次。可在设置中关闭。'
 } satisfies Locale

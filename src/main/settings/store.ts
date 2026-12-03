@@ -64,7 +64,8 @@ class SettingsStore {
 
   private load(): Settings {
     const saved = readJson<Partial<Settings>>(this.file)
-    if (!saved) return structuredClone(DEFAULT_SETTINGS)
+    // No settings file yet: a fresh install, so the first-run tour is shown.
+    if (!saved) return { ...structuredClone(DEFAULT_SETTINGS), tutorialDone: false }
     // The file can be edited by anything running as this user: keep only valid values.
     const clean = sanitizeSettings(DEFAULT_SETTINGS as unknown as Record<string, unknown>, saved)
     const settings = mergeDeep(DEFAULT_SETTINGS, clean) as Settings

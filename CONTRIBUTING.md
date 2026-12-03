@@ -147,10 +147,11 @@ These are not negotiable:
 
 Installed copies of Raven update themselves from GitHub Releases (`src/main/updater.ts`, using electron-updater):
 
-1. Bump the version: `npm version patch` (or `minor`), which commits and tags, e.g. `v0.1.1`.
-2. Push the commit and the tag: `git push && git push --tags`.
-3. GitHub Actions builds Windows, Linux and macOS and uploads them to a **draft** release.
-4. Check the draft, write the release notes, and press **Publish**. Only then do users get the update.
+1. If the version has something worth telling people, add a few lines for it to `NEWS` in `src/shared/whatsNew.ts` (message keys, translated like any other text). They appear once under the toolbar after the update. Small fixes can skip this.
+2. Bump the version: `npm version patch` (or `minor`), which commits and tags, e.g. `v0.1.1`.
+3. Push the commit and the tag: `git push && git push --tags`.
+4. GitHub Actions builds Windows, Linux and macOS and uploads them to a **draft** release.
+5. Check the draft, write the release notes, and press **Publish**. Only then do users get the update.
 
 The updater checks every download against the SHA-512 hash in the release's `latest*.yml`, so a corrupted or swapped file is refused. Anyone who can publish releases on the GitHub repository can ship code to every user: keep two-factor authentication on that account. Builds are not code-signed yet; `SECURITY.md` explains how to turn signing on and how reports of vulnerabilities are handled. Windows and Linux (AppImage, .deb) update automatically; macOS can't until builds are signed, so Mac users download new versions by hand.
 

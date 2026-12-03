@@ -199,6 +199,42 @@ export const en = {
   'settings.instructions': 'Extra instructions for the assistant',
   'settings.instructionsPlaceholder': 'e.g. Keep it short. Use simple words.',
 
+  'settings.showTour': 'Show the tour again',
+  'settings.whatsNew': 'Show what’s new after an update',
+
+  // ---------- "What's new" after an update (src/shared/whatsNew.ts)
+  'news.title': 'What’s new in Raven {version}',
+  'news.showMe': 'Show me',
+  'news.changelog': 'All changes',
+  'news.tour': 'A short tour shows new users the basics. You can watch it too.',
+  'news.updateRestart': 'After you click “Restart” to install an update, Raven now opens again by itself when it’s done.',
+  'news.thisBar': 'This note appears once after each update. You can turn it off in Settings.',
+
+  // ---------- first-run tour (src/renderer/chrome/tour.ts)
+  'tour.next': 'Next',
+  'tour.back': 'Back',
+  'tour.skip': 'Skip tour',
+  'tour.done': 'Start browsing',
+  'tour.step': '{n} of {total}',
+  'tour.welcomeTitle': 'Welcome to Raven',
+  'tour.welcomeText': 'A quick tour of the basics. It takes a minute, and you can skip it at any time.',
+  'tour.addressTitle': 'Search or go anywhere',
+  'tour.addressText': 'Type a web address, or anything you want to search for, and press Enter.',
+  'tour.shieldTitle': 'Your privacy shield',
+  'tour.shieldText': 'Raven blocks ads and trackers and rejects cookie banners for you. The number shows what it blocked on the page; click it for details.',
+  'tour.starTitle': 'Favorites',
+  'tour.starText': 'Click the star (or press Ctrl+D) to keep a page. Your favorites appear on the start page.',
+  'tour.settingsTitle': 'Settings',
+  'tour.settingsText': 'Click the gear (or press Ctrl+,) to change the theme, search engine, privacy options and the assistant.',
+  'tour.languageTitle': 'Your language',
+  'tour.languageText': 'Choose the language Raven speaks. Until you pick one, it follows your computer.',
+  'tour.menuTitle': 'Everything else',
+  'tour.menuText': 'History, downloads, passwords, extensions and the privacy report are in this menu.',
+  'tour.assistantTitle': 'Meet Raven, your assistant',
+  'tour.assistantText': 'The egg in the corner is an AI assistant that explains pages and does things for you. Press Ctrl+Shift+A to call it. It needs an API key: paste one in its chat or in Settings.',
+  'tour.doneTitle': 'You’re all set',
+  'tour.doneText': 'Enjoy browsing. This tour won’t appear again (you can replay it from Settings).',
+
   // ---------- history
   'history.intro': 'Pages you visited, kept only on this computer.',
   'history.clearAll': 'Clear all history',

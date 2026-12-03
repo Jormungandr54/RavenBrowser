@@ -9,6 +9,8 @@ import { playIntro } from './intro'
 import { $, activeTab, app, el, hostname, openUrl, raven, sessionGet, sessionSet } from './dom'
 import { loadDownloads, openHub, refreshPanels, toggleHub } from './panels'
 import { renderStart } from './startPage'
+import { checkNews } from './news'
+import { startTour } from './tour'
 
 const address = $<HTMLInputElement>('address')
 document.documentElement.classList.add(`platform-${raven.platform}`)
@@ -253,6 +255,7 @@ $('update-later').addEventListener('click', async () => {
   renderUpdate(info)
 })
 $('s-update-check').addEventListener('click', () => void raven.updates.check())
+$('s-show-tour').addEventListener('click', () => startTour())
 
 // ---------- find in page
 
@@ -325,11 +328,24 @@ void (async () => {
   applyTheme(app.settings)
   // After a language change the page reloads: no logo animation again, and Settings stays open.
   const reopen = sessionGet('raven.reopen')
-  playIntro(app.settings.intro && !reopen)
+  // The tour's language picker reloads the page: the tour continues in the new language.
+  const touring = sessionGet('raven.tour')
+  playIntro(app.settings.intro && !reopen && !touring)
   if (reopen === 'settings') openHub('settings')
   sessionSet('raven.reopen', null)
+  sessionSet('raven.tour', null)
+  // Fresh install: the tour starts once the logo animation is gone.
+  if (touring || (!app.settings.tutorialDone && !reopen)) {
+    const waitForIntro = (): void => {
+      if (document.getElementById('intro')) setTimeout(waitForIntro, 150)
+      else setTimeout(startTour, 300)
+    }
+    waitForIntro()
+  }
   app.state = await raven.tabs.state()
   render()
-  renderUpdate(await raven.updates.info())
+  const update = await raven.updates.info()
+  renderUpdate(update)
+  checkNews(update.version)
   await loadDownloads()
 })()

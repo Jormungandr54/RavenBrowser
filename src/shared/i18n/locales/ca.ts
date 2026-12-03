@@ -410,5 +410,40 @@ export default {
   'ai.geminiModel': 'Gemini no coneix el model que has triat. Tria’n un altre a Configuració → IA.',
   'ai.geminiQuota': 'S’ha arribat a la quota o al límit de Gemini. Torna-ho a provar d’aquí a una estona o revisa el pla a Google AI Studio.',
   'ai.refusal': 'Amb això no et puc ajudar.',
-  'ai.outOfSpace': 'M’he quedat sense espai per a aquesta resposta. Tria una llargada més gran a Configuració.'
+  'ai.outOfSpace': 'M’he quedat sense espai per a aquesta resposta. Tria una llargada més gran a Configuració.',
+
+  // first-run tour
+  'settings.showTour': 'Torna a veure el tutorial',
+  'tour.next': 'Següent',
+  'tour.back': 'Enrere',
+  'tour.skip': 'Salta el tutorial',
+  'tour.done': 'Comença a navegar',
+  'tour.step': '{n} de {total}',
+  'tour.welcomeTitle': 'Et donem la benvinguda a Raven',
+  'tour.welcomeText': 'Un recorregut ràpid pel més bàsic. Dura un minut i el pots saltar quan vulguis.',
+  'tour.addressTitle': 'Cerca o ves a qualsevol lloc',
+  'tour.addressText': 'Escriu una adreça web o el que vulguis cercar i prem Retorn.',
+  'tour.shieldTitle': 'El teu escut de privadesa',
+  'tour.shieldText': 'Raven bloca anuncis i rastrejadors i rebutja els avisos de galetes per tu. El número mostra el que ha blocat a la pàgina; fes-hi clic per veure’n els detalls.',
+  'tour.starTitle': 'Preferits',
+  'tour.starText': 'Fes clic a l’estrella (o prem Ctrl+D) per desar una pàgina. Els preferits apareixen a la pàgina d’inici.',
+  'tour.settingsTitle': 'Configuració',
+  'tour.settingsText': 'Fes clic a l’engranatge (o prem Ctrl+,) per canviar el tema, el cercador, la privadesa i l’assistent.',
+  'tour.languageTitle': 'La teva llengua',
+  'tour.languageText': 'Tria la llengua de Raven. Mentre no en triïs cap, segueix la de l’ordinador.',
+  'tour.menuTitle': 'Tota la resta',
+  'tour.menuText': 'L’historial, les baixades, les contrasenyes, les extensions i l’informe de privadesa són en aquest menú.',
+  'tour.assistantTitle': 'Et presentem Raven, el teu assistent',
+  'tour.assistantText': 'L’ou de la cantonada és un assistent d’IA que explica pàgines i fa coses per tu. Prem Ctrl+Shift+A per cridar-lo. Necessita una clau API: enganxa-la al seu xat o a Configuració.',
+  'tour.doneTitle': 'Ja està tot a punt',
+  'tour.doneText': 'Gaudeix de la navegació. Aquest tutorial no tornarà a aparèixer (el pots repetir des de Configuració).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Mostra les novetats després d’una actualització',
+  'news.title': 'Novetats de Raven {version}',
+  'news.showMe': 'Mostra-m’ho',
+  'news.changelog': 'Tots els canvis',
+  'news.tour': 'Un tutorial breu ensenya el més bàsic a qui comença. Tu també el pots veure.',
+  'news.updateRestart': 'Quan prems «Reinicia» per instal·lar una actualització, ara Raven es torna a obrir sol quan acaba.',
+  'news.thisBar': 'Aquesta nota apareix un cop després de cada actualització. La pots desactivar a Configuració.'
 } satisfies Locale

@@ -31,7 +31,7 @@ export function openHub(section: Section): void {
   showSection(section)
 }
 
-function closeHub(): void {
+export function closeHub(): void {
   $('hub').hidden = true
   $('settings-btn').classList.remove('on')
   void raven.chrome.setPanelOpen(false)

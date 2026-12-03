@@ -403,5 +403,40 @@ export default {
   'ai.geminiModel': 'Gemini không nhận ra mô hình bạn chọn. Hãy chọn mô hình khác trong Cài đặt → AI.',
   'ai.geminiQuota': 'Đã chạm hạn mức hoặc giới hạn của Gemini. Hãy thử lại sau giây lát, hoặc kiểm tra gói của bạn trong Google AI Studio.',
   'ai.refusal': 'Việc này mình không giúp được.',
-  'ai.outOfSpace': 'Mình đã hết chỗ cho câu trả lời này. Hãy chọn độ dài câu trả lời lớn hơn trong Cài đặt.'
+  'ai.outOfSpace': 'Mình đã hết chỗ cho câu trả lời này. Hãy chọn độ dài câu trả lời lớn hơn trong Cài đặt.',
+
+  // first-run tour
+  'settings.showTour': 'Xem lại hướng dẫn',
+  'tour.next': 'Tiếp',
+  'tour.back': 'Quay lại',
+  'tour.skip': 'Bỏ qua hướng dẫn',
+  'tour.done': 'Bắt đầu duyệt web',
+  'tour.step': '{n} / {total}',
+  'tour.welcomeTitle': 'Chào mừng bạn đến với Raven',
+  'tour.welcomeText': 'Một vòng nhanh qua những điều cơ bản. Chỉ mất một phút và bạn có thể bỏ qua bất cứ lúc nào.',
+  'tour.addressTitle': 'Tìm kiếm hoặc đi bất cứ đâu',
+  'tour.addressText': 'Nhập địa chỉ web hoặc điều bạn muốn tìm rồi nhấn Enter.',
+  'tour.shieldTitle': 'Lá chắn quyền riêng tư',
+  'tour.shieldText': 'Raven chặn quảng cáo và trình theo dõi, đồng thời từ chối biểu ngữ cookie giúp bạn. Con số cho biết những gì đã chặn trên trang; nhấn để xem chi tiết.',
+  'tour.starTitle': 'Mục yêu thích',
+  'tour.starText': 'Nhấn vào ngôi sao (hoặc Ctrl+D) để lưu một trang. Mục yêu thích hiện trên trang bắt đầu.',
+  'tour.settingsTitle': 'Cài đặt',
+  'tour.settingsText': 'Nhấn vào bánh răng (hoặc Ctrl+,) để đổi chủ đề, công cụ tìm kiếm, quyền riêng tư và trợ lý.',
+  'tour.languageTitle': 'Ngôn ngữ của bạn',
+  'tour.languageText': 'Chọn ngôn ngữ của Raven. Cho đến khi bạn chọn, Raven dùng ngôn ngữ của máy tính.',
+  'tour.menuTitle': 'Mọi thứ khác',
+  'tour.menuText': 'Lịch sử, tải xuống, mật khẩu, tiện ích và báo cáo quyền riêng tư nằm trong menu này.',
+  'tour.assistantTitle': 'Làm quen với Raven, trợ lý của bạn',
+  'tour.assistantText': 'Quả trứng ở góc là trợ lý AI giải thích trang và làm việc giúp bạn. Nhấn Ctrl+Shift+A để gọi. Trợ lý cần khóa API: dán vào cuộc trò chuyện hoặc trong Cài đặt.',
+  'tour.doneTitle': 'Đã sẵn sàng',
+  'tour.doneText': 'Chúc bạn duyệt web vui vẻ. Hướng dẫn này sẽ không hiện lại (bạn có thể xem lại trong Cài đặt).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Hiện điểm mới sau khi cập nhật',
+  'news.title': 'Có gì mới trong Raven {version}',
+  'news.showMe': 'Xem',
+  'news.changelog': 'Mọi thay đổi',
+  'news.tour': 'Một hướng dẫn ngắn giới thiệu những điều cơ bản cho người mới. Bạn cũng có thể xem.',
+  'news.updateRestart': 'Sau khi bạn nhấn “Khởi động lại” để cài bản cập nhật, Raven giờ sẽ tự mở lại khi cài xong.',
+  'news.thisBar': 'Ghi chú này hiện một lần sau mỗi bản cập nhật. Bạn có thể tắt trong Cài đặt.'
 } satisfies Locale

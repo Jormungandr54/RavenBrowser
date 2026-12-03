@@ -410,5 +410,40 @@ export default {
   'ai.geminiModel': 'Gemini kent het gekozen model niet. Kies een ander in Instellingen → AI.',
   'ai.geminiQuota': 'Quotum of limiet van Gemini bereikt. Probeer het zo opnieuw of bekijk je abonnement in Google AI Studio.',
   'ai.refusal': 'Daar kan ik niet bij helpen.',
-  'ai.outOfSpace': 'Ik had geen ruimte meer voor dit antwoord. Kies een langere antwoordlengte in Instellingen.'
+  'ai.outOfSpace': 'Ik had geen ruimte meer voor dit antwoord. Kies een langere antwoordlengte in Instellingen.',
+
+  // first-run tour
+  'settings.showTour': 'Rondleiding opnieuw bekijken',
+  'tour.next': 'Volgende',
+  'tour.back': 'Terug',
+  'tour.skip': 'Rondleiding overslaan',
+  'tour.done': 'Begin met browsen',
+  'tour.step': '{n} van {total}',
+  'tour.welcomeTitle': 'Welkom bij Raven',
+  'tour.welcomeText': 'Een korte rondleiding langs de basis. Het duurt een minuut en je kunt hem altijd overslaan.',
+  'tour.addressTitle': 'Zoek of ga overal heen',
+  'tour.addressText': 'Typ een webadres of iets wat je zoekt en druk op Enter.',
+  'tour.shieldTitle': 'Je privacyschild',
+  'tour.shieldText': 'Raven blokkeert advertenties en trackers en weigert cookiebanners voor je. Het getal laat zien wat er op de pagina is geblokkeerd; klik voor details.',
+  'tour.starTitle': 'Favorieten',
+  'tour.starText': 'Klik op de ster (of druk op Ctrl+D) om een pagina te bewaren. Je favorieten staan op de startpagina.',
+  'tour.settingsTitle': 'Instellingen',
+  'tour.settingsText': 'Klik op het tandwiel (of druk op Ctrl+,) om thema, zoekmachine, privacy en de assistent te wijzigen.',
+  'tour.languageTitle': 'Je taal',
+  'tour.languageText': 'Kies de taal van Raven. Tot je er een kiest, volgt Raven je computer.',
+  'tour.menuTitle': 'Al het andere',
+  'tour.menuText': 'Geschiedenis, downloads, wachtwoorden, extensies en het privacyrapport staan in dit menu.',
+  'tour.assistantTitle': 'Maak kennis met Raven, je assistent',
+  'tour.assistantText': 'Het ei in de hoek is een AI-assistent die pagina’s uitlegt en dingen voor je doet. Druk op Ctrl+Shift+A om hem te roepen. Hij heeft een API-sleutel nodig: plak die in zijn chat of in Instellingen.',
+  'tour.doneTitle': 'Alles is klaar',
+  'tour.doneText': 'Veel plezier met browsen. Deze rondleiding verschijnt niet meer (je kunt hem opnieuw bekijken via Instellingen).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Na een update laten zien wat er nieuw is',
+  'news.title': 'Nieuw in Raven {version}',
+  'news.showMe': 'Laat zien',
+  'news.changelog': 'Alle wijzigingen',
+  'news.tour': 'Een korte rondleiding laat nieuwe gebruikers de basis zien. Je kunt hem ook bekijken.',
+  'news.updateRestart': 'Nadat je op ‘Opnieuw starten’ klikt om een update te installeren, opent Raven nu vanzelf weer als hij klaar is.',
+  'news.thisBar': 'Deze melding verschijnt één keer na elke update. Je kunt hem uitzetten in Instellingen.'
 } satisfies Locale

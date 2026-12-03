@@ -78,5 +78,20 @@ export default {
   'ai.geminiKey': 'Google rechazó la clave API de Gemini. Revísala en Configuración → IA o crea una nueva en aistudio.google.com.',
   'ai.geminiModel': 'Gemini no conoce el modelo que elegiste. Elige otro en Configuración → IA.',
   'ai.geminiQuota': 'Se alcanzó la cuota o el límite de Gemini. Vuelve a intentarlo en un momento o revisa tu plan en Google AI Studio.',
-  'ai.outOfSpace': 'Me quedé sin espacio para esta respuesta. Elige una longitud mayor en Configuración.'
+  'ai.outOfSpace': 'Me quedé sin espacio para esta respuesta. Elige una longitud mayor en Configuración.',
+
+  // first-run tour
+  'settings.showTour': 'Volver a ver el tutorial',
+  'tour.addressText': 'Escribe una dirección web o lo que quieras buscar y presiona Enter.',
+  'tour.shieldText': 'Raven bloquea anuncios y rastreadores y rechaza los avisos de cookies por ti. El número muestra lo que bloqueó en la página; haz clic para ver los detalles.',
+  'tour.starText': 'Haz clic en la estrella (o presiona Ctrl+D) para guardar una página. Tus favoritos aparecen en la página de inicio.',
+  'tour.settingsTitle': 'Configuración',
+  'tour.settingsText': 'Haz clic en el engranaje (o presiona Ctrl+,) para cambiar el tema, el buscador, la privacidad y el asistente.',
+  'tour.languageText': 'Elige el idioma de Raven. Mientras no elijas uno, sigue el de tu computadora.',
+  'tour.assistantText': 'El huevo de la esquina es un asistente de IA que explica páginas y hace cosas por ti. Presiona Ctrl+Shift+A para llamarlo. Necesita una clave API: pégala en su chat o en Configuración.',
+  'tour.doneText': 'Disfruta navegando. Este tutorial no volverá a aparecer (puedes repetirlo desde Configuración).',
+
+  // "What's new" after an update
+  'news.updateRestart': 'Al presionar «Reiniciar» para instalar una actualización, Raven ahora se vuelve a abrir solo cuando termina.',
+  'news.thisBar': 'Esta nota aparece una vez después de cada actualización. Puedes desactivarla en Configuración.'
 } satisfies Locale

@@ -403,5 +403,40 @@ export default {
   'ai.geminiModel': 'Gemini は選択したモデルを認識できません。設定 → AI で別のモデルを選んでください。',
   'ai.geminiQuota': 'Gemini の割り当てまたは制限に達しました。しばらくしてからもう一度お試しいただくか、Google AI Studio でプランを確認してください。',
   'ai.refusal': 'その件についてはお手伝いできません。',
-  'ai.outOfSpace': 'この返答のためのスペースが足りなくなりました。設定でより長い返答を選んでください。'
+  'ai.outOfSpace': 'この返答のためのスペースが足りなくなりました。設定でより長い返答を選んでください。',
+
+  // first-run tour
+  'settings.showTour': 'ツアーをもう一度見る',
+  'tour.next': '次へ',
+  'tour.back': '戻る',
+  'tour.skip': 'ツアーをスキップ',
+  'tour.done': 'ブラウジングを始める',
+  'tour.step': '{n} / {total}',
+  'tour.welcomeTitle': 'Raven へようこそ',
+  'tour.welcomeText': '基本をさっと紹介します。1 分ほどで終わり、いつでもスキップできます。',
+  'tour.addressTitle': '検索、またはどこへでも',
+  'tour.addressText': 'ウェブアドレスや検索したい言葉を入力して Enter を押します。',
+  'tour.shieldTitle': 'プライバシーの盾',
+  'tour.shieldText': 'Raven は広告やトラッカーをブロックし、Cookie バナーを代わりに拒否します。数字はこのページでブロックした数です。クリックすると詳細が表示されます。',
+  'tour.starTitle': 'お気に入り',
+  'tour.starText': '星をクリック（または Ctrl+D）するとページを保存できます。お気に入りはスタートページに表示されます。',
+  'tour.settingsTitle': '設定',
+  'tour.settingsText': '歯車をクリック（または Ctrl+,）すると、テーマ、検索エンジン、プライバシー、アシスタントを変更できます。',
+  'tour.languageTitle': '言語',
+  'tour.languageText': 'Raven の言語を選びます。選ぶまではパソコンの言語に合わせます。',
+  'tour.menuTitle': 'そのほかの機能',
+  'tour.menuText': '履歴、ダウンロード、パスワード、拡張機能、プライバシーレポートはこのメニューにあります。',
+  'tour.assistantTitle': 'アシスタントの Raven です',
+  'tour.assistantText': '隅にある卵は、ページを説明したり代わりに操作したりする AI アシスタントです。Ctrl+Shift+A で呼び出せます。API キーが必要なので、チャットか設定に貼り付けてください。',
+  'tour.doneTitle': '準備完了',
+  'tour.doneText': 'ブラウジングをお楽しみください。このツアーはもう表示されません（設定から再生できます）。',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'アップデート後に新機能を表示',
+  'news.title': 'Raven {version} の新機能',
+  'news.showMe': '見る',
+  'news.changelog': 'すべての変更',
+  'news.tour': '新しいユーザー向けに基本を紹介する短いツアーを追加しました。あなたも見られます。',
+  'news.updateRestart': 'アップデートをインストールするために「再起動」を押すと、完了後に Raven が自動で開き直るようになりました。',
+  'news.thisBar': 'このお知らせはアップデートごとに一度だけ表示されます。設定でオフにできます。'
 } satisfies Locale

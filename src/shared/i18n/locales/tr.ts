@@ -410,5 +410,40 @@ export default {
   'ai.geminiModel': 'Gemini seçtiğiniz modeli tanımıyor. Ayarlar → Yapay zekâ bölümünden başka bir model seçin.',
   'ai.geminiQuota': 'Gemini kotasına veya sınırına ulaşıldı. Biraz sonra tekrar deneyin veya Google AI Studio’da planınızı kontrol edin.',
   'ai.refusal': 'Bu konuda yardımcı olamam.',
-  'ai.outOfSpace': 'Bu yanıt için yer kalmadı. Ayarlar’dan daha uzun bir yanıt uzunluğu seçin.'
+  'ai.outOfSpace': 'Bu yanıt için yer kalmadı. Ayarlar’dan daha uzun bir yanıt uzunluğu seçin.',
+
+  // first-run tour
+  'settings.showTour': 'Turu yeniden göster',
+  'tour.next': 'İleri',
+  'tour.back': 'Geri',
+  'tour.skip': 'Turu atla',
+  'tour.done': 'Gezinmeye başla',
+  'tour.step': '{n}/{total}',
+  'tour.welcomeTitle': 'Raven’a hoş geldiniz',
+  'tour.welcomeText': 'Temel özelliklerin kısa bir turu. Bir dakika sürer ve istediğiniz zaman atlayabilirsiniz.',
+  'tour.addressTitle': 'Arayın veya her yere gidin',
+  'tour.addressText': 'Bir web adresi ya da aramak istediğiniz şeyi yazıp Enter’a basın.',
+  'tour.shieldTitle': 'Gizlilik kalkanınız',
+  'tour.shieldText': 'Raven sizin için reklamları ve izleyicileri engeller, çerez bildirimlerini reddeder. Sayı, sayfada engellenenleri gösterir; ayrıntılar için tıklayın.',
+  'tour.starTitle': 'Sık kullanılanlar',
+  'tour.starText': 'Bir sayfayı saklamak için yıldıza tıklayın (veya Ctrl+D’ye basın). Sık kullanılanlar başlangıç sayfasında görünür.',
+  'tour.settingsTitle': 'Ayarlar',
+  'tour.settingsText': 'Temayı, arama motorunu, gizliliği ve asistanı değiştirmek için dişliye tıklayın (veya Ctrl+, tuşlarına basın).',
+  'tour.languageTitle': 'Diliniz',
+  'tour.languageText': 'Raven’ın dilini seçin. Siz seçene kadar bilgisayarınızın dilini kullanır.',
+  'tour.menuTitle': 'Diğer her şey',
+  'tour.menuText': 'Geçmiş, indirilenler, şifreler, uzantılar ve gizlilik raporu bu menüdedir.',
+  'tour.assistantTitle': 'Asistanınız Raven ile tanışın',
+  'tour.assistantText': 'Köşedeki yumurta, sayfaları açıklayan ve sizin için iş yapan bir yapay zekâ asistanıdır. Çağırmak için Ctrl+Shift+A’ya basın. Bir API anahtarı gerekir: sohbetine veya Ayarlar’a yapıştırın.',
+  'tour.doneTitle': 'Her şey hazır',
+  'tour.doneText': 'İyi gezinmeler. Bu tur bir daha görünmeyecek (Ayarlar’dan yeniden izleyebilirsiniz).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Güncellemeden sonra yenilikleri göster',
+  'news.title': 'Raven {version} sürümündeki yenilikler',
+  'news.showMe': 'Göster',
+  'news.changelog': 'Tüm değişiklikler',
+  'news.tour': 'Kısa bir tur yeni kullanıcılara temel özellikleri gösterir. Siz de izleyebilirsiniz.',
+  'news.updateRestart': 'Güncellemeyi yüklemek için “Yeniden başlat”a tıkladıktan sonra Raven artık iş bitince kendiliğinden yeniden açılır.',
+  'news.thisBar': 'Bu not her güncellemeden sonra bir kez görünür. Ayarlar’dan kapatabilirsiniz.'
 } satisfies Locale

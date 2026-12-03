@@ -42,6 +42,12 @@
         <button id="update-restart" type="button" class="primary" data-i18n="update.restart"></button>
         <button id="update-later" type="button" class="icon" data-icon="close" data-i18n-title="update.laterHint"></button>
       </div>
+      <div id="newsbar" hidden>
+        <span class="key" data-icon="update"></span>
+        <div class="grow"><strong id="news-title"></strong><ul id="news-list"></ul></div>
+        <button id="news-changelog" class="link" type="button" data-i18n="news.changelog"></button>
+        <button id="news-close" type="button" class="icon" data-icon="close" data-i18n-title="common.close"></button>
+      </div>
       <div id="infobar" class="infobar" hidden>
         <span class="key" data-icon="key"></span>
         <span id="infobar-text" class="grow"></span>
@@ -128,6 +134,7 @@
           </label>
           <label><span data-i18n="settings.accent"></span> <input id="s-accent" type="color" /></label>
           <label class="check"><input id="s-intro" type="checkbox" /> <span data-i18n="settings.intro"></span></label>
+          <label class="check"><input id="s-whats-new" type="checkbox" /> <span data-i18n="settings.whatsNew"></span></label>
 
           <h2 data-i18n="settings.browsing"></h2>
           <label><span data-i18n="settings.homepage"></span> <input id="s-homepage" type="text" data-i18n-placeholder="settings.homepagePlaceholder" /></label>
@@ -200,6 +207,8 @@
           <label><span data-i18n="settings.instructions"></span>
             <textarea id="s-instructions" rows="3" data-i18n-placeholder="settings.instructionsPlaceholder"></textarea>
           </label>
+
+          <p class="muted"><button id="s-show-tour" class="link" type="button" data-i18n="settings.showTour"></button></p>
         </div>
 
         <!-- History -->

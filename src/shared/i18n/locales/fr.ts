@@ -410,5 +410,40 @@ export default {
   'ai.geminiModel': 'Gemini ne connaît pas le modèle choisi. Choisissez-en un autre dans Paramètres → IA.',
   'ai.geminiQuota': 'Quota ou limite de Gemini atteint. Réessayez dans un instant, ou vérifiez votre forfait dans Google AI Studio.',
   'ai.refusal': 'Je ne peux pas vous aider pour cela.',
-  'ai.outOfSpace': 'Je n’ai plus de place pour cette réponse. Choisissez une longueur plus grande dans les Paramètres.'
+  'ai.outOfSpace': 'Je n’ai plus de place pour cette réponse. Choisissez une longueur plus grande dans les Paramètres.',
+
+  // first-run tour
+  'settings.showTour': 'Revoir la visite guidée',
+  'tour.next': 'Suivant',
+  'tour.back': 'Précédent',
+  'tour.skip': 'Passer la visite',
+  'tour.done': 'Commencer à naviguer',
+  'tour.step': '{n} sur {total}',
+  'tour.welcomeTitle': 'Bienvenue dans Raven',
+  'tour.welcomeText': 'Une visite rapide des bases. Elle dure une minute, et vous pouvez la passer à tout moment.',
+  'tour.addressTitle': 'Recherchez ou allez n’importe où',
+  'tour.addressText': 'Saisissez une adresse web ou ce que vous cherchez, puis appuyez sur Entrée.',
+  'tour.shieldTitle': 'Votre bouclier de confidentialité',
+  'tour.shieldText': 'Raven bloque les publicités et les traqueurs et refuse les bandeaux de cookies pour vous. Le nombre indique ce qui a été bloqué sur la page ; cliquez pour les détails.',
+  'tour.starTitle': 'Favoris',
+  'tour.starText': 'Cliquez sur l’étoile (ou appuyez sur Ctrl+D) pour garder une page. Vos favoris apparaissent sur la page d’accueil.',
+  'tour.settingsTitle': 'Paramètres',
+  'tour.settingsText': 'Cliquez sur l’engrenage (ou appuyez sur Ctrl+,) pour changer le thème, le moteur de recherche, la confidentialité et l’assistant.',
+  'tour.languageTitle': 'Votre langue',
+  'tour.languageText': 'Choisissez la langue de Raven. Tant que vous n’en choisissez pas, il suit celle de votre ordinateur.',
+  'tour.menuTitle': 'Tout le reste',
+  'tour.menuText': 'L’historique, les téléchargements, les mots de passe, les extensions et le rapport de confidentialité sont dans ce menu.',
+  'tour.assistantTitle': 'Voici Raven, votre assistant',
+  'tour.assistantText': 'L’œuf dans le coin est un assistant IA qui explique les pages et agit pour vous. Appuyez sur Ctrl+Maj+A pour l’appeler. Il lui faut une clé API : collez-la dans son chat ou dans les Paramètres.',
+  'tour.doneTitle': 'Tout est prêt',
+  'tour.doneText': 'Bonne navigation. Cette visite ne s’affichera plus (vous pouvez la revoir depuis les Paramètres).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Afficher les nouveautés après une mise à jour',
+  'news.title': 'Nouveautés de Raven {version}',
+  'news.showMe': 'Voir',
+  'news.changelog': 'Tous les changements',
+  'news.tour': 'Une courte visite guidée présente les bases aux nouveaux utilisateurs. Vous pouvez la regarder aussi.',
+  'news.updateRestart': 'Après avoir cliqué sur « Redémarrer » pour installer une mise à jour, Raven se rouvre maintenant tout seul une fois terminé.',
+  'news.thisBar': 'Cette note s’affiche une fois après chaque mise à jour. Vous pouvez la désactiver dans les Paramètres.'
 } satisfies Locale

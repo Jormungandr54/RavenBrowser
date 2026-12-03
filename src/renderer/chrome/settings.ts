@@ -9,6 +9,7 @@ const field = {
   theme: $<HTMLSelectElement>('s-theme'),
   accent: $<HTMLInputElement>('s-accent'),
   intro: $<HTMLInputElement>('s-intro'),
+  whatsNew: $<HTMLInputElement>('s-whats-new'),
   homepage: $<HTMLInputElement>('s-homepage'),
   search: $<HTMLSelectElement>('s-search'),
   gpc: $<HTMLInputElement>('s-gpc'),
@@ -62,6 +63,7 @@ export async function fillSettings(): Promise<void> {
   field.theme.value = s.theme
   field.accent.value = s.accentColor
   field.intro.checked = s.intro
+  field.whatsNew.checked = s.whatsNew
   field.homepage.value = s.homepage
   field.search.value = s.searchEngine
   field.gpc.checked = s.privacy.sendGPC
@@ -120,6 +122,7 @@ field.language.addEventListener('change', () => {
 bind(field.theme, () => ({ theme: field.theme.value as Settings['theme'] }))
 bind(field.accent, () => ({ accentColor: field.accent.value }))
 bind(field.intro, () => ({ intro: field.intro.checked }))
+bind(field.whatsNew, () => ({ whatsNew: field.whatsNew.checked }))
 bind(field.homepage, () => ({ homepage: field.homepage.value.trim() }))
 bind(field.search, () => ({ searchEngine: field.search.value }))
 bind(field.gpc, (s) => ({ privacy: { ...s.privacy, sendGPC: field.gpc.checked } }))
