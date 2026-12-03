@@ -2,6 +2,10 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
+## Next version (in progress)
+
+- Google sign-in asks for your password instead of a passkey or security key.
+
 ## 1.2.1 (December 3, 2026)
 
 - Fixed: images can be saved from the right-click menu (**Save image as…**).

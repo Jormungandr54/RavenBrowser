@@ -4,6 +4,7 @@
 import { ipcRenderer } from 'electron'
 import { IPC } from '@shared/types'
 import { startConsentRejecter } from './consent/engine'
+import { hidePasskeysOnGoogleSignIn } from './noPasskeys'
 import { startPasswordHelper } from './passwords'
 
 const inFrame = window.top !== window
@@ -18,4 +19,5 @@ if (/^https?:$/.test(location.protocol)) {
     })
   }
   startPasswordHelper()
+  hidePasskeysOnGoogleSignIn()
 }
