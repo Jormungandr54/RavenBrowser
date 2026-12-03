@@ -62,9 +62,14 @@ export async function checkForUpdates(): Promise<void> {
   }
 }
 
-/** "Restart to update". */
+/**
+ * "Restart to update": installs silently and opens Raven again when it's done.
+ * Unsigned installers are slow (antivirus scans every file, often minutes) and show
+ * nothing, so people reopened Raven mid-install, which locks the files and makes the
+ * update fail. Reopening Raven ourselves avoids that.
+ */
 export function installUpdate(): void {
-  if (status.state === 'ready') updater?.quitAndInstall()
+  if (status.state === 'ready') updater?.quitAndInstall(true, true)
 }
 
 export function setupUpdater(): void {
