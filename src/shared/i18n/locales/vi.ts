@@ -465,5 +465,7 @@ export default {
   'start.blockSearch': 'Tìm kiếm',
   'start.blockFavorites': 'Mục ưa thích',
   'settings.about': 'Giới thiệu',
-  'settings.madeBy': 'Được làm bởi {name}'
+  'settings.madeBy': 'Được làm bởi {name}',
+  'news.startPage': 'Sắp xếp trang bắt đầu bằng “Tùy chỉnh”, và tìm cài đặt nhanh hơn với menu phụ mới.',
+  'news.safer': 'An toàn hơn: trợ lý hỏi trước các cú nhấp rủi ro ở mọi ngôn ngữ, và biểu ngữ cookie của Google bị từ chối.'
 } satisfies Locale

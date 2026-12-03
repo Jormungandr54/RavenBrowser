@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Ricerca',
   'start.blockFavorites': 'Preferiti',
   'settings.about': 'Informazioni',
-  'settings.madeBy': 'Creato da {name}'
+  'settings.madeBy': 'Creato da {name}',
+  'news.startPage': 'Disponi la pagina iniziale con «Personalizza» e trova le impostazioni più in fretta con il nuovo sottomenu.',
+  'news.safer': 'Più sicuro: l’assistente chiede prima dei clic rischiosi in tutte le lingue, e il banner dei cookie di Google viene rifiutato.'
 } satisfies Locale

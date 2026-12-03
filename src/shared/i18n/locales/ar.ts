@@ -492,5 +492,7 @@ export default {
   'start.blockSearch': 'البحث',
   'start.blockFavorites': 'المفضلة',
   'settings.about': 'حول',
-  'settings.madeBy': 'من صنع {name}'
+  'settings.madeBy': 'من صنع {name}',
+  'news.startPage': 'رتّب صفحة البدء عبر «تخصيص»، واعثر على الإعدادات أسرع من القائمة الفرعية الجديدة.',
+  'news.safer': 'أكثر أمانًا: يسألك المساعد قبل النقرات الحساسة بكل اللغات، ويُرفض إشعار ملفات تعريف الارتباط من Google.'
 } satisfies Locale

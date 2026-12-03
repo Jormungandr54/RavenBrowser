@@ -2,7 +2,9 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
-## Next version (in progress)
+## 1.2.0 (December 3, 2026)
+
+The updated and more secure definitive edition.
 
 - **A short tour on first install** shows the address bar, the privacy shield, favorites, Settings, the language menu and the assistant. It disappears once you finish or skip it; replay it from **Settings → Show the tour again**.
 - **Start page backgrounds.** Choose one in **Settings → Appearance**: none (the plain look, no extra memory), five built-in color backgrounds, or your own picture (made smaller when you pick it, loaded only while the start page is open).
@@ -16,6 +18,7 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 - **Settings has a submenu**, so you can go straight to what you are looking for.
 - Fixed: the cookie banner on Google Search is now rejected.
 - The start page and **Settings → About** show who made Raven.
+- Fixed: after **Restart** installs an update, Raven opens again by itself.
 - **What's new after an update.** The first time a new version opens, a short note under the toolbar says what changed. It shows once per version; turn it off in **Settings → Appearance**.
 
 ## 1.1.0 (December 3, 2026)

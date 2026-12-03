@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Bilaketa',
   'start.blockFavorites': 'Gogokoak',
   'settings.about': 'Honi buruz',
-  'settings.madeBy': 'Egilea: {name}'
+  'settings.madeBy': 'Egilea: {name}',
+  'news.startPage': 'Antolatu hasierako orria «Pertsonalizatu» erabiliz, eta aurkitu ezarpenak azkarrago azpimenu berriarekin.',
+  'news.safer': 'Seguruago: laguntzaileak hizkuntza guztietan galdetzen du klik arriskutsuak egin aurretik, eta Google-ren cookie-oharra baztertzen da.'
 } satisfies Locale

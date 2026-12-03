@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Recèrca',
   'start.blockFavorites': 'Favorits',
   'settings.about': 'Sus',
-  'settings.madeBy': 'Hèt per {name}'
+  'settings.madeBy': 'Hèt per {name}',
+  'news.startPage': 'Organiza era pagina d’inici damb «Personalizar», e tròba era configuracion mès lèu damb eth sosmenú nau.',
+  'news.safer': 'Mès segur: er assistent demande abans des clics delicadi en totes es lengües, e se refuse er avís de galetes de Google.'
 } satisfies Locale

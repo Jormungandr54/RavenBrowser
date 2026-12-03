@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Pesquisa',
   'start.blockFavorites': 'Favoritos',
   'settings.about': 'Sobre',
-  'settings.madeBy': 'Feito por {name}'
+  'settings.madeBy': 'Feito por {name}',
+  'news.startPage': 'Organize a página inicial com “Personalizar” e encontre as configurações mais rápido com o novo submenu.',
+  'news.safer': 'Mais seguro: o assistente pergunta antes de cliques arriscados em todos os idiomas, e o aviso de cookies do Google é recusado.'
 } satisfies Locale

@@ -486,5 +486,7 @@ export default {
   'start.blockSearch': 'Wyszukiwanie',
   'start.blockFavorites': 'Ulubione',
   'settings.about': 'Informacje',
-  'settings.madeBy': 'Autor: {name}'
+  'settings.madeBy': 'Autor: {name}',
+  'news.startPage': 'Ułóż stronę startową przyciskiem „Dostosuj” i szybciej znajduj ustawienia w nowym podmenu.',
+  'news.safer': 'Bezpieczniej: asystent pyta przed ryzykownymi kliknięciami w każdym języku, a baner cookie Google jest odrzucany.'
 } satisfies Locale

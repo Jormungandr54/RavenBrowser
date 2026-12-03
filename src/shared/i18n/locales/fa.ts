@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'جستجو',
   'start.blockFavorites': 'علاقه‌مندی‌ها',
   'settings.about': 'درباره',
-  'settings.madeBy': 'ساخته‌شده توسط {name}'
+  'settings.madeBy': 'ساخته‌شده توسط {name}',
+  'news.startPage': 'صفحهٔ آغازین را با «سفارشی‌سازی» بچینید و با زیرمنوی تازه تنظیمات را سریع‌تر پیدا کنید.',
+  'news.safer': 'امن‌تر: دستیار در همهٔ زبان‌ها پیش از کلیک‌های پرخطر می‌پرسد و اعلان کوکی Google رد می‌شود.'
 } satisfies Locale

@@ -458,5 +458,7 @@ export default {
   'start.blockSearch': '搜索',
   'start.blockFavorites': '收藏',
   'settings.about': '关于',
-  'settings.madeBy': '由 {name} 制作'
+  'settings.madeBy': '由 {name} 制作',
+  'news.startPage': '用“自定义”排列起始页，并通过新的子菜单更快找到设置。',
+  'news.safer': '更安全：助手在任何语言下进行有风险的点击前都会询问，Google 的 Cookie 提示也会被拒绝。'
 } satisfies Locale

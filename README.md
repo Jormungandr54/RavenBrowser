@@ -43,7 +43,7 @@ Older versions and release notes are on the [Releases page](https://github.com/J
 
 **Passwords.** Raven offers to save logins, encrypts them with your system's keychain, and keeps them on your computer.
 
-**Make it yours.** Theme, accent color, homepage, search engine, the assistant's corner, AI model and instructions.
+**Make it yours.** Start page layout and background, theme, accent color, homepage, search engine, the assistant's corner, AI model and instructions.
 
 **Your language.** 27 languages, from Catalan, Basque and Aranese to Chinese, Hindi and Arabic. Raven follows your computer's language, or pick one in Settings.
 

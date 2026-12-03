@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'खोज',
   'start.blockFavorites': 'पसंदीदा',
   'settings.about': 'परिचय',
-  'settings.madeBy': 'निर्माता: {name}'
+  'settings.madeBy': 'निर्माता: {name}',
+  'news.startPage': '“अनुकूलित करें” से शुरुआती पेज सजाएँ, और नए सबमेनू से सेटिंग जल्दी खोजें।',
+  'news.safer': 'ज़्यादा सुरक्षित: सहायक हर भाषा में जोखिम वाले क्लिक से पहले पूछता है, और Google का कुकी बैनर अस्वीकार किया जाता है।'
 } satisfies Locale

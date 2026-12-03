@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'تلاش',
   'start.blockFavorites': 'پسندیدہ',
   'settings.about': 'تعارف',
-  'settings.madeBy': 'تخلیق کار: {name}'
+  'settings.madeBy': 'تخلیق کار: {name}',
+  'news.startPage': '“حسب منشا بنائیں” سے ابتدائی صفحہ ترتیب دیں، اور نئے ذیلی مینو سے ترتیبات جلدی تلاش کریں۔',
+  'news.safer': 'زیادہ محفوظ: معاون ہر زبان میں خطرناک کلک سے پہلے پوچھتا ہے، اور Google کا کوکی بینر مسترد کیا جاتا ہے۔'
 } satisfies Locale

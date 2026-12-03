@@ -11,7 +11,7 @@ export interface NewsItem {
 }
 
 export const NEWS: Record<string, NewsItem[]> = {
-  '1.2.0': [{ key: 'news.tour', action: 'tour' }, { key: 'news.updateRestart' }, { key: 'news.thisBar' }]
+  '1.2.0': [{ key: 'news.tour', action: 'tour' }, { key: 'news.startPage' }, { key: 'news.safer' }, { key: 'news.updateRestart' }, { key: 'news.thisBar' }]
 }
 
 /** True when version `a` is newer than `b` ("1.10.0" > "1.9.2"). */

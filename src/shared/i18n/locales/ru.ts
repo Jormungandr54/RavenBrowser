@@ -486,5 +486,7 @@ export default {
   'start.blockSearch': 'Поиск',
   'start.blockFavorites': 'Избранное',
   'settings.about': 'О программе',
-  'settings.madeBy': 'Автор: {name}'
+  'settings.madeBy': 'Автор: {name}',
+  'news.startPage': 'Настройте расположение стартовой страницы кнопкой «Настроить» и быстрее находите настройки в новом подменю.',
+  'news.safer': 'Безопаснее: помощник спрашивает перед рискованными нажатиями на всех языках, а баннер cookie от Google отклоняется.'
 } satisfies Locale

@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Arama',
   'start.blockFavorites': 'Sık kullanılanlar',
   'settings.about': 'Hakkında',
-  'settings.madeBy': 'Yapımcı: {name}'
+  'settings.madeBy': 'Yapımcı: {name}',
+  'news.startPage': 'Başlangıç sayfasını “Özelleştir” ile düzenle, yeni alt menüyle ayarları daha hızlı bul.',
+  'news.safer': 'Daha güvenli: asistan her dilde riskli tıklamalardan önce soruyor ve Google’ın çerez bildirimi reddediliyor.'
 } satisfies Locale

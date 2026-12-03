@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Zoeken',
   'start.blockFavorites': 'Favorieten',
   'settings.about': 'Over',
-  'settings.madeBy': 'Gemaakt door {name}'
+  'settings.madeBy': 'Gemaakt door {name}',
+  'news.startPage': 'Deel de startpagina in met “Aanpassen” en vind instellingen sneller via het nieuwe submenu.',
+  'news.safer': 'Veiliger: de assistent vraagt in elke taal eerst toestemming voor risicovolle klikken, en de cookiebanner van Google wordt geweigerd.'
 } satisfies Locale

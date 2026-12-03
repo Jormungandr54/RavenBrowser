@@ -465,5 +465,7 @@ export default {
   'start.blockSearch': 'ค้นหา',
   'start.blockFavorites': 'รายการโปรด',
   'settings.about': 'เกี่ยวกับ',
-  'settings.madeBy': 'สร้างโดย {name}'
+  'settings.madeBy': 'สร้างโดย {name}',
+  'news.startPage': 'จัดหน้าเริ่มต้นด้วย “ปรับแต่ง” และหาการตั้งค่าได้เร็วขึ้นด้วยเมนูย่อยใหม่',
+  'news.safer': 'ปลอดภัยขึ้น: ผู้ช่วยจะถามก่อนคลิกที่เสี่ยงในทุกภาษา และแบนเนอร์คุกกี้ของ Google จะถูกปฏิเสธ'
 } satisfies Locale

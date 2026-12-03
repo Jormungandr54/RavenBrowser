@@ -472,5 +472,7 @@ export default {
   'start.blockSearch': 'Cerca',
   'start.blockFavorites': 'Preferits',
   'settings.about': 'Quant a',
-  'settings.madeBy': 'Fet per {name}'
+  'settings.madeBy': 'Fet per {name}',
+  'news.startPage': 'Organitza la pàgina d’inici amb «Personalitza», i troba la configuració més de pressa amb el submenú nou.',
+  'news.safer': 'Més segur: l’assistent pregunta abans dels clics delicats en tots els idiomes, i es rebutja l’avís de galetes de Google.'
 } satisfies Locale
