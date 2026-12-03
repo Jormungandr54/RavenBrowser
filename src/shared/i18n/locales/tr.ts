@@ -475,5 +475,7 @@ export default {
   'settings.madeBy': 'Yapımcı: {name}',
   'news.startPage': 'Başlangıç sayfasını “Özelleştir” ile düzenle, yeni alt menüyle ayarları daha hızlı bul.',
   'news.safer': 'Daha güvenli: asistan her dilde riskli tıklamalardan önce soruyor ve Google’ın çerez bildirimi reddediliyor.',
-  'context.saveImage': 'Resmi farklı kaydet…'
+  'context.saveImage': 'Resmi farklı kaydet…',
+  'menu.newWindow': 'Yeni pencere',
+  'ai.busy': 'Raven hâlâ başka bir pencerede yanıt veriyor.'
 } satisfies Locale

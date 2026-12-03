@@ -475,5 +475,7 @@ export default {
   'settings.madeBy': 'Hecho por {name}',
   'news.startPage': 'Organiza la página de inicio con «Personalizar» y encuentra la configuración antes con el nuevo submenú.',
   'news.safer': 'Más seguro: el asistente pregunta antes de los clics delicados en todos los idiomas, y se rechaza el aviso de cookies de Google.',
-  'context.saveImage': 'Guardar imagen como…'
+  'context.saveImage': 'Guardar imagen como…',
+  'menu.newWindow': 'Ventana nueva',
+  'ai.busy': 'Raven todavía está respondiendo en otra ventana.'
 } satisfies Locale

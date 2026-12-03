@@ -475,5 +475,7 @@ export default {
   'settings.madeBy': 'Gemaakt door {name}',
   'news.startPage': 'Deel de startpagina in met “Aanpassen” en vind instellingen sneller via het nieuwe submenu.',
   'news.safer': 'Veiliger: de assistent vraagt in elke taal eerst toestemming voor risicovolle klikken, en de cookiebanner van Google wordt geweigerd.',
-  'context.saveImage': 'Afbeelding opslaan als…'
+  'context.saveImage': 'Afbeelding opslaan als…',
+  'menu.newWindow': 'Nieuw venster',
+  'ai.busy': 'Raven is nog aan het antwoorden in een ander venster.'
 } satisfies Locale

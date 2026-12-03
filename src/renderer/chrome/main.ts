@@ -68,7 +68,7 @@ function renderTabs(): void {
   )
 }
 
-// ---------- drag a tab along the strip to reorder it
+// ---------- drag a tab along the strip to reorder it, or out of the toolbar to move it to another window
 // Pointer events rather than HTML drag and drop: pressing a tab activates it, which redraws
 // the strip, and a native drag can't survive its element being replaced.
 
@@ -78,10 +78,16 @@ $('tabs').addEventListener('pointerdown', (down) => {
   const id = Number(pressed.dataset.id)
   const rtl = document.documentElement.dir === 'rtl'
   let dragging = false
+  /** Dragged clear of the tab strip: releasing there moves the tab to another window. */
+  const outside = (e: PointerEvent): boolean => e.clientY < -30 || e.clientY > 90 || e.clientX < 0 || e.clientX > window.innerWidth
   const move = (e: PointerEvent): void => {
     // A few pixels of slack, so a click with a shaky hand stays a click.
-    if (!dragging && Math.abs(e.clientX - down.clientX) < 6) return
+    if (!dragging && Math.abs(e.clientX - down.clientX) < 6 && Math.abs(e.clientY - down.clientY) < 20) return
+    // Keep getting events once the pointer leaves the window (the strip itself is never replaced).
+    if (!dragging) $('tabs').setPointerCapture(down.pointerId)
     dragging = true
+    document.body.classList.toggle('tab-out', outside(e))
+    if (outside(e)) return
     // The new position is the number of other tabs whose middle the pointer has passed.
     const index = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => {
       const r = tab.getBoundingClientRect()
@@ -90,7 +96,9 @@ $('tabs').addEventListener('pointerdown', (down) => {
     }).length
     if (app.state.tabs.findIndex((tab) => tab.id === id) !== index) void raven.tabs.move(id, index)
   }
-  const stop = (): void => {
+  const stop = (e: PointerEvent): void => {
+    document.body.classList.remove('tab-out')
+    if (dragging && e.type === 'pointerup' && outside(e)) void raven.tabs.detach(id, e.screenX, e.screenY)
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', stop)
     window.removeEventListener('pointercancel', stop)

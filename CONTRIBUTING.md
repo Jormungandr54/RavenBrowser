@@ -30,14 +30,16 @@ Raven is an [Electron](https://www.electronjs.org) app: Chromium draws the web p
 ```
 src/
   main/
-    index.ts              start-up, the window
+    index.ts              start-up
+    windows.ts            the windows, moving tabs between them, saving the session
     paths.ts              where files are; serves Raven's UI from raven-ui://
     ipc.ts                messages from Raven's UI to the main process
     assistant.ts          the transparent overlay the assistant lives in
     updater.ts            automatic updates from GitHub Releases
     background.ts         the start page's own background picture
     browser/
-      tabs.ts             tabs (one WebContentsView each), session restore
+      tabs.ts             one window's tabs (one WebContentsView each)
+      session.ts          the saved tabs of every window
       tabSleep.ts         unloading idle tabs and bringing them back
       commands.ts         keyboard shortcuts and the right-click menu
       downloads.ts        downloads, and the list of file types that ask before opening

@@ -404,3 +404,6 @@ body.dragging #tabstrip, body.dragging #tabstrip * { -webkit-app-region: no-drag
 
 /* The author credit under the start page. */
 #start-credit { margin: -40px 0 16px; text-align: center; font-size: 12px; }
+
+/* A tab dragged out of the strip (main.ts). */
+body.tab-out, body.tab-out * { cursor: move !important; }

@@ -1,6 +1,4 @@
-import { app, type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
 import {
   CHROME_HEIGHT,
   IPC,
@@ -16,10 +14,13 @@ import { BROWSING_PARTITION } from '../privacy/session'
 import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
 import { history } from './history'
+import type { SavedSession } from './session'
 import { canSleep, restoreFromSleep, saveForSleep, SLEEP_CHECK_MS, type SleepState } from './tabSleep'
 import { t } from '../i18n'
 
-interface Tab {
+export interface Tab {
+  /** The window the tab is in now; it changes when the tab is dragged to another one. */
+  owner: TabManager
   /** Raven's own tab id. Stable for the tab's life; the WebContents behind it is replaced when it sleeps. */
   id: number
   view: WebContentsView
@@ -76,24 +77,8 @@ function trackUserInput(wc: WebContents): void {
 /** Whether the person has clicked or pressed a key in this page in the last few seconds. */
 const hasRecentInput = (wc: WebContents): boolean => Date.now() - (lastInput.get(wc) ?? 0) <= ACTIVATION_MS
 
-/** Open tabs saved for "continue where you left off". */
-export interface SavedSession {
-  urls: string[]
-  active: number
-}
-
-const sessionFile = (): string => join(app.getPath('userData'), 'session.json')
-
-export function loadSavedSession(): SavedSession | undefined {
-  try {
-    if (!existsSync(sessionFile())) return undefined
-    const data = JSON.parse(readFileSync(sessionFile(), 'utf-8')) as SavedSession
-    const urls = Array.isArray(data.urls) ? data.urls.filter((u) => typeof u === 'string' && /^(https?|file):/i.test(u)) : []
-    return urls.length ? { urls, active: Math.min(Math.max(0, Number(data.active) || 0), urls.length - 1) } : undefined
-  } catch {
-    return undefined
-  }
-}
+/** Tab ids are unique across windows, so a tab keeps its id when it moves. */
+let nextId = 1
 
 /**
  * Each tab is a WebContentsView placed under the chrome UI (tab strip + toolbar).
@@ -109,11 +94,9 @@ export class TabManager {
   private closed: string[] = []
   /** Height of the chrome UI above the page (grows with the bookmarks bar, info bars). */
   private chromeH = CHROME_HEIGHT
-  private saveTimer: ReturnType<typeof setTimeout> | undefined
-  /** Stop saving the session once the window is closing (tabs are torn down then). */
-  private closing = false
+  /** The window is closing: its tabs are being torn down. */
+  closing = false
   private broadcastTimer: ReturnType<typeof setTimeout> | undefined
-  private nextId = 1
   /** WebContents id -> tab id, for events that only know the WebContents (page preload, blocker). */
   private byContents = new Map<number, number>()
 
@@ -121,6 +104,10 @@ export class TabManager {
   onTopViews: () => void = () => {}
   /** Called for every new page WebContents (tabs and popups): shortcuts, context menu. */
   onNewContents: (wc: WebContents) => void = () => {}
+  /** Something the saved session depends on may have changed. */
+  onChange: () => void = () => {}
+  /** The last tab went away; returns true when the window is closing because of it. */
+  onEmpty: () => boolean = () => false
   /** Tab lifecycle, for the extension system (chrome.tabs). */
   tabEvents: {
     created?: (wc: WebContents) => void
@@ -130,10 +117,6 @@ export class TabManager {
 
   constructor(private readonly win: BrowserWindow) {
     win.on('resize', () => this.layout())
-    win.on('close', () => {
-      this.saveSession(true)
-      this.closing = true
-    })
     const sleepTimer = setInterval(() => this.sleepIdleTabs(), SLEEP_CHECK_MS)
     win.on('closed', () => clearInterval(sleepTimer))
   }
@@ -162,8 +145,9 @@ export class TabManager {
 
   /** Open a tab. No URL = the new tab page. `lazy` = don't load until activated. */
   create(url?: string, opts: { background?: boolean; lazy?: boolean } = {}): number {
-    const id = this.nextId++
+    const id = nextId++
     const tab = {
+      owner: this as TabManager,
       id,
       bannersRejected: 0,
       trackersBlocked: 0,
@@ -192,9 +176,10 @@ export class TabManager {
     const id = tab.id
     tab.view = view
     this.byContents.set(wc.id, id)
-    wc.once('destroyed', () => this.byContents.delete(wc.id))
+    const wcId = wc.id
+    wc.once('destroyed', () => tab.owner.byContents.delete(wcId))
 
-    const push = (): void => this.broadcast()
+    const push = (): void => tab.owner.broadcast()
     wc.on('page-title-updated', (_e, title) => {
       history().update(wc.getURL(), { title })
       push()
@@ -206,7 +191,7 @@ export class TabManager {
       tab.trackersBlocked = 0
       tab.blockedHosts.clear()
       if (!navUrl.startsWith('data:')) tab.insecureUrl = undefined
-      if (navUrl !== 'about:blank') this.setNewTab(tab, false)
+      if (navUrl !== 'about:blank') tab.owner.setNewTab(tab, false)
       history().visit(navUrl, wc.getTitle())
       push()
     })
@@ -217,8 +202,9 @@ export class TabManager {
       push()
     })
     wc.on('found-in-page', (_e, result) => {
-      if (id === this.activeId && !this.win.isDestroyed())
-        this.win.webContents.send(IPC.tabsFindResult, {
+      const { activeId, win } = tab.owner
+      if (id === activeId && !win.isDestroyed())
+        win.webContents.send(IPC.tabsFindResult, {
           active: result.activeMatchOrdinal,
           matches: result.matches
         })
@@ -236,7 +222,7 @@ export class TabManager {
       // "Continue anyway" on the warning page links to the http URL itself.
       if (tab.insecureUrl && details.url === tab.insecureUrl) allowInsecure(details.url)
     })
-    this.handleWindowOpen(wc)
+    this.handleWindowOpen(wc, () => tab.owner)
     applyGoogleSignInFix(wc)
     this.onNewContents(wc)
     // The extension system marks every tab it learns about as active and asks
@@ -266,7 +252,7 @@ export class TabManager {
   }
 
   /** Popups (e.g. "Sign in with Google") keep their link to the opener; links open as tabs. */
-  private handleWindowOpen(wc: WebContents): void {
+  private handleWindowOpen(wc: WebContents, owner: () => TabManager): void {
     trackUserInput(wc)
     wc.setWindowOpenHandler(({ url, disposition }) => {
       // Without a recent click or key press the page is acting on its own: no popup, tab or program.
@@ -282,18 +268,18 @@ export class TabManager {
             width: 520,
             height: 680,
             autoHideMenuBar: true,
-            parent: this.win,
+            parent: owner().win,
             webPreferences: pageWebPreferences
           }
         }
       }
-      if (/^https?:/i.test(url)) this.create(url, { background: disposition === 'background-tab' })
+      if (/^https?:/i.test(url)) owner().create(url, { background: disposition === 'background-tab' })
       return { action: 'deny' }
     })
     wc.on('did-create-window', (child) => {
-      this.handleWindowOpen(child.webContents)
+      this.handleWindowOpen(child.webContents, owner)
       applyGoogleSignInFix(child.webContents)
-      this.onNewContents(child.webContents)
+      owner().onNewContents(child.webContents)
     })
   }
 
@@ -317,8 +303,44 @@ export class TabManager {
       this.activeId = null
       if (next !== undefined) this.activate(next)
     }
-    if (this.order.length === 0) this.create()
+    if (this.order.length === 0 && !this.onEmpty()) this.create()
     this.broadcast()
+  }
+
+  get count(): number {
+    return this.order.length
+  }
+
+  /** Takes a tab out of this window without closing its page, to give it to another one. */
+  release(id: number): Tab | undefined {
+    const tab = this.tabs.get(id)
+    if (!tab) return
+    this.tabs.delete(id)
+    const idx = this.order.indexOf(id)
+    this.order.splice(idx, 1)
+    const wc = tab.view.webContents
+    this.byContents.delete(wc.id)
+    this.win.contentView.removeChildView(tab.view)
+    this.tabEvents.closed?.(wc)
+    if (this.activeId === id) {
+      this.activeId = null
+      const next = this.order[Math.min(idx, this.order.length - 1)]
+      if (next !== undefined) this.activate(next)
+    }
+    this.broadcast()
+    return tab
+  }
+
+  /** Puts a tab released by another window at the end of this one, in front. */
+  adopt(tab: Tab): void {
+    tab.owner = this
+    this.tabs.set(tab.id, tab)
+    this.order.push(tab.id)
+    const wc = tab.view.webContents
+    this.byContents.set(wc.id, tab.id)
+    tab.view.setVisible(false)
+    this.ignoringSelect(() => this.tabEvents.created?.(wc))
+    this.activate(tab.id)
   }
 
   reopenClosed(): void {
@@ -613,33 +635,21 @@ export class TabManager {
 
   private broadcast(): void {
     if (!this.win.isDestroyed()) this.win.webContents.send(IPC.tabsState, this.state())
-    this.saveSession()
+    if (!this.closing) this.onChange()
   }
 
-  /** Remember the open tabs (local file) so the next start can reopen them. */
-  private saveSession(now = false): void {
-    if (this.closing) return
-    clearTimeout(this.saveTimer)
-    const write = (): void => {
-      const tabs = this.order.map((id) => this.tabs.get(id)!)
-      const urls: string[] = []
-      let active = 0
-      for (const tab of tabs) {
-        const url = this.tabUrl(tab)
-        if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
-        if (this.order[tabs.indexOf(tab)] === this.activeId) active = urls.length
-        urls.push(url)
-      }
-      try {
-        const tmp = `${sessionFile()}.tmp`
-        writeFileSync(tmp, JSON.stringify({ urls, active } satisfies SavedSession))
-        renameSync(tmp, sessionFile())
-      } catch {
-        /* not worth crashing over */
-      }
+  /** This window's tabs, as saved for "continue where you left off". */
+  snapshot(): SavedSession {
+    const urls: string[] = []
+    let active = 0
+    for (const id of this.order) {
+      const tab = this.tabs.get(id)!
+      const url = this.tabUrl(tab)
+      if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
+      if (id === this.activeId) active = urls.length
+      urls.push(url)
     }
-    if (now) write()
-    else this.saveTimer = setTimeout(write, 1000)
+    return { urls, active }
   }
 }
 

@@ -495,5 +495,7 @@ export default {
   'settings.madeBy': 'من صنع {name}',
   'news.startPage': 'رتّب صفحة البدء عبر «تخصيص»، واعثر على الإعدادات أسرع من القائمة الفرعية الجديدة.',
   'news.safer': 'أكثر أمانًا: يسألك المساعد قبل النقرات الحساسة بكل اللغات، ويُرفض إشعار ملفات تعريف الارتباط من Google.',
-  'context.saveImage': 'حفظ الصورة باسم…'
+  'context.saveImage': 'حفظ الصورة باسم…',
+  'menu.newWindow': 'نافذة جديدة',
+  'ai.busy': 'لا يزال Raven يجيب في نافذة أخرى.'
 } satisfies Locale

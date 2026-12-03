@@ -13,6 +13,12 @@ interface Ctx {
   assistant: AssistantOverlay
 }
 
+/** Set by windows.ts, which imports this file (so it can't be imported here). */
+let openNewWindow: () => void = () => {}
+export function onNewWindow(fn: () => void): void {
+  openNewWindow = fn
+}
+
 export function sendChromeCommand(ctx: Ctx, command: ChromeCommand): void {
   if (ctx.win.isDestroyed()) return
   ctx.win.webContents.focus()
@@ -41,10 +47,11 @@ export function toggleBookmarksBar(): void {
  * Browser keyboard shortcuts, handled in the main process so they work
  * wherever focus is: in a page, the toolbar or the assistant.
  */
-export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
+export function attachShortcuts(wc: WebContents, where: () => Ctx): void {
   const mac = process.platform === 'darwin'
   wc.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return
+    const ctx = where()
     const mod = mac ? input.meta : input.control
     const key = input.key.length === 1 ? input.key.toLowerCase() : input.key
     const id = ctx.tabs.activeTabId()
@@ -61,6 +68,7 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
     if (mod && input.shift && !input.alt && key === 'a' && !input.isAutoRepeat) return run(() => ctx.assistant.toggle())
 
     if (mod && !input.shift && key === 't') return run(() => ctx.tabs.create())
+    if (mod && !input.shift && key === 'n') return run(() => openNewWindow())
     if (mod && input.shift && key === 't') return run(() => ctx.tabs.reopenClosed())
     if (mod && !input.shift && (key === 'w' || key === 'F4')) return run(() => id !== null && ctx.tabs.close(id))
     if (mod && key === 'Tab') return run(() => ctx.tabs.cycle(input.shift ? -1 : 1))
@@ -106,6 +114,7 @@ export function showMainMenu(ctx: Ctx): void {
   const mod = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
   Menu.buildFromTemplate([
     { label: t('toolbar.newTab'), accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
+    { label: t('menu.newWindow'), accelerator: `${mod}+N`, click: () => openNewWindow() },
     { label: t('menu.reopenTab'), accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
     { type: 'separator' },
     { label: t('nav.privacy'), click: () => sendChromeCommand(ctx, 'privacy') },
@@ -212,8 +221,9 @@ export function showShieldMenu(ctx: Ctx, x: number, y: number): void {
 }
 
 /** Right-click menu for web pages, like Chrome/Firefox. */
-export function attachContextMenu(wc: WebContents, ctx: Ctx): void {
+export function attachContextMenu(wc: WebContents, where: () => Ctx): void {
   wc.on('context-menu', (_e, params) => {
+    const ctx = where()
     const items: MenuItemConstructorOptions[] = []
     const sep = (): void => {
       if (items.length && items[items.length - 1].type !== 'separator') items.push({ type: 'separator' })

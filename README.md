@@ -55,6 +55,7 @@ Older versions and release notes are on the [Releases page](https://github.com/J
 | Keys | Action |
 |---|---|
 | Ctrl+T / Ctrl+W / Ctrl+Shift+T | New tab / close tab / reopen closed tab |
+| Ctrl+N | New window (or drag a tab out of the tab bar) |
 | Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+1…9 | Switch tabs |
 | Ctrl+L, Alt+D, F6 | Address bar |
 | Ctrl+R, F5 / Ctrl+Shift+R | Reload / reload without cache |

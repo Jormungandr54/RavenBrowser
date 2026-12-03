@@ -1,4 +1,4 @@
-import { type BrowserWindow, session, type Session } from 'electron'
+import { type BrowserWindow, session, type Session, type WebContents } from 'electron'
 import { ElectronChromeExtensions } from 'electron-chrome-extensions'
 import type { TabManager } from '../browser/tabs'
 
@@ -12,7 +12,12 @@ interface Browser {
  * adds the rest (chrome.tabs, chrome.windows, toolbar buttons and their popups,
  * context menus…) and we tell it how Raven's tabs work.
  */
-export function setupChromeExtensions(ses: Session, browser: () => Browser | undefined): ElectronChromeExtensions {
+export function setupChromeExtensions(
+  ses: Session,
+  browser: () => Browser | undefined,
+  /** The window holding a tab (not necessarily the one in front). */
+  owner: (tab: WebContents) => Browser | undefined
+): ElectronChromeExtensions {
   // Extension icons in the toolbar are served over crx:// in the UI's session.
   ElectronChromeExtensions.handleCRXProtocol(session.defaultSession)
 
@@ -26,17 +31,17 @@ export function setupChromeExtensions(ses: Session, browser: () => Browser | und
     },
     // Extensions name tabs by WebContents; Raven's tab ids are its own.
     selectTab(tab) {
-      const b = browser()
+      const b = owner(tab)
       const id = b?.tabs.idOf(tab)
       if (id !== undefined) b!.tabs.activate(id)
     },
     removeTab(tab) {
-      const b = browser()
+      const b = owner(tab)
       const id = b?.tabs.idOf(tab)
       if (id !== undefined) b!.tabs.close(id)
     },
     async createWindow(details) {
-      // Raven has one window: open the requested pages as tabs instead.
+      // Extensions get the requested pages as tabs of the window in front.
       const b = browser()
       if (!b) throw new Error('No browser window')
       const urls = ([] as string[]).concat(details.url ?? [])

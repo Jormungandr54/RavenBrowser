@@ -475,5 +475,7 @@ export default {
   'settings.madeBy': 'Hèt per {name}',
   'news.startPage': 'Organiza era pagina d’inici damb «Personalizar», e tròba era configuracion mès lèu damb eth sosmenú nau.',
   'news.safer': 'Mès segur: er assistent demande abans des clics delicadi en totes es lengües, e se refuse er avís de galetes de Google.',
-  'context.saveImage': 'Sauvar era imatge coma…'
+  'context.saveImage': 'Sauvar era imatge coma…',
+  'menu.newWindow': 'Hièstra naua',
+  'ai.busy': 'Raven encara ei responent en ua auta hièstra.'
 } satisfies Locale

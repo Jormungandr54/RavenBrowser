@@ -475,5 +475,7 @@ export default {
   'settings.madeBy': 'Fet per {name}',
   'news.startPage': 'Organitza la pàgina d’inici amb «Personalitza», i troba la configuració més de pressa amb el submenú nou.',
   'news.safer': 'Més segur: l’assistent pregunta abans dels clics delicats en tots els idiomes, i es rebutja l’avís de galetes de Google.',
-  'context.saveImage': 'Desa la imatge com a…'
+  'context.saveImage': 'Desa la imatge com a…',
+  'menu.newWindow': 'Finestra nova',
+  'ai.busy': 'Raven encara està responent en una altra finestra.'
 } satisfies Locale

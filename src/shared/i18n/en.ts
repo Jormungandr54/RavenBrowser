@@ -494,7 +494,9 @@ export const en = {
   'settings.madeBy': 'Made by {name}',
   'news.startPage': 'Arrange the start page with “Customize”, and find settings faster with the new submenu.',
   'news.safer': 'Safer: the assistant asks before risky clicks in every language, and Google’s cookie banner is rejected.',
-  'context.saveImage': 'Save image as…'
+  'context.saveImage': 'Save image as…',
+  'menu.newWindow': 'New window',
+  'ai.busy': 'Raven is still answering in another window.'
 }
 
 export type MessageKey = keyof typeof en

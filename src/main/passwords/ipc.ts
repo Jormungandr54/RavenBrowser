@@ -23,15 +23,17 @@ interface Pending {
 export function registerPasswordIpc(opts: {
   /** Registers a handler that only Raven's own UI may call. */
   handle: <A extends unknown[], R>(channel: string, fn: (...args: A) => R) => void
-  /** Raven's toolbar UI, which shows the "Save password?" bar. */
-  chrome: () => WebContents | undefined
+  /** The toolbar UI of the window showing this page, which gets the "Save password?" bar. */
+  chrome: (page: WebContents) => WebContents | undefined
 }): void {
   const store = passwords()
   const settings = settingsStore()
   let pending: Pending | undefined
+  /** The toolbar showing the current offer. */
+  let bar: WebContents | undefined
 
   const offer = (o: PasswordOffer | null): void => {
-    const wc = opts.chrome()
+    const wc = bar
     if (wc && !wc.isDestroyed()) wc.send(IPC.passwordsOffer, o)
   }
 
@@ -98,6 +100,8 @@ export function registerPasswordIpc(opts: {
       const existing = store.find(origin, username)
       if (existing && (await store.reveal(existing.id)) === password) return
       pending = { origin, username, password }
+      offer(null)
+      bar = opts.chrome(event.sender)
       offer({ host: new URL(origin).host, username, update: !!existing })
     })()
   })

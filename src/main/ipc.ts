@@ -1,4 +1,4 @@
-import { dialog, ipcMain, type BrowserWindow, type WebContents } from 'electron'
+import { dialog, ipcMain, type WebContents } from 'electron'
 import Anthropic from '@anthropic-ai/sdk'
 import {
   type AssistantMode,
@@ -13,7 +13,6 @@ import { chat, listProviders, resetConversations } from './ai'
 import { browserToolset } from './ai/browserTools'
 import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
 import { VISIBLE_TEXT_JS, WORLD } from './ai/untrusted'
-import type { AssistantOverlay } from './assistant'
 import { listAccounts, signOut } from './browser/accounts'
 import { showMainMenu, showShieldMenu, toggleFavorite } from './browser/commands'
 import { downloads } from './browser/downloads'
@@ -29,28 +28,15 @@ import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
 import { checkForUpdates, installUpdate, onUpdateChange, updateInfo } from './updater'
+import { allWindows, detachTab, type RavenWindow, uiContents, windowFor } from './windows'
 
 /**
- * Wires IPC between Raven's own UI (chrome + assistant) and the main process.
- * Only Raven's UI views are trusted; websites can only reach the two
- * consent:* channels.
+ * Wires IPC between Raven's own UI (chrome + assistant, in every window) and the
+ * main process. Only Raven's UI views are trusted; websites can only reach the
+ * two consent:* channels. Called once.
  */
-export function registerIpc(opts: {
-  win: BrowserWindow
-  tabs: TabManager
-  assistant: AssistantOverlay
-  extensions: ExtensionManager
-  trusted: () => WebContents[]
-  onDispose: (fn: () => void) => void
-}): void {
-  const { tabs, assistant } = opts
+export function registerIpc(extensions: ExtensionManager): void {
   const store = settingsStore()
-
-  // Re-registering (macOS re-creates the window on dock click) replaces old handlers.
-  for (const channel of Object.values(IPC)) {
-    ipcMain.removeHandler(channel)
-    ipcMain.removeAllListeners(channel)
-  }
 
   /**
    * What the assistant overlay may call. Everything else (passwords, extensions,
@@ -69,8 +55,8 @@ export function registerIpc(opts: {
     IPC.assistantMode,
     IPC.assistantLeave
   ])
-  const isAssistant = (sender: WebContents): boolean => sender.id === assistant.view.webContents.id
-  const isTrusted = (sender: WebContents): boolean => opts.trusted().some((wc) => wc.id === sender.id)
+  const isAssistant = (sender: WebContents): boolean => allWindows().some((w) => w.assistant.view.webContents.id === sender.id)
+  const isTrusted = (sender: WebContents): boolean => uiContents().some((wc) => wc.id === sender.id)
   /** Who is making the call being handled right now (read at the start of a handler). */
   let caller: WebContents | undefined
   const handle = <A extends unknown[], R>(channel: string, fn: (...args: A) => R): void => {
@@ -88,21 +74,29 @@ export function registerIpc(opts: {
     })
   }
 
+  /** The window the current call came from. Like `caller`, read it before any await. */
+  const here = (): RavenWindow => {
+    const w = caller && windowFor(caller)
+    if (!w) throw new Error('No window for this sender')
+    return w
+  }
+
   // ---- tabs
-  handle(IPC.tabsNew, (url?: string) => tabs.create(url))
-  handle(IPC.tabsClose, (id: number) => tabs.close(id))
-  handle(IPC.tabsActivate, (id: number) => tabs.activate(id))
-  handle(IPC.tabsMove, (id: number, index: number) => tabs.move(id, index))
-  handle(IPC.tabsNavigate, (id: number, input: string) => tabs.navigate(id, input))
-  handle(IPC.tabsBack, (id: number) => tabs.get(id)?.webContents.navigationHistory.goBack())
-  handle(IPC.tabsForward, (id: number) => tabs.get(id)?.webContents.navigationHistory.goForward())
-  handle(IPC.tabsReload, (id: number) => tabs.get(id)?.webContents.reload())
-  handle(IPC.tabsState, () => tabs.state())
+  handle(IPC.tabsNew, (url?: string) => here().tabs.create(url))
+  handle(IPC.tabsClose, (id: number) => here().tabs.close(id))
+  handle(IPC.tabsActivate, (id: number) => here().tabs.activate(id))
+  handle(IPC.tabsMove, (id: number, index: number) => here().tabs.move(id, index))
+  handle(IPC.tabsDetach, (id: number, x: number, y: number) => detachTab(here(), Number(id), Number(x), Number(y)))
+  handle(IPC.tabsNavigate, (id: number, input: string) => here().tabs.navigate(id, input))
+  handle(IPC.tabsBack, (id: number) => here().tabs.get(id)?.webContents.navigationHistory.goBack())
+  handle(IPC.tabsForward, (id: number) => here().tabs.get(id)?.webContents.navigationHistory.goForward())
+  handle(IPC.tabsReload, (id: number) => here().tabs.get(id)?.webContents.reload())
+  handle(IPC.tabsState, () => here().tabs.state())
   handle(IPC.tabsFind, (id: number, text: string, forward: boolean, findNext: boolean) =>
-    tabs.find(id, text, forward, findNext)
+    here().tabs.find(id, text, forward, findNext)
   )
-  handle(IPC.tabsStopFind, (id: number) => tabs.stopFind(id))
-  handle(IPC.tabsZoom, (id: number, direction: 1 | -1 | 0) => tabs.zoom(id, direction))
+  handle(IPC.tabsStopFind, (id: number) => here().tabs.stopFind(id))
+  handle(IPC.tabsZoom, (id: number, direction: 1 | -1 | 0) => here().tabs.zoom(id, direction))
 
   // ---- history
   handle(IPC.historyList, (limit?: number) => history().list(limit))
@@ -123,36 +117,34 @@ export function registerIpc(opts: {
   // ---- downloads
   handle(IPC.downloadsList, () => downloads().all())
   handle(IPC.downloadsAction, (id: string, action: DownloadAction) => downloads().act(id, action))
-  opts.onDispose(
-    downloads().onChange((list) => {
-      if (!opts.win.isDestroyed()) opts.win.webContents.send(IPC.downloadsChanged, list)
-    })
-  )
+  const toBrowsers = (channel: string, value: unknown): void => {
+    for (const w of allWindows()) w.win.webContents.send(channel, value)
+  }
+  downloads().onChange((list) => toBrowsers(IPC.downloadsChanged, list))
 
   // ---- passwords
-  registerPasswordIpc({ handle, chrome: () => (opts.win.isDestroyed() ? undefined : opts.win.webContents) })
+  registerPasswordIpc({ handle, chrome: (page) => windowFor(page)?.win.webContents })
 
   // ---- accounts (signed-in sites)
   handle(IPC.accountsList, () => listAccounts(browsingSession()))
   handle(IPC.accountsSignOut, (site: string) => signOut(browsingSession(), site))
 
   // ---- extensions
-  handle(IPC.extensionsList, () => opts.extensions.list())
-  handle(IPC.extensionsInstall, (input: string) => opts.extensions.installFromStore(input))
+  handle(IPC.extensionsList, () => extensions.list())
+  handle(IPC.extensionsInstall, (input: string) => extensions.installFromStore(input))
   handle(IPC.extensionsLoadFolder, async () => {
-    const pick = await dialog.showOpenDialog(opts.win, {
+    const pick = await dialog.showOpenDialog(here().win, {
       title: t('extensions.chooseFolder'),
       properties: ['openDirectory']
     })
     if (pick.canceled || !pick.filePaths[0]) return null
-    return opts.extensions.loadFolder(pick.filePaths[0])
+    return extensions.loadFolder(pick.filePaths[0])
   })
-  handle(IPC.extensionsSetEnabled, (id: string, enabled: boolean) => opts.extensions.setEnabled(id, enabled))
-  handle(IPC.extensionsRemove, (id: string) => opts.extensions.remove(id))
+  handle(IPC.extensionsSetEnabled, (id: string, enabled: boolean) => extensions.setEnabled(id, enabled))
+  handle(IPC.extensionsRemove, (id: string) => extensions.remove(id))
 
   // ---- favorites
-  const ctx = { win: opts.win, tabs, assistant }
-  handle(IPC.favoritesToggle, () => toggleFavorite(ctx))
+  handle(IPC.favoritesToggle, () => toggleFavorite(here()))
   handle(IPC.favoritesAdd, (fav: Favorite) => {
     const { favorites } = store.get()
     if (!favorites.some((f) => f.url === fav.url)) store.update({ favorites: [...favorites, fav] })
@@ -162,7 +154,7 @@ export function registerIpc(opts: {
   )
 
   // ---- start page background picture
-  handle(IPC.backgroundPick, () => pickBackground(opts.win))
+  handle(IPC.backgroundPick, () => pickBackground(here().win))
   handle(IPC.backgroundGet, () => backgroundImage())
   handle(IPC.backgroundRemove, () => removeBackground())
 
@@ -170,11 +162,7 @@ export function registerIpc(opts: {
   handle(IPC.updateInfo, () => updateInfo())
   handle(IPC.updateCheck, () => checkForUpdates())
   handle(IPC.updateInstall, () => installUpdate())
-  opts.onDispose(
-    onUpdateChange((info) => {
-      if (!opts.win.isDestroyed()) opts.win.webContents.send(IPC.updateChanged, info)
-    })
-  )
+  onUpdateChange((info) => toBrowsers(IPC.updateChanged, info))
 
   // ---- settings
   handle(IPC.settingsGet, () => store.get())
@@ -184,14 +172,12 @@ export function registerIpc(opts: {
   )
   // A new language: Raven's UI pages reload to pick up the new texts.
   let language = currentLanguage()
-  opts.onDispose(
-    store.onChange((s) => {
-      for (const wc of opts.trusted()) wc.send(IPC.settingsChanged, s)
-      if (currentLanguage() === language) return
-      language = currentLanguage()
-      for (const wc of opts.trusted()) wc.reload()
-    })
-  )
+  store.onChange((s) => {
+    for (const wc of uiContents()) wc.send(IPC.settingsChanged, s)
+    if (currentLanguage() === language) return
+    language = currentLanguage()
+    for (const wc of uiContents()) wc.reload()
+  })
 
   // ---- language (sync, from the UI pages' preloads at start-up)
   ipcMain.on(IPC.i18nGet, (event) => {
@@ -200,16 +186,16 @@ export function registerIpc(opts: {
   })
 
   // ---- assistant overlay + chrome UI
-  handle(IPC.assistantMode, (mode: AssistantMode) => assistant.setMode(mode))
-  handle(IPC.assistantLeave, () => assistant.leave())
-  handle(IPC.chromePanel, (open: boolean) => tabs.setPanelOpen(open))
-  handle(IPC.chromeMenu, () => showMainMenu(ctx))
-  handle(IPC.chromeShieldMenu, (x: number, y: number) => showShieldMenu(ctx, Number(x) || 0, Number(y) || 0))
-  handle(IPC.chromeHeight, (px: number) => tabs.setChromeHeight(px))
-  handle(IPC.assistantAskFromUi, (text: string) => assistant.ask(text))
+  handle(IPC.assistantMode, (mode: AssistantMode) => here().assistant.setMode(mode))
+  handle(IPC.assistantLeave, () => here().assistant.leave())
+  handle(IPC.chromePanel, (open: boolean) => here().tabs.setPanelOpen(open))
+  handle(IPC.chromeMenu, () => showMainMenu(here()))
+  handle(IPC.chromeShieldMenu, (x: number, y: number) => showShieldMenu(here(), Number(x) || 0, Number(y) || 0))
+  handle(IPC.chromeHeight, (px: number) => here().tabs.setChromeHeight(px))
+  handle(IPC.assistantAskFromUi, (text: string) => here().assistant.ask(text))
 
   // ---- AI
-  const tools = browserToolset(tabs)
+  const toolsets = new WeakMap<RavenWindow, ReturnType<typeof browserToolset>>()
   const running = new Map<string, AbortController>()
   /** Approval questions waiting for the user's answer, by id. Only Raven's own UI can answer (handle() checks the sender). */
   const pendingConfirms = new Map<string, (allow: boolean) => void>()
@@ -225,12 +211,17 @@ export function registerIpc(opts: {
   })
 
   handle(IPC.aiChat, async (requestId: string, text: string, options: ChatOptions) => {
-    const sender = assistant.view.webContents
+    const window = here()
+    const { tabs } = window
+    const tools = toolsets.get(window) ?? browserToolset(tabs)
+    toolsets.set(window, tools)
+    const sender = window.assistant.view.webContents
     const send = (e: ChatEvent): void => {
       if (!sender.isDestroyed()) sender.send(IPC.aiEvent, e)
     }
     const { ai } = store.get()
     if (!ai.enabled) return send({ requestId, type: 'error', message: t('ai.off') })
+    if (running.size) return send({ requestId, type: 'error', message: t('ai.busy') })
 
     const controller = new AbortController()
     running.set(requestId, controller)
@@ -298,7 +289,7 @@ export function registerIpc(opts: {
   // The page says which consent platform it was; it's untrusted, so only known names are kept.
   ipcMain.on(IPC.consentRejected, (event, platform: unknown) => {
     const known = CMP_RULES.some((r) => r.name === platform)
-    tabs.recordBannerRejected(event.sender.id, known ? String(platform) : 'other')
+    windowFor(event.sender)?.tabs.recordBannerRejected(event.sender.id, known ? String(platform) : 'other')
   })
 }
 

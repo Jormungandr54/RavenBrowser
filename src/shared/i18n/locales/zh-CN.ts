@@ -461,5 +461,7 @@ export default {
   'settings.madeBy': '由 {name} 制作',
   'news.startPage': '用“自定义”排列起始页，并通过新的子菜单更快找到设置。',
   'news.safer': '更安全：助手在任何语言下进行有风险的点击前都会询问，Google 的 Cookie 提示也会被拒绝。',
-  'context.saveImage': '图片另存为…'
+  'context.saveImage': '图片另存为…',
+  'menu.newWindow': '新建窗口',
+  'ai.busy': 'Raven 仍在另一个窗口中回答。'
 } satisfies Locale
