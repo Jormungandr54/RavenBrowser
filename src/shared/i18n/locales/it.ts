@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Ecco Raven, il tuo assistente',
   'tour.assistantText': 'L’uovo nell’angolo è un assistente IA che spiega le pagine e fa cose per te. Premi Ctrl+Maiusc+A per chiamarlo. Gli serve una chiave API: incollala nella sua chat o nelle Impostazioni.',
   'tour.doneTitle': 'Tutto pronto',
-  'tour.doneText': 'Buona navigazione. Questo tour non comparirà più (puoi rivederlo dalle Impostazioni).'
+  'tour.doneText': 'Buona navigazione. Questo tour non comparirà più (puoi rivederlo dalle Impostazioni).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Mostra le novità dopo un aggiornamento',
+  'news.title': 'Novità di Raven {version}',
+  'news.showMe': 'Mostra',
+  'news.changelog': 'Tutte le modifiche',
+  'news.tour': 'Un breve tour mostra le basi ai nuovi utenti. Puoi guardarlo anche tu.',
+  'news.updateRestart': 'Dopo aver fatto clic su “Riavvia” per installare un aggiornamento, Raven ora si riapre da solo quando ha finito.',
+  'news.thisBar': 'Questa nota compare una volta dopo ogni aggiornamento. Puoi disattivarla nelle Impostazioni.'
 } satisfies Locale

@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Ezagutu Raven, zure laguntzailea',
   'tour.assistantText': 'Izkinako arrautza AA laguntzaile bat da: orriak azaltzen ditu eta gauzak egiten ditu zure ordez. Sakatu Ctrl+Shift+A deitzeko. API gako bat behar du: itsatsi bere txatean edo Ezarpenetan.',
   'tour.doneTitle': 'Dena prest',
-  'tour.doneText': 'Gozatu nabigatzen. Tutorial hau ez da berriro agertuko (Ezarpenetatik errepika dezakezu).'
+  'tour.doneText': 'Gozatu nabigatzen. Tutorial hau ez da berriro agertuko (Ezarpenetatik errepika dezakezu).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Erakutsi berritasunak eguneratu ondoren',
+  'news.title': 'Raven {version} bertsioaren berritasunak',
+  'news.showMe': 'Erakutsi',
+  'news.changelog': 'Aldaketa guztiak',
+  'news.tour': 'Tutorial labur batek oinarriak erakusten dizkie erabiltzaile berriei. Zuk ere ikus dezakezu.',
+  'news.updateRestart': '«Berrabiarazi» sakatzen duzunean eguneratze bat instalatzeko, Raven berez irekitzen da berriro amaitzean.',
+  'news.thisBar': 'Ohar hau behin agertzen da eguneratze bakoitzaren ondoren. Ezarpenetan desaktiba dezakezu.'
 } satisfies Locale

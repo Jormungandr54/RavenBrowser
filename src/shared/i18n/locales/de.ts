@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Das ist Raven, dein Assistent',
   'tour.assistantText': 'Das Ei in der Ecke ist ein KI-Assistent, der Seiten erklärt und Dinge für dich erledigt. Drücke Strg+Umschalt+A, um ihn zu rufen. Er braucht einen API-Schlüssel: Füge ihn in seinen Chat oder in die Einstellungen ein.',
   'tour.doneTitle': 'Alles bereit',
-  'tour.doneText': 'Viel Spaß beim Surfen. Diese Tour erscheint nicht wieder (du kannst sie in den Einstellungen wiederholen).'
+  'tour.doneText': 'Viel Spaß beim Surfen. Diese Tour erscheint nicht wieder (du kannst sie in den Einstellungen wiederholen).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Nach einem Update zeigen, was neu ist',
+  'news.title': 'Neu in Raven {version}',
+  'news.showMe': 'Zeigen',
+  'news.changelog': 'Alle Änderungen',
+  'news.tour': 'Eine kurze Tour zeigt neuen Nutzern die Grundlagen. Du kannst sie dir auch ansehen.',
+  'news.updateRestart': 'Nachdem du „Neu starten“ geklickt hast, um ein Update zu installieren, öffnet sich Raven jetzt von selbst wieder, sobald es fertig ist.',
+  'news.thisBar': 'Dieser Hinweis erscheint nach jedem Update einmal. Du kannst ihn in den Einstellungen ausschalten.'
 } satisfies Locale

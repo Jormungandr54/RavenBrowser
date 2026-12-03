@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Conheça o Raven, seu assistente',
   'tour.assistantText': 'O ovo no canto é um assistente de IA que explica páginas e faz coisas por você. Pressione Ctrl+Shift+A para chamá-lo. Ele precisa de uma chave de API: cole no chat dele ou nas Configurações.',
   'tour.doneTitle': 'Tudo pronto',
-  'tour.doneText': 'Boa navegação. Este tour não vai aparecer de novo (você pode revê-lo nas Configurações).'
+  'tour.doneText': 'Boa navegação. Este tour não vai aparecer de novo (você pode revê-lo nas Configurações).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Mostrar novidades após uma atualização',
+  'news.title': 'Novidades do Raven {version}',
+  'news.showMe': 'Mostrar',
+  'news.changelog': 'Todas as mudanças',
+  'news.tour': 'Um tour rápido mostra o básico para quem está começando. Você também pode ver.',
+  'news.updateRestart': 'Depois de clicar em “Reiniciar” para instalar uma atualização, o Raven agora abre de novo sozinho quando termina.',
+  'news.thisBar': 'Esta nota aparece uma vez depois de cada atualização. Você pode desativá-la nas Configurações.'
 } satisfies Locale

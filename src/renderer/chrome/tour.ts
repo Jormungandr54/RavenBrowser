@@ -1,8 +1,10 @@
 // The first-run tour: a few steps that highlight the real buttons and say what they do.
 // Shown once on a fresh install (Settings.tutorialDone, set to false only then); finishing
 // or skipping it marks it done and removes it. "Show the tour again" in Settings replays it.
-import { t } from '../i18n'
-import { $, app, el, raven } from './dom'
+import { LANGUAGES, languageInfo } from '@shared/i18n'
+import { systemLang, t } from '../i18n'
+import { icon } from '../icons'
+import { $, app, el, raven, sessionSet } from './dom'
 import { closeHub, openHub } from './panels'
 
 interface Step {
@@ -104,12 +106,36 @@ function show(): void {
   const title = el('h3', '', t(`tour.${step.key}Title`))
   title.id = 'tour-title'
   root!.setAttribute('aria-labelledby', 'tour-title')
-  card.replaceChildren(title, el('p', '', t(`tour.${step.key}Text`)), nav)
+  const body: Node[] = [title, el('p', '', t(`tour.${step.key}Text`))]
+  if (step.key === 'welcome') body.push(languagePicker())
+  card.replaceChildren(...body, nav)
   // Opening Settings changes the layout: measure once it's drawn.
   requestAnimationFrame(() => {
     place()
     next.focus()
   })
+}
+
+/**
+ * The first card lets people choose Raven's language before reading anything else,
+ * listing each language in its own name. Picking one reloads Raven's pages (ipc.ts);
+ * 'raven.tour' makes the tour start again, now in that language.
+ */
+function languagePicker(): HTMLElement {
+  const label = el('label', 'tour-language')
+  const select = el('select')
+  select.setAttribute('aria-label', t('settings.language'))
+  select.append(
+    new Option(t('settings.languageAuto', { name: languageInfo(systemLang).name }), 'auto'),
+    ...LANGUAGES.map((l) => new Option(l.name, l.code))
+  )
+  select.value = app.settings?.language ?? 'auto'
+  select.addEventListener('change', () => {
+    sessionSet('raven.tour', '1')
+    void raven.settings.update({ language: select.value })
+  })
+  label.append(icon('globe', 16), select)
+  return label
 }
 
 /** Moves the highlight onto the step's element and the card next to it, inside the window. */

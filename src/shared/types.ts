@@ -61,6 +61,10 @@ export interface Settings {
   intro: boolean
   /** The first-run tour was finished or skipped. False only on a fresh install (see settings/store.ts). */
   tutorialDone: boolean
+  /** Show "What's new" under the toolbar the first time a new version runs. */
+  whatsNew: boolean
+  /** The version that last ran, so "What's new" is shown once per version. */
+  lastSeenVersion: string
   /** Page for new windows and the Home shortcut. Empty = the new tab page. */
   homepage: string
   searchEngine: string
@@ -128,6 +132,8 @@ export const DEFAULT_SETTINGS: Settings = {
   intro: true,
   // True so people updating from an older version don't get the tour; a fresh install sets it to false.
   tutorialDone: true,
+  whatsNew: true,
+  lastSeenVersion: '',
   homepage: '',
   searchEngine: 'duckduckgo',
   favorites: [

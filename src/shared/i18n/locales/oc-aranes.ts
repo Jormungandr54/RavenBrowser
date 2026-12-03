@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Coneish a Raven, eth tòn assistent',
   'tour.assistantText': 'Er ueu deth canton ei un assistent d’IA qu’explique pagines e hè causes per tu. Sauca Ctrl+Shift+A entà cridar-lo. Li cau ua clau API: pega-la en sòn chat o enes Paramètres.',
   'tour.doneTitle': 'Ja ei tot prèst',
-  'tour.doneText': 'Profieta dera navegacion. Aguest tutoriau non tornarà a aparéisher (lo pòs tornar a veder dempús des Paramètres).'
+  'tour.doneText': 'Profieta dera navegacion. Aguest tutoriau non tornarà a aparéisher (lo pòs tornar a veder dempús des Paramètres).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Mostrar es nauetats dempús d’ua actualizacion',
+  'news.title': 'Nauetats de Raven {version}',
+  'news.showMe': 'Mostra-me-ac',
+  'news.changelog': 'Toti es cambis',
+  'news.tour': 'Un tutoriau cort ensenha eth mès basic as usuaris naui. Tu tanben lo pòs veder.',
+  'news.updateRestart': 'Quan sauques «Tornar a amiar» entà installar ua actualizacion, Raven ara se torne a daurir solet quan acabe.',
+  'news.thisBar': 'Aguesta nòta apareish un còp dempús de cada actualizacion. La pòs desactivar enes Paramètres.'
 } satisfies Locale

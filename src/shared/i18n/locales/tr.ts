@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Asistanınız Raven ile tanışın',
   'tour.assistantText': 'Köşedeki yumurta, sayfaları açıklayan ve sizin için iş yapan bir yapay zekâ asistanıdır. Çağırmak için Ctrl+Shift+A’ya basın. Bir API anahtarı gerekir: sohbetine veya Ayarlar’a yapıştırın.',
   'tour.doneTitle': 'Her şey hazır',
-  'tour.doneText': 'İyi gezinmeler. Bu tur bir daha görünmeyecek (Ayarlar’dan yeniden izleyebilirsiniz).'
+  'tour.doneText': 'İyi gezinmeler. Bu tur bir daha görünmeyecek (Ayarlar’dan yeniden izleyebilirsiniz).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Güncellemeden sonra yenilikleri göster',
+  'news.title': 'Raven {version} sürümündeki yenilikler',
+  'news.showMe': 'Göster',
+  'news.changelog': 'Tüm değişiklikler',
+  'news.tour': 'Kısa bir tur yeni kullanıcılara temel özellikleri gösterir. Siz de izleyebilirsiniz.',
+  'news.updateRestart': 'Güncellemeyi yüklemek için “Yeniden başlat”a tıkladıktan sonra Raven artık iş bitince kendiliğinden yeniden açılır.',
+  'news.thisBar': 'Bu not her güncellemeden sonra bir kez görünür. Ayarlar’dan kapatabilirsiniz.'
 } satisfies Locale

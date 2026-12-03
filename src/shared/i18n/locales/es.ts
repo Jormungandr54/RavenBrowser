@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Te presentamos a Raven, tu asistente',
   'tour.assistantText': 'El huevo de la esquina es un asistente de IA que explica páginas y hace cosas por ti. Pulsa Ctrl+Shift+A para llamarlo. Necesita una clave API: pégala en su chat o en Ajustes.',
   'tour.doneTitle': 'Todo listo',
-  'tour.doneText': 'Disfruta navegando. Este tutorial no volverá a aparecer (puedes repetirlo desde Ajustes).'
+  'tour.doneText': 'Disfruta navegando. Este tutorial no volverá a aparecer (puedes repetirlo desde Ajustes).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Mostrar las novedades tras una actualización',
+  'news.title': 'Novedades de Raven {version}',
+  'news.showMe': 'Ver',
+  'news.changelog': 'Todos los cambios',
+  'news.tour': 'Un breve tutorial enseña lo básico a quien empieza. Tú también puedes verlo.',
+  'news.updateRestart': 'Al pulsar «Reiniciar» para instalar una actualización, Raven ahora se vuelve a abrir solo cuando termina.',
+  'news.thisBar': 'Esta nota aparece una vez tras cada actualización. Puedes desactivarla en Ajustes.'
 } satisfies Locale

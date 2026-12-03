@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Mfahamu Raven, msaidizi wako',
   'tour.assistantText': 'Yai lililo pembeni ni msaidizi wa AI anayeeleza kurasa na kukufanyia mambo. Bonyeza Ctrl+Shift+A kumwita. Anahitaji ufunguo wa API: ubandike kwenye gumzo lake au kwenye Mipangilio.',
   'tour.doneTitle': 'Kila kitu tayari',
-  'tour.doneText': 'Furahia kuvinjari. Mwongozo huu hautaonekana tena (unaweza kuurudia kwenye Mipangilio).'
+  'tour.doneText': 'Furahia kuvinjari. Mwongozo huu hautaonekana tena (unaweza kuurudia kwenye Mipangilio).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Onyesha mapya baada ya kusasisha',
+  'news.title': 'Mapya katika Raven {version}',
+  'news.showMe': 'Nionyeshe',
+  'news.changelog': 'Mabadiliko yote',
+  'news.tour': 'Mwongozo mfupi unaonyesha watumiaji wapya mambo ya msingi. Nawe unaweza kuutazama.',
+  'news.updateRestart': 'Baada ya kubofya “Anzisha upya” kusakinisha sasisho, Raven sasa hufunguka tena yenyewe inapomaliza.',
+  'news.thisBar': 'Dokezo hili huonekana mara moja baada ya kila sasisho. Unaweza kulizima kwenye Mipangilio.'
 } satisfies Locale

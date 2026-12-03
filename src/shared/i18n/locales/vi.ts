@@ -429,5 +429,14 @@ export default {
   'tour.assistantTitle': 'Làm quen với Raven, trợ lý của bạn',
   'tour.assistantText': 'Quả trứng ở góc là trợ lý AI giải thích trang và làm việc giúp bạn. Nhấn Ctrl+Shift+A để gọi. Trợ lý cần khóa API: dán vào cuộc trò chuyện hoặc trong Cài đặt.',
   'tour.doneTitle': 'Đã sẵn sàng',
-  'tour.doneText': 'Chúc bạn duyệt web vui vẻ. Hướng dẫn này sẽ không hiện lại (bạn có thể xem lại trong Cài đặt).'
+  'tour.doneText': 'Chúc bạn duyệt web vui vẻ. Hướng dẫn này sẽ không hiện lại (bạn có thể xem lại trong Cài đặt).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Hiện điểm mới sau khi cập nhật',
+  'news.title': 'Có gì mới trong Raven {version}',
+  'news.showMe': 'Xem',
+  'news.changelog': 'Mọi thay đổi',
+  'news.tour': 'Một hướng dẫn ngắn giới thiệu những điều cơ bản cho người mới. Bạn cũng có thể xem.',
+  'news.updateRestart': 'Sau khi bạn nhấn “Khởi động lại” để cài bản cập nhật, Raven giờ sẽ tự mở lại khi cài xong.',
+  'news.thisBar': 'Ghi chú này hiện một lần sau mỗi bản cập nhật. Bạn có thể tắt trong Cài đặt.'
 } satisfies Locale

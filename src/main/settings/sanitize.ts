@@ -59,6 +59,8 @@ const shape =
 
 const RULES: Record<string, Clean> = {
   language: oneOf('auto', ...LANGUAGE_CODES),
+  // A version number like "1.2.0" (or empty before the first run).
+  lastSeenVersion: (v) => (typeof v === 'string' && /^(\d{1,5}(\.\d{1,5}){0,3})?$/.test(v) ? v : BAD),
   theme: oneOf('system', 'light', 'dark'),
   accentColor: (v) => (typeof v === 'string' && /^[#a-z0-9(),.%\s-]{1,40}$/i.test(v) ? v : BAD),
   homepage: (v) => (v === '' ? '' : webUrl(v)),

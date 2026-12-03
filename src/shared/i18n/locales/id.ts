@@ -429,5 +429,14 @@ export default {
   'tour.assistantTitle': 'Kenalan dengan Raven, asistenmu',
   'tour.assistantText': 'Telur di sudut adalah asisten AI yang menjelaskan halaman dan mengerjakan sesuatu untukmu. Tekan Ctrl+Shift+A untuk memanggilnya. Ia butuh kunci API: tempel di obrolannya atau di Pengaturan.',
   'tour.doneTitle': 'Semua siap',
-  'tour.doneText': 'Selamat menjelajah. Tur ini tidak akan muncul lagi (bisa diputar ulang dari Pengaturan).'
+  'tour.doneText': 'Selamat menjelajah. Tur ini tidak akan muncul lagi (bisa diputar ulang dari Pengaturan).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Tampilkan yang baru setelah pembaruan',
+  'news.title': 'Yang baru di Raven {version}',
+  'news.showMe': 'Tunjukkan',
+  'news.changelog': 'Semua perubahan',
+  'news.tour': 'Tur singkat menunjukkan hal-hal dasar kepada pengguna baru. Kamu juga bisa melihatnya.',
+  'news.updateRestart': 'Setelah kamu mengeklik “Mulai ulang” untuk memasang pembaruan, Raven kini terbuka lagi dengan sendirinya setelah selesai.',
+  'news.thisBar': 'Catatan ini muncul sekali setelah setiap pembaruan. Kamu bisa mematikannya di Pengaturan.'
 } satisfies Locale

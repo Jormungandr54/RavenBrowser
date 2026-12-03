@@ -89,5 +89,9 @@ export default {
   'tour.settingsText': 'Haz clic en el engranaje (o presiona Ctrl+,) para cambiar el tema, el buscador, la privacidad y el asistente.',
   'tour.languageText': 'Elige el idioma de Raven. Mientras no elijas uno, sigue el de tu computadora.',
   'tour.assistantText': 'El huevo de la esquina es un asistente de IA que explica páginas y hace cosas por ti. Presiona Ctrl+Shift+A para llamarlo. Necesita una clave API: pégala en su chat o en Configuración.',
-  'tour.doneText': 'Disfruta navegando. Este tutorial no volverá a aparecer (puedes repetirlo desde Configuración).'
+  'tour.doneText': 'Disfruta navegando. Este tutorial no volverá a aparecer (puedes repetirlo desde Configuración).',
+
+  // "What's new" after an update
+  'news.updateRestart': 'Al presionar «Reiniciar» para instalar una actualización, Raven ahora se vuelve a abrir solo cuando termina.',
+  'news.thisBar': 'Esta nota aparece una vez después de cada actualización. Puedes desactivarla en Configuración.'
 } satisfies Locale

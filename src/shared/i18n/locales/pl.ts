@@ -450,5 +450,14 @@ export default {
   'tour.assistantTitle': 'Poznaj Raven, swojego asystenta',
   'tour.assistantText': 'Jajko w rogu to asystent AI, który wyjaśnia strony i robi rzeczy za Ciebie. Naciśnij Ctrl+Shift+A, aby go zawołać. Potrzebuje klucza API: wklej go na czacie lub w Ustawieniach.',
   'tour.doneTitle': 'Wszystko gotowe',
-  'tour.doneText': 'Miłego przeglądania. Ten przewodnik nie pojawi się ponownie (możesz go powtórzyć w Ustawieniach).'
+  'tour.doneText': 'Miłego przeglądania. Ten przewodnik nie pojawi się ponownie (możesz go powtórzyć w Ustawieniach).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Pokazuj nowości po aktualizacji',
+  'news.title': 'Nowości w Raven {version}',
+  'news.showMe': 'Pokaż',
+  'news.changelog': 'Wszystkie zmiany',
+  'news.tour': 'Krótki przewodnik pokazuje nowym użytkownikom podstawy. Ty też możesz go obejrzeć.',
+  'news.updateRestart': 'Po kliknięciu „Uruchom ponownie”, aby zainstalować aktualizację, Raven teraz sam otwiera się ponownie po zakończeniu.',
+  'news.thisBar': 'Ta notka pojawia się raz po każdej aktualizacji. Możesz ją wyłączyć w Ustawieniach.'
 } satisfies Locale

@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Maak kennis met Raven, je assistent',
   'tour.assistantText': 'Het ei in de hoek is een AI-assistent die pagina’s uitlegt en dingen voor je doet. Druk op Ctrl+Shift+A om hem te roepen. Hij heeft een API-sleutel nodig: plak die in zijn chat of in Instellingen.',
   'tour.doneTitle': 'Alles is klaar',
-  'tour.doneText': 'Veel plezier met browsen. Deze rondleiding verschijnt niet meer (je kunt hem opnieuw bekijken via Instellingen).'
+  'tour.doneText': 'Veel plezier met browsen. Deze rondleiding verschijnt niet meer (je kunt hem opnieuw bekijken via Instellingen).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Na een update laten zien wat er nieuw is',
+  'news.title': 'Nieuw in Raven {version}',
+  'news.showMe': 'Laat zien',
+  'news.changelog': 'Alle wijzigingen',
+  'news.tour': 'Een korte rondleiding laat nieuwe gebruikers de basis zien. Je kunt hem ook bekijken.',
+  'news.updateRestart': 'Nadat je op ‘Opnieuw starten’ klikt om een update te installeren, opent Raven nu vanzelf weer als hij klaar is.',
+  'news.thisBar': 'Deze melding verschijnt één keer na elke update. Je kunt hem uitzetten in Instellingen.'
 } satisfies Locale

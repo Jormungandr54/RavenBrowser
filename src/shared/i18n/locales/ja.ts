@@ -429,5 +429,14 @@ export default {
   'tour.assistantTitle': 'アシスタントの Raven です',
   'tour.assistantText': '隅にある卵は、ページを説明したり代わりに操作したりする AI アシスタントです。Ctrl+Shift+A で呼び出せます。API キーが必要なので、チャットか設定に貼り付けてください。',
   'tour.doneTitle': '準備完了',
-  'tour.doneText': 'ブラウジングをお楽しみください。このツアーはもう表示されません（設定から再生できます）。'
+  'tour.doneText': 'ブラウジングをお楽しみください。このツアーはもう表示されません（設定から再生できます）。',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'アップデート後に新機能を表示',
+  'news.title': 'Raven {version} の新機能',
+  'news.showMe': '見る',
+  'news.changelog': 'すべての変更',
+  'news.tour': '新しいユーザー向けに基本を紹介する短いツアーを追加しました。あなたも見られます。',
+  'news.updateRestart': 'アップデートをインストールするために「再起動」を押すと、完了後に Raven が自動で開き直るようになりました。',
+  'news.thisBar': 'このお知らせはアップデートごとに一度だけ表示されます。設定でオフにできます。'
 } satisfies Locale

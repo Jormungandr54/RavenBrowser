@@ -200,6 +200,15 @@ export const en = {
   'settings.instructionsPlaceholder': 'e.g. Keep it short. Use simple words.',
 
   'settings.showTour': 'Show the tour again',
+  'settings.whatsNew': 'Show what’s new after an update',
+
+  // ---------- "What's new" after an update (src/shared/whatsNew.ts)
+  'news.title': 'What’s new in Raven {version}',
+  'news.showMe': 'Show me',
+  'news.changelog': 'All changes',
+  'news.tour': 'A short tour shows new users the basics. You can watch it too.',
+  'news.updateRestart': 'After you click “Restart” to install an update, Raven now opens again by itself when it’s done.',
+  'news.thisBar': 'This note appears once after each update. You can turn it off in Settings.',
 
   // ---------- first-run tour (src/renderer/chrome/tour.ts)
   'tour.next': 'Next',

@@ -5,6 +5,7 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 ## Next version (in progress)
 
 - **A short tour on first install** shows the address bar, the privacy shield, favorites, Settings, the language menu and the assistant. It disappears once you finish or skip it; replay it from **Settings → Show the tour again**.
+- **What's new after an update.** The first time a new version opens, a short note under the toolbar says what changed. It shows once per version; turn it off in **Settings → Appearance**.
 
 ## 1.1.0 (December 3, 2026)
 

@@ -422,5 +422,14 @@ export default {
   'tour.assistantTitle': '认识 Raven，你的助手',
   'tour.assistantText': '角落里的蛋是一个 AI 助手，可以解释页面并替你做事。按 Ctrl+Shift+A 呼叫它。它需要 API 密钥：粘贴到它的聊天中或设置中即可。',
   'tour.doneTitle': '一切就绪',
-  'tour.doneText': '祝你浏览愉快。此导览不会再出现（可在设置中重新查看）。'
+  'tour.doneText': '祝你浏览愉快。此导览不会再出现（可在设置中重新查看）。',
+
+  // "What's new" after an update
+  'settings.whatsNew': '更新后显示新功能',
+  'news.title': 'Raven {version} 新功能',
+  'news.showMe': '看看',
+  'news.changelog': '所有更改',
+  'news.tour': '新增简短导览，为新用户介绍基本功能。你也可以看看。',
+  'news.updateRestart': '点击“重新启动”安装更新后，Raven 现在会在安装完成时自动重新打开。',
+  'news.thisBar': '每次更新后此提示只显示一次。可在设置中关闭。'
 } satisfies Locale

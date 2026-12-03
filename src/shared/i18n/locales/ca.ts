@@ -436,5 +436,14 @@ export default {
   'tour.assistantTitle': 'Et presentem Raven, el teu assistent',
   'tour.assistantText': 'L’ou de la cantonada és un assistent d’IA que explica pàgines i fa coses per tu. Prem Ctrl+Shift+A per cridar-lo. Necessita una clau API: enganxa-la al seu xat o a Configuració.',
   'tour.doneTitle': 'Ja està tot a punt',
-  'tour.doneText': 'Gaudeix de la navegació. Aquest tutorial no tornarà a aparèixer (el pots repetir des de Configuració).'
+  'tour.doneText': 'Gaudeix de la navegació. Aquest tutorial no tornarà a aparèixer (el pots repetir des de Configuració).',
+
+  // "What's new" after an update
+  'settings.whatsNew': 'Mostra les novetats després d’una actualització',
+  'news.title': 'Novetats de Raven {version}',
+  'news.showMe': 'Mostra-m’ho',
+  'news.changelog': 'Tots els canvis',
+  'news.tour': 'Un tutorial breu ensenya el més bàsic a qui comença. Tu també el pots veure.',
+  'news.updateRestart': 'Quan prems «Reinicia» per instal·lar una actualització, ara Raven es torna a obrir sol quan acaba.',
+  'news.thisBar': 'Aquesta nota apareix un cop després de cada actualització. La pots desactivar a Configuració.'
 } satisfies Locale

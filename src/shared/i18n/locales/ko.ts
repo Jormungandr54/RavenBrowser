@@ -429,5 +429,14 @@ export default {
   'tour.assistantTitle': '도우미 Raven을 소개합니다',
   'tour.assistantText': '구석에 있는 알은 페이지를 설명하고 대신 일을 해 주는 AI 도우미예요. Ctrl+Shift+A를 누르면 불러올 수 있어요. API 키가 필요하니 채팅이나 설정에 붙여넣으세요.',
   'tour.doneTitle': '준비 완료',
-  'tour.doneText': '즐겁게 탐색하세요. 이 둘러보기는 다시 나타나지 않아요(설정에서 다시 볼 수 있어요).'
+  'tour.doneText': '즐겁게 탐색하세요. 이 둘러보기는 다시 나타나지 않아요(설정에서 다시 볼 수 있어요).',
+
+  // "What's new" after an update
+  'settings.whatsNew': '업데이트 후 새로운 기능 보기',
+  'news.title': 'Raven {version}의 새로운 기능',
+  'news.showMe': '보기',
+  'news.changelog': '모든 변경 사항',
+  'news.tour': '새 사용자에게 기본 기능을 알려 주는 짧은 둘러보기가 생겼어요. 직접 볼 수도 있어요.',
+  'news.updateRestart': '업데이트를 설치하려고 “다시 시작”을 누르면 이제 설치가 끝난 뒤 Raven이 자동으로 다시 열려요.',
+  'news.thisBar': '이 안내는 업데이트마다 한 번만 나타나요. 설정에서 끌 수 있어요.'
 } satisfies Locale
