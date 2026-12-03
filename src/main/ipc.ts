@@ -92,6 +92,7 @@ export function registerIpc(opts: {
   handle(IPC.tabsNew, (url?: string) => tabs.create(url))
   handle(IPC.tabsClose, (id: number) => tabs.close(id))
   handle(IPC.tabsActivate, (id: number) => tabs.activate(id))
+  handle(IPC.tabsMove, (id: number, index: number) => tabs.move(id, index))
   handle(IPC.tabsNavigate, (id: number, input: string) => tabs.navigate(id, input))
   handle(IPC.tabsBack, (id: number) => tabs.get(id)?.webContents.navigationHistory.goBack())
   handle(IPC.tabsForward, (id: number) => tabs.get(id)?.webContents.navigationHistory.goForward())

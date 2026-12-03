@@ -38,6 +38,7 @@ const api = {
     create: (url?: string): Promise<number> => ipcRenderer.invoke(IPC.tabsNew, url),
     close: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsClose, id),
     activate: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsActivate, id),
+    move: (id: number, index: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMove, id, index),
     navigate: (id: number, input: string): Promise<void> => ipcRenderer.invoke(IPC.tabsNavigate, id, input),
     back: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsBack, id),
     forward: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsForward, id),

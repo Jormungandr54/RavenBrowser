@@ -4,6 +4,7 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 
 ## Next version (in progress)
 
+- Drag tabs along the strip to reorder them.
 - Google sign-in asks for your password instead of a passkey or security key.
 
 ## 1.2.1 (December 3, 2026)

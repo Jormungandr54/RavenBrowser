@@ -351,6 +351,15 @@ export class TabManager {
     this.broadcast()
   }
 
+  /** Put a tab at another position in the strip (dragging it there). */
+  move(id: number, index: number): void {
+    const from = this.order.indexOf(id)
+    if (from < 0 || !Number.isInteger(index)) return
+    this.order.splice(from, 1)
+    this.order.splice(Math.max(0, Math.min(index, this.order.length)), 0, id)
+    this.broadcast()
+  }
+
   /** Ctrl+Tab / Ctrl+Shift+Tab. */
   cycle(step: 1 | -1): void {
     if (this.activeId === null || this.order.length < 2) return

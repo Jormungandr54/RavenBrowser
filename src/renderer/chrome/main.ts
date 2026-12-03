@@ -37,6 +37,7 @@ function renderTabs(): void {
       const classes = ['tab', tab.id === app.state.activeId && 'active', tab.loading && 'loading', tab.asleep && 'asleep']
       const item = el('div', classes.filter(Boolean).join(' '))
       item.setAttribute('role', 'tab')
+      item.dataset.id = String(tab.id)
       const rank = recent.indexOf(tab.id)
       if (rank >= 0) {
         item.classList.add('recent')
@@ -66,6 +67,38 @@ function renderTabs(): void {
     })
   )
 }
+
+// ---------- drag a tab along the strip to reorder it
+// Pointer events rather than HTML drag and drop: pressing a tab activates it, which redraws
+// the strip, and a native drag can't survive its element being replaced.
+
+$('tabs').addEventListener('pointerdown', (down) => {
+  const pressed = (down.target as HTMLElement).closest<HTMLElement>('.tab')
+  if (down.button !== 0 || !pressed || (down.target as HTMLElement).closest('.close')) return
+  const id = Number(pressed.dataset.id)
+  const rtl = document.documentElement.dir === 'rtl'
+  let dragging = false
+  const move = (e: PointerEvent): void => {
+    // A few pixels of slack, so a click with a shaky hand stays a click.
+    if (!dragging && Math.abs(e.clientX - down.clientX) < 6) return
+    dragging = true
+    // The new position is the number of other tabs whose middle the pointer has passed.
+    const index = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => {
+      const r = tab.getBoundingClientRect()
+      const middle = r.left + r.width / 2
+      return Number(tab.dataset.id) !== id && (rtl ? e.clientX < middle : e.clientX > middle)
+    }).length
+    if (app.state.tabs.findIndex((tab) => tab.id === id) !== index) void raven.tabs.move(id, index)
+  }
+  const stop = (): void => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', stop)
+    window.removeEventListener('pointercancel', stop)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', stop)
+  window.addEventListener('pointercancel', stop)
+})
 
 function render(): void {
   renderTabs()

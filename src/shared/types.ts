@@ -413,6 +413,7 @@ export const IPC = {
   tabsNew: 'tabs:new',
   tabsClose: 'tabs:close',
   tabsActivate: 'tabs:activate',
+  tabsMove: 'tabs:move',
   tabsNavigate: 'tabs:navigate',
   tabsBack: 'tabs:back',
   tabsForward: 'tabs:forward',
