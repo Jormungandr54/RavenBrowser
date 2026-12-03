@@ -11,7 +11,40 @@ export type Section = 'settings' | 'history' | 'privacy' | 'downloads' | 'passwo
 const panelOpen = (section: Section): boolean =>
   !$('hub').hidden && !document.querySelector<HTMLElement>(`[data-panel="${section}"]`)!.hidden
 
+// ---------- Settings submenu: one group (a heading and its fields) at a time
+
+const settingsPanel = document.querySelector<HTMLElement>('[data-panel="settings"]')!
+const subNav = el('div', 'hub-sub')
+const groups: { id: string; box: HTMLElement; button: HTMLButtonElement }[] = []
+
+/** Shows one group of Settings; the id is the heading's message key without "settings.". */
+export function showSettingsGroup(id: string): void {
+  for (const g of groups) {
+    g.box.hidden = g.id !== id
+    g.button.classList.toggle('active', g.id === id)
+  }
+}
+
+// The groups come from the headings in index.html, so a new heading gets its own entry.
+for (const heading of [...settingsPanel.querySelectorAll<HTMLElement>(':scope > h2')]) {
+  const key = heading.dataset.i18n!
+  const box = el('section', 'settings-group')
+  heading.before(box)
+  box.append(heading)
+  while (box.nextElementSibling && box.nextElementSibling.tagName !== 'H2') box.append(box.nextElementSibling)
+  const button = el('button')
+  button.type = 'button'
+  button.dataset.i18n = key
+  const id = key.replace('settings.', '')
+  button.addEventListener('click', () => showSettingsGroup(id))
+  subNav.append(button)
+  groups.push({ id, box, button })
+}
+document.querySelector('.hub-nav [data-section="settings"]')!.after(subNav)
+showSettingsGroup(groups[0].id)
+
 function showSection(section: Section): void {
+  subNav.hidden = section !== 'settings'
   for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-section]'))
     b.classList.toggle('active', b.dataset.section === section)
   for (const p of document.querySelectorAll<HTMLElement>('.panel[data-panel]')) p.hidden = p.dataset.panel !== section

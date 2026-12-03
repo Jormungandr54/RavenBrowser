@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Er is geen systeemsleutelhanger om de API-sleutel te versleutelen. Installeer op Linux gnome-keyring of KWallet.',
   'error.noKeychainPassword': 'Er is geen systeemsleutelhanger om wachtwoorden te beschermen.',
   'downloadDialog.unknownSource': 'het web',
-  'settings.bgImages': 'Afbeeldingen'
+  'settings.bgImages': 'Afbeeldingen',
+  'start.customize': 'Aanpassen',
+  'start.layoutHint': 'Sleep een blok naar een plek, of klik erop en daarna op de plek.',
+  'start.layoutReset': 'Herstellen',
+  'start.layoutWidth': 'Breedte {n}/3',
+  'start.blockClock': 'Klok',
+  'start.blockSearch': 'Zoeken',
+  'start.blockFavorites': 'Favorieten'
 } satisfies Locale

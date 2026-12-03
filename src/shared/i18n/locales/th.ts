@@ -456,5 +456,12 @@ export default {
   'error.noKeychainKey': 'ไม่มีพวงกุญแจของระบบสำหรับเข้ารหัสคีย์ API บน Linux ให้ติดตั้ง gnome-keyring หรือ KWallet',
   'error.noKeychainPassword': 'ไม่มีพวงกุญแจของระบบสำหรับปกป้องรหัสผ่าน',
   'downloadDialog.unknownSource': 'เว็บ',
-  'settings.bgImages': 'รูปภาพ'
+  'settings.bgImages': 'รูปภาพ',
+  'start.customize': 'ปรับแต่ง',
+  'start.layoutHint': 'ลากบล็อกไปยังตำแหน่งที่ต้องการ หรือคลิกบล็อกแล้วคลิกตำแหน่ง',
+  'start.layoutReset': 'รีเซ็ต',
+  'start.layoutWidth': 'ความกว้าง {n}/3',
+  'start.blockClock': 'นาฬิกา',
+  'start.blockSearch': 'ค้นหา',
+  'start.blockFavorites': 'รายการโปรด'
 } satisfies Locale

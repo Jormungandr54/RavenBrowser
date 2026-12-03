@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'No hi ha cap clauer del sistema per xifrar la clau d’API. A Linux, instal·la gnome-keyring o KWallet.',
   'error.noKeychainPassword': 'No hi ha cap clauer del sistema per protegir les contrasenyes.',
   'downloadDialog.unknownSource': 'la xarxa',
-  'settings.bgImages': 'Imatges'
+  'settings.bgImages': 'Imatges',
+  'start.customize': 'Personalitza',
+  'start.layoutHint': 'Arrossega un bloc a un lloc, o fes-hi clic i després clica el lloc.',
+  'start.layoutReset': 'Restableix',
+  'start.layoutWidth': 'Amplada {n}/3',
+  'start.blockClock': 'Rellotge',
+  'start.blockSearch': 'Cerca',
+  'start.blockFavorites': 'Preferits'
 } satisfies Locale

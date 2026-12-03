@@ -477,5 +477,12 @@ export default {
   'error.noKeychainKey': 'Немає системної в’язки ключів для шифрування ключа API. У Linux установіть gnome-keyring або KWallet.',
   'error.noKeychainPassword': 'Немає системної в’язки ключів для захисту паролів.',
   'downloadDialog.unknownSource': 'інтернету',
-  'settings.bgImages': 'Зображення'
+  'settings.bgImages': 'Зображення',
+  'start.customize': 'Налаштувати',
+  'start.layoutHint': 'Перетягніть блок на потрібне місце або клацніть його, а потім місце.',
+  'start.layoutReset': 'Скинути',
+  'start.layoutWidth': 'Ширина {n}/3',
+  'start.blockClock': 'Годинник',
+  'start.blockSearch': 'Пошук',
+  'start.blockFavorites': 'Вибране'
 } satisfies Locale

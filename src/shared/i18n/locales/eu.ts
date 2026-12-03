@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Ez dago sistemako gako-sortarik API gakoa zifratzeko. Linuxen, instalatu gnome-keyring edo KWallet.',
   'error.noKeychainPassword': 'Ez dago sistemako gako-sortarik pasahitzak babesteko.',
   'downloadDialog.unknownSource': 'weba',
-  'settings.bgImages': 'Irudiak'
+  'settings.bgImages': 'Irudiak',
+  'start.customize': 'Pertsonalizatu',
+  'start.layoutHint': 'Arrastatu bloke bat toki batera, edo egin klik blokean eta gero tokian.',
+  'start.layoutReset': 'Berrezarri',
+  'start.layoutWidth': 'Zabalera {n}/3',
+  'start.blockClock': 'Erlojua',
+  'start.blockSearch': 'Bilaketa',
+  'start.blockFavorites': 'Gogokoak'
 } satisfies Locale

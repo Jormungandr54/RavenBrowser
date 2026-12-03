@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'API کلید کو خفیہ کرنے کے لیے کوئی سسٹم کی چین دستیاب نہیں۔ Linux پر gnome-keyring یا KWallet انسٹال کریں۔',
   'error.noKeychainPassword': 'پاس ورڈز کی حفاظت کے لیے کوئی سسٹم کی چین دستیاب نہیں۔',
   'downloadDialog.unknownSource': 'ویب',
-  'settings.bgImages': 'تصاویر'
+  'settings.bgImages': 'تصاویر',
+  'start.customize': 'حسب منشا بنائیں',
+  'start.layoutHint': 'کسی حصے کو کسی جگہ پر گھسیٹیں، یا اس پر کلک کر کے پھر جگہ پر کلک کریں۔',
+  'start.layoutReset': 'ری سیٹ کریں',
+  'start.layoutWidth': 'چوڑائی {n}/3',
+  'start.blockClock': 'گھڑی',
+  'start.blockSearch': 'تلاش',
+  'start.blockFavorites': 'پسندیدہ'
 } satisfies Locale

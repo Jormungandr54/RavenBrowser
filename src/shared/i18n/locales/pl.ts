@@ -477,5 +477,12 @@ export default {
   'error.noKeychainKey': 'Brak systemowego pęku kluczy do zaszyfrowania klucza API. W Linuksie zainstaluj gnome-keyring lub KWallet.',
   'error.noKeychainPassword': 'Brak systemowego pęku kluczy do ochrony haseł.',
   'downloadDialog.unknownSource': 'sieci',
-  'settings.bgImages': 'Obrazy'
+  'settings.bgImages': 'Obrazy',
+  'start.customize': 'Dostosuj',
+  'start.layoutHint': 'Przeciągnij blok w wybrane miejsce albo kliknij go, a potem to miejsce.',
+  'start.layoutReset': 'Przywróć',
+  'start.layoutWidth': 'Szerokość {n}/3',
+  'start.blockClock': 'Zegar',
+  'start.blockSearch': 'Wyszukiwanie',
+  'start.blockFavorites': 'Ulubione'
 } satisfies Locale

@@ -477,5 +477,12 @@ export default {
   'error.noKeychainKey': 'Нет системной связки ключей для шифрования ключа API. В Linux установите gnome-keyring или KWallet.',
   'error.noKeychainPassword': 'Нет системной связки ключей для защиты паролей.',
   'downloadDialog.unknownSource': 'интернета',
-  'settings.bgImages': 'Изображения'
+  'settings.bgImages': 'Изображения',
+  'start.customize': 'Настроить',
+  'start.layoutHint': 'Перетащите блок на нужное место или щёлкните по нему, а затем по месту.',
+  'start.layoutReset': 'Сбросить',
+  'start.layoutWidth': 'Ширина {n}/3',
+  'start.blockClock': 'Часы',
+  'start.blockSearch': 'Поиск',
+  'start.blockFavorites': 'Избранное'
 } satisfies Locale

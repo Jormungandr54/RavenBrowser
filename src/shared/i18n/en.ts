@@ -482,7 +482,14 @@ export const en = {
   'error.noKeychainKey': 'No system keychain is available to encrypt the API key. On Linux, install gnome-keyring or KWallet.',
   'error.noKeychainPassword': 'No system keychain is available to protect passwords.',
   'downloadDialog.unknownSource': 'the web',
-  'settings.bgImages': 'Images'
+  'settings.bgImages': 'Images',
+  'start.customize': 'Customize',
+  'start.layoutHint': 'Drag a block to a place, or click it and then click the place.',
+  'start.layoutReset': 'Reset',
+  'start.layoutWidth': 'Width {n}/3',
+  'start.blockClock': 'Clock',
+  'start.blockSearch': 'Search',
+  'start.blockFavorites': 'Favorites'
 }
 
 export type MessageKey = keyof typeof en

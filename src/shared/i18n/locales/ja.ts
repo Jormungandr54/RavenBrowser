@@ -456,5 +456,12 @@ export default {
   'error.noKeychainKey': 'APIキーを暗号化するシステムのキーチェーンがありません。Linuxではgnome-keyringまたはKWalletをインストールしてください。',
   'error.noKeychainPassword': 'パスワードを保護するシステムのキーチェーンがありません。',
   'downloadDialog.unknownSource': 'ウェブ',
-  'settings.bgImages': '画像'
+  'settings.bgImages': '画像',
+  'start.customize': 'カスタマイズ',
+  'start.layoutHint': 'ブロックを置きたい場所にドラッグするか、ブロックをクリックしてから場所をクリックしてください。',
+  'start.layoutReset': 'リセット',
+  'start.layoutWidth': '幅 {n}/3',
+  'start.blockClock': '時計',
+  'start.blockSearch': '検索',
+  'start.blockFavorites': 'お気に入り'
 } satisfies Locale

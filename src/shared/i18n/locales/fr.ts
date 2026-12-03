@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Aucun trousseau système n’est disponible pour chiffrer la clé API. Sous Linux, installez gnome-keyring ou KWallet.',
   'error.noKeychainPassword': 'Aucun trousseau système n’est disponible pour protéger les mots de passe.',
   'downloadDialog.unknownSource': 'le Web',
-  'settings.bgImages': 'Images'
+  'settings.bgImages': 'Images',
+  'start.customize': 'Personnaliser',
+  'start.layoutHint': 'Faites glisser un bloc à un emplacement, ou cliquez dessus puis sur l’emplacement.',
+  'start.layoutReset': 'Réinitialiser',
+  'start.layoutWidth': 'Largeur {n}/3',
+  'start.blockClock': 'Horloge',
+  'start.blockSearch': 'Recherche',
+  'start.blockFavorites': 'Favoris'
 } satisfies Locale

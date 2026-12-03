@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Non è disponibile un portachiavi di sistema per cifrare la chiave API. Su Linux, installa gnome-keyring o KWallet.',
   'error.noKeychainPassword': 'Non è disponibile un portachiavi di sistema per proteggere le password.',
   'downloadDialog.unknownSource': 'il web',
-  'settings.bgImages': 'Immagini'
+  'settings.bgImages': 'Immagini',
+  'start.customize': 'Personalizza',
+  'start.layoutHint': 'Trascina un blocco in una posizione, oppure fai clic sul blocco e poi sulla posizione.',
+  'start.layoutReset': 'Ripristina',
+  'start.layoutWidth': 'Larghezza {n}/3',
+  'start.blockClock': 'Orologio',
+  'start.blockSearch': 'Ricerca',
+  'start.blockFavorites': 'Preferiti'
 } satisfies Locale

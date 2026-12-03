@@ -449,5 +449,12 @@ export default {
   'error.noKeychainKey': '没有可用于加密 API 密钥的系统钥匙串。在 Linux 上，请安装 gnome-keyring 或 KWallet。',
   'error.noKeychainPassword': '没有可用于保护密码的系统钥匙串。',
   'downloadDialog.unknownSource': '网络',
-  'settings.bgImages': '图片'
+  'settings.bgImages': '图片',
+  'start.customize': '自定义',
+  'start.layoutHint': '将模块拖到某个位置，或先点击模块再点击位置。',
+  'start.layoutReset': '重置',
+  'start.layoutWidth': '宽度 {n}/3',
+  'start.blockClock': '时钟',
+  'start.blockSearch': '搜索',
+  'start.blockFavorites': '收藏'
 } satisfies Locale

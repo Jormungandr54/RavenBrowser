@@ -12,6 +12,9 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 - Fixed: the address bar kept the old text after switching tabs, and Settings stayed open when you opened a new tab.
 - **Safer assistant:** it now asks before clicking "buy", "send" or "delete" buttons in all of Raven's languages, not only English, Spanish and Catalan.
 - Fixed: some assistant and error messages appeared in English in other languages.
+- **Arrange the start page.** Press **Customize** to move the clock, search, favorites and cards around a grid, change their width or hide them.
+- **Settings has a submenu**, so you can go straight to what you are looking for.
+- Fixed: the cookie banner on Google Search is now rejected.
 - **What's new after an update.** The first time a new version opens, a short note under the toolbar says what changed. It shows once per version; turn it off in **Settings → Appearance**.
 
 ## 1.1.0 (December 3, 2026)

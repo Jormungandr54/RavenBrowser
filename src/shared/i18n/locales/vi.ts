@@ -456,5 +456,12 @@ export default {
   'error.noKeychainKey': 'Không có chuỗi khóa hệ thống để mã hóa khóa API. Trên Linux, hãy cài gnome-keyring hoặc KWallet.',
   'error.noKeychainPassword': 'Không có chuỗi khóa hệ thống để bảo vệ mật khẩu.',
   'downloadDialog.unknownSource': 'web',
-  'settings.bgImages': 'Hình ảnh'
+  'settings.bgImages': 'Hình ảnh',
+  'start.customize': 'Tùy chỉnh',
+  'start.layoutHint': 'Kéo một khối đến một vị trí, hoặc nhấp vào khối rồi nhấp vào vị trí.',
+  'start.layoutReset': 'Đặt lại',
+  'start.layoutWidth': 'Độ rộng {n}/3',
+  'start.blockClock': 'Đồng hồ',
+  'start.blockSearch': 'Tìm kiếm',
+  'start.blockFavorites': 'Mục ưa thích'
 } satisfies Locale

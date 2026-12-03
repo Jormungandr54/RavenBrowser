@@ -64,7 +64,8 @@ src/
     consent/              cookie-banner rules and the rejection engine
   renderer/
     chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, intro.ts, dom.ts (helpers),
-                          tour.ts (first-run tour), news.ts ("What's new" bar)
+                          tour.ts (first-run tour), news.ts ("What's new" bar),
+                          layout.ts (the movable start page grid)
     logo.svg              the logo: favicon, new tab icon and the start-up intro
     icons.ts              the UI's icons (a few Lucide icons copied in, ISC license)
     fonts/                title fonts: Space Grotesk (headings) and Source Serif 4 (clock, intro tagline), OFL, declared in theme.css

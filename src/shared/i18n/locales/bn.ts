@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'API কী এনক্রিপ্ট করার জন্য কোনো সিস্টেম কীচেইন নেই। Linux-এ gnome-keyring বা KWallet ইনস্টল করুন।',
   'error.noKeychainPassword': 'পাসওয়ার্ড সুরক্ষিত রাখার জন্য কোনো সিস্টেম কীচেইন নেই।',
   'downloadDialog.unknownSource': 'ওয়েব',
-  'settings.bgImages': 'ছবি'
+  'settings.bgImages': 'ছবি',
+  'start.customize': 'কাস্টমাইজ',
+  'start.layoutHint': 'একটি অংশ টেনে কোনো জায়গায় নিন, বা সেটিতে ক্লিক করে তারপর জায়গাটিতে ক্লিক করুন।',
+  'start.layoutReset': 'রিসেট',
+  'start.layoutWidth': 'প্রস্থ {n}/3',
+  'start.blockClock': 'ঘড়ি',
+  'start.blockSearch': 'অনুসন্ধান',
+  'start.blockFavorites': 'প্রিয়'
 } satisfies Locale

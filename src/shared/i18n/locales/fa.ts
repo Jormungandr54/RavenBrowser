@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'دسته‌کلید سیستمی برای رمزنگاری کلید API در دسترس نیست. در Linux، ‏gnome-keyring یا KWallet را نصب کنید.',
   'error.noKeychainPassword': 'دسته‌کلید سیستمی برای محافظت از گذرواژه‌ها در دسترس نیست.',
   'downloadDialog.unknownSource': 'وب',
-  'settings.bgImages': 'تصویرها'
+  'settings.bgImages': 'تصویرها',
+  'start.customize': 'سفارشی‌سازی',
+  'start.layoutHint': 'یک بخش را به جایی بکشید، یا روی آن و سپس روی آن جا کلیک کنید.',
+  'start.layoutReset': 'بازنشانی',
+  'start.layoutWidth': 'عرض {n}/3',
+  'start.blockClock': 'ساعت',
+  'start.blockSearch': 'جستجو',
+  'start.blockFavorites': 'علاقه‌مندی‌ها'
 } satisfies Locale

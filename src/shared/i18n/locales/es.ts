@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'No hay ningún llavero del sistema para cifrar la clave de API. En Linux, instala gnome-keyring o KWallet.',
   'error.noKeychainPassword': 'No hay ningún llavero del sistema para proteger las contraseñas.',
   'downloadDialog.unknownSource': 'la web',
-  'settings.bgImages': 'Imágenes'
+  'settings.bgImages': 'Imágenes',
+  'start.customize': 'Personalizar',
+  'start.layoutHint': 'Arrastra un bloque a un sitio, o haz clic en él y después en el sitio.',
+  'start.layoutReset': 'Restablecer',
+  'start.layoutWidth': 'Anchura {n}/3',
+  'start.blockClock': 'Reloj',
+  'start.blockSearch': 'Búsqueda',
+  'start.blockFavorites': 'Favoritos'
 } satisfies Locale

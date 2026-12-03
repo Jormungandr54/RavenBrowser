@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'API anahtarını şifreleyecek bir sistem anahtarlığı yok. Linux’ta gnome-keyring veya KWallet kur.',
   'error.noKeychainPassword': 'Parolaları koruyacak bir sistem anahtarlığı yok.',
   'downloadDialog.unknownSource': 'web',
-  'settings.bgImages': 'Resimler'
+  'settings.bgImages': 'Resimler',
+  'start.customize': 'Özelleştir',
+  'start.layoutHint': 'Bir bloğu bir yere sürükle ya da bloğa, ardından yere tıkla.',
+  'start.layoutReset': 'Sıfırla',
+  'start.layoutWidth': 'Genişlik {n}/3',
+  'start.blockClock': 'Saat',
+  'start.blockSearch': 'Arama',
+  'start.blockFavorites': 'Sık kullanılanlar'
 } satisfies Locale

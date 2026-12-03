@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'API कुंजी को एन्क्रिप्ट करने के लिए कोई सिस्टम कीचेन उपलब्ध नहीं है। Linux पर gnome-keyring या KWallet इंस्टॉल करें।',
   'error.noKeychainPassword': 'पासवर्ड सुरक्षित रखने के लिए कोई सिस्टम कीचेन उपलब्ध नहीं है।',
   'downloadDialog.unknownSource': 'वेब',
-  'settings.bgImages': 'चित्र'
+  'settings.bgImages': 'चित्र',
+  'start.customize': 'अनुकूलित करें',
+  'start.layoutHint': 'किसी खंड को किसी जगह पर खींचें, या उस पर क्लिक करके फिर जगह पर क्लिक करें।',
+  'start.layoutReset': 'रीसेट करें',
+  'start.layoutWidth': 'चौड़ाई {n}/3',
+  'start.blockClock': 'घड़ी',
+  'start.blockSearch': 'खोज',
+  'start.blockFavorites': 'पसंदीदा'
 } satisfies Locale

@@ -456,5 +456,12 @@ export default {
   'error.noKeychainKey': 'Tidak ada keychain sistem untuk mengenkripsi kunci API. Di Linux, pasang gnome-keyring atau KWallet.',
   'error.noKeychainPassword': 'Tidak ada keychain sistem untuk melindungi kata sandi.',
   'downloadDialog.unknownSource': 'web',
-  'settings.bgImages': 'Gambar'
+  'settings.bgImages': 'Gambar',
+  'start.customize': 'Sesuaikan',
+  'start.layoutHint': 'Seret blok ke suatu tempat, atau klik blok lalu klik tempatnya.',
+  'start.layoutReset': 'Atur ulang',
+  'start.layoutWidth': 'Lebar {n}/3',
+  'start.blockClock': 'Jam',
+  'start.blockSearch': 'Pencarian',
+  'start.blockFavorites': 'Favorit'
 } satisfies Locale

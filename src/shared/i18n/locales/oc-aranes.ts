@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Non i a cap clauèr deth sistèma entà chifrar era clau d’API. En Linux, installa gnome-keyring o KWallet.',
   'error.noKeychainPassword': 'Non i a cap clauèr deth sistèma entà protegir es senhaus.',
   'downloadDialog.unknownSource': 'eth web',
-  'settings.bgImages': 'Imatges'
+  'settings.bgImages': 'Imatges',
+  'start.customize': 'Personalizar',
+  'start.layoutHint': 'Arrossega un blòc a un lòc, o hè-i clic e dempús clica eth lòc.',
+  'start.layoutReset': 'Restablir',
+  'start.layoutWidth': 'Amplada {n}/3',
+  'start.blockClock': 'Relòtge',
+  'start.blockSearch': 'Recèrca',
+  'start.blockFavorites': 'Favorits'
 } satisfies Locale

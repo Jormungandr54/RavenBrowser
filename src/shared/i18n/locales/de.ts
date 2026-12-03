@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Kein System-Schlüsselbund zum Verschlüsseln des API-Schlüssels verfügbar. Installiere unter Linux gnome-keyring oder KWallet.',
   'error.noKeychainPassword': 'Kein System-Schlüsselbund zum Schützen von Passwörtern verfügbar.',
   'downloadDialog.unknownSource': 'dem Web',
-  'settings.bgImages': 'Bilder'
+  'settings.bgImages': 'Bilder',
+  'start.customize': 'Anpassen',
+  'start.layoutHint': 'Ziehe einen Block an eine Stelle, oder klicke ihn an und dann die Stelle.',
+  'start.layoutReset': 'Zurücksetzen',
+  'start.layoutWidth': 'Breite {n}/3',
+  'start.blockClock': 'Uhr',
+  'start.blockSearch': 'Suche',
+  'start.blockFavorites': 'Favoriten'
 } satisfies Locale

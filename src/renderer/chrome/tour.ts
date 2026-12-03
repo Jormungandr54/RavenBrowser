@@ -6,7 +6,7 @@ import ca from '@shared/i18n/locales/ca'
 import { lang, systemLang, t } from '../i18n'
 import { icon } from '../icons'
 import { $, app, el, raven, sessionSet } from './dom'
-import { closeHub, openHub } from './panels'
+import { closeHub, openHub, showSettingsGroup } from './panels'
 
 interface Step {
   key: string
@@ -26,7 +26,10 @@ const STEPS: Step[] = [
   { key: 'settings', target: () => $('settings-btn'), before: () => closeHub() },
   {
     key: 'language',
-    before: () => openHub('settings'),
+    before: () => {
+      openHub('settings')
+      showSettingsGroup('appearance')
+    },
     target: () => $('s-language').closest('label')
   },
   { key: 'menu', target: () => $('menu'), before: () => closeHub() },

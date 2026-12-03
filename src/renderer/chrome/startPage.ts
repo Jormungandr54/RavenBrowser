@@ -3,6 +3,7 @@ import { SEARCH_ENGINES, type Task } from '@shared/types'
 import { locale as lang, t } from '../i18n'
 import { icon } from '../icons'
 import { $, app, el, hostname, openUrl, raven } from './dom'
+import { applyLayout } from './layout'
 import { openHub } from './panels'
 
 function tick(): void {
@@ -49,6 +50,7 @@ export function renderStart(): void {
   renderTasks()
   if (document.activeElement !== $('notes')) $<HTMLTextAreaElement>('notes').value = app.settings?.workspace.notes ?? ''
   void renderRecent()
+  applyLayout()
 }
 
 $('newtab-search').addEventListener('submit', (e) => {

@@ -463,5 +463,12 @@ export default {
   'error.noKeychainKey': 'Hakuna hifadhi ya funguo ya mfumo ya kusimba ufunguo wa API. Kwenye Linux, sakinisha gnome-keyring au KWallet.',
   'error.noKeychainPassword': 'Hakuna hifadhi ya funguo ya mfumo ya kulinda manenosiri.',
   'downloadDialog.unknownSource': 'wavuti',
-  'settings.bgImages': 'Picha'
+  'settings.bgImages': 'Picha',
+  'start.customize': 'Binafsisha',
+  'start.layoutHint': 'Buruta sehemu hadi mahali, au ibofye kisha ubofye mahali hapo.',
+  'start.layoutReset': 'Weka upya',
+  'start.layoutWidth': 'Upana {n}/3',
+  'start.blockClock': 'Saa',
+  'start.blockSearch': 'Utafutaji',
+  'start.blockFavorites': 'Vipendwa'
 } satisfies Locale

@@ -483,5 +483,12 @@ export default {
   'error.noKeychainKey': 'لا تتوفر سلسلة مفاتيح في النظام لتشفير مفتاح API. على Linux، ثبّت gnome-keyring أو KWallet.',
   'error.noKeychainPassword': 'لا تتوفر سلسلة مفاتيح في النظام لحماية كلمات المرور.',
   'downloadDialog.unknownSource': 'الويب',
-  'settings.bgImages': 'الصور'
+  'settings.bgImages': 'الصور',
+  'start.customize': 'تخصيص',
+  'start.layoutHint': 'اسحب قسمًا إلى مكان، أو انقر عليه ثم انقر على المكان.',
+  'start.layoutReset': 'إعادة تعيين',
+  'start.layoutWidth': 'العرض {n}/3',
+  'start.blockClock': 'الساعة',
+  'start.blockSearch': 'البحث',
+  'start.blockFavorites': 'المفضلة'
 } satisfies Locale
