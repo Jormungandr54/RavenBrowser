@@ -401,3 +401,6 @@ body.dragging #tabstrip, body.dragging #tabstrip * { -webkit-app-region: no-drag
 .hub-sub[hidden] { display: none; }
 .hub-nav .hub-sub button { padding: 6px 10px; font-size: 12.5px; }
 .settings-group h2 { margin-top: 16px; }
+
+/* The author credit under the start page. */
+#start-credit { margin: -40px 0 16px; text-align: center; font-size: 12px; }
