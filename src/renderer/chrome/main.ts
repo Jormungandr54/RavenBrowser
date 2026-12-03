@@ -182,18 +182,35 @@ raven.tabs.onState((s) => {
 // dropped on the start page, it opens there. Only web addresses are accepted.
 
 function droppedUrl(e: DragEvent): string | undefined {
-  const list = e.dataTransfer?.getData('text/uri-list') ?? ''
-  const text = list.split(/\r?\n/).find((l) => l && !l.startsWith('#')) || e.dataTransfer?.getData('text/plain')?.trim() || ''
+  const data = e.dataTransfer
+  if (!data) return undefined
+  const list = data.getData('text/uri-list')
+  // Some pages only give the image as HTML: take the address from its src.
+  const fromHtml = /<img[^>]+src=["']([^"']+)["']/i.exec(data.getData('text/html'))?.[1]
+  const text = list.split(/\r?\n/).find((l) => l && !l.startsWith('#')) || fromHtml || data.getData('text/plain').trim()
   return /^https?:\/\/\S+$/i.test(text) ? text : undefined
 }
+const draggable = (e: DragEvent): boolean =>
+  ['text/uri-list', 'text/plain', 'text/html'].some((t) => e.dataTransfer?.types.includes(t))
+
+// The tab strip is the window's grab area (app-region: drag), and Windows doesn't deliver drops
+// there. While something is being dragged over Raven's toolbar it stops being one ('dragging').
+let dragTimer: ReturnType<typeof setTimeout> | undefined
+const endDrag = (): void => document.body.classList.remove('dragging')
+document.addEventListener('dragenter', (e) => {
+  if (draggable(e)) document.body.classList.add('dragging')
+})
 document.addEventListener('dragover', (e) => {
-  const types = e.dataTransfer?.types ?? []
-  if (!types.includes('text/uri-list') && !types.includes('text/plain')) return
+  if (!draggable(e)) return
+  document.body.classList.add('dragging')
+  // No dragend arrives here when the drag started in a page: end it once the pointer is gone.
+  clearTimeout(dragTimer)
+  dragTimer = setTimeout(endDrag, 400)
   if ((e.target as HTMLElement).closest('input, textarea')) return
   e.preventDefault()
-  if (e.dataTransfer) e.dataTransfer.dropEffect = 'link'
 })
 document.addEventListener('drop', (e) => {
+  endDrag()
   if ((e.target as HTMLElement).closest('input, textarea')) return
   const url = droppedUrl(e)
   if (!url) return

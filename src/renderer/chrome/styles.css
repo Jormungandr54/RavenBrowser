@@ -362,3 +362,6 @@ table.dest .example { color: var(--muted); font: 11px ui-monospace, Consolas, mo
 #newtab[data-bg='ocean'] { --bg-preset: linear-gradient(180deg, #0f2027 0%, #2c5364 55%, #4ca1af 100%); }
 #newtab[data-bg='forest'] { --bg-preset: linear-gradient(150deg, #134e5e 0%, #3a7d44 55%, #a8c66c 100%); }
 #newtab[data-bg='night'] { --bg-preset: radial-gradient(ellipse at top, #3a2c6b 0%, #14112b 60%, #07060f 100%); }
+/* While a link or image is dragged over the toolbar, the tab strip accepts the drop instead of
+   being the window's grab area (main.ts). */
+body.dragging #tabstrip, body.dragging #tabstrip * { -webkit-app-region: no-drag; }
