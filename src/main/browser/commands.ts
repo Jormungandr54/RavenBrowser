@@ -229,6 +229,8 @@ export function attachContextMenu(wc: WebContents, ctx: Ctx): void {
     if (params.mediaType === 'image' && params.srcURL) {
       items.push(
         { label: t('context.openImageInNewTab'), click: () => ctx.tabs.create(params.srcURL, { background: true }) },
+        // Goes through the normal downloads (also data: images, like Google's thumbnails).
+        { label: t('context.saveImage'), click: () => wc.downloadURL(params.srcURL) },
         { label: t('context.copyImage'), click: () => wc.copyImageAt(params.x, params.y) },
         { label: t('context.copyImageAddress'), click: () => clipboard.writeText(params.srcURL) }
       )

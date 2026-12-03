@@ -474,5 +474,6 @@ export default {
   'settings.about': 'Acerca de',
   'settings.madeBy': 'Hecho por {name}',
   'news.startPage': 'Organiza la página de inicio con «Personalizar» y encuentra la configuración antes con el nuevo submenú.',
-  'news.safer': 'Más seguro: el asistente pregunta antes de los clics delicados en todos los idiomas, y se rechaza el aviso de cookies de Google.'
+  'news.safer': 'Más seguro: el asistente pregunta antes de los clics delicados en todos los idiomas, y se rechaza el aviso de cookies de Google.',
+  'context.saveImage': 'Guardar imagen como…'
 } satisfies Locale

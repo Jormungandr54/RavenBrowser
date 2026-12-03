@@ -467,5 +467,6 @@ export default {
   'settings.about': 'Tentang',
   'settings.madeBy': 'Dibuat oleh {name}',
   'news.startPage': 'Atur halaman awal dengan “Sesuaikan”, dan temukan pengaturan lebih cepat lewat submenu baru.',
-  'news.safer': 'Lebih aman: asisten bertanya sebelum klik berisiko dalam semua bahasa, dan spanduk cookie Google ditolak.'
+  'news.safer': 'Lebih aman: asisten bertanya sebelum klik berisiko dalam semua bahasa, dan spanduk cookie Google ditolak.',
+  'context.saveImage': 'Simpan gambar sebagai…'
 } satisfies Locale

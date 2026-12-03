@@ -474,5 +474,6 @@ export default {
   'settings.about': 'Über',
   'settings.madeBy': 'Entwickelt von {name}',
   'news.startPage': 'Ordne die Startseite mit „Anpassen“ an und finde Einstellungen schneller über das neue Untermenü.',
-  'news.safer': 'Sicherer: Der Assistent fragt in jeder Sprache vor riskanten Klicks, und Googles Cookie-Banner wird abgelehnt.'
+  'news.safer': 'Sicherer: Der Assistent fragt in jeder Sprache vor riskanten Klicks, und Googles Cookie-Banner wird abgelehnt.',
+  'context.saveImage': 'Bild speichern unter…'
 } satisfies Locale

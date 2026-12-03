@@ -474,5 +474,6 @@ export default {
   'settings.about': 'Honi buruz',
   'settings.madeBy': 'Egilea: {name}',
   'news.startPage': 'Antolatu hasierako orria «Pertsonalizatu» erabiliz, eta aurkitu ezarpenak azkarrago azpimenu berriarekin.',
-  'news.safer': 'Seguruago: laguntzaileak hizkuntza guztietan galdetzen du klik arriskutsuak egin aurretik, eta Google-ren cookie-oharra baztertzen da.'
+  'news.safer': 'Seguruago: laguntzaileak hizkuntza guztietan galdetzen du klik arriskutsuak egin aurretik, eta Google-ren cookie-oharra baztertzen da.',
+  'context.saveImage': 'Gorde irudia honela…'
 } satisfies Locale
