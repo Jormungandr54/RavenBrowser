@@ -19,7 +19,7 @@ Raven is made to fight back against the mega-corporations that run the web: a br
 | **Windows** 10/11 (64-bit) | [RavenBrowser-Setup-x64.exe](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-Setup-x64.exe) |
 | **Linux** (any distribution) | [RavenBrowser-linux-x86_64.AppImage](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-x86_64.AppImage) |
 | **Linux** (Debian, Ubuntu) | [RavenBrowser-linux-amd64.deb](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-linux-amd64.deb) |
-| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) (the Mac app in 1.0.2 may not open; fixed in the next version) |
+| **macOS** (Apple Silicon) | [RavenBrowser-mac-arm64.dmg](https://github.com/Jormungandr54/RavenBrowser/releases/latest/download/RavenBrowser-mac-arm64.dmg) |
 
 Older versions and release notes are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases). Only download Raven from there.
 

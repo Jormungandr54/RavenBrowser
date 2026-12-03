@@ -2,7 +2,7 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
-## Next version (in progress)
+## 1.1.0 (December 3, 2026)
 
 - **Raven speaks your language.** 27 languages: English, Spanish (Spain and Latin America), Catalan, Basque, Aranese, French, Chinese, Hindi, Arabic, Portuguese (Brazil), Bengali, Russian, Japanese, German, Indonesian, Korean, Italian, Turkish, Urdu, Vietnamese, Polish, Dutch, Persian, Ukrainian, Thai and Swahili. Raven uses your computer's language, or you can pick one in **Settings → Appearance → Language**. Arabic, Urdu and Persian are shown right to left.
 - **The assistant's replies are in the right order.** When Raven used the browser (reading a page, clicking), the text written before and after each action got mixed into one bubble. Each step now appears in order, and the last line no longer hides at the bottom of a full chat.
