@@ -35,6 +35,7 @@ src/
     ipc.ts                messages from Raven's UI to the main process
     assistant.ts          the transparent overlay the assistant lives in
     updater.ts            automatic updates from GitHub Releases
+    background.ts         the start page's own background picture
     browser/
       tabs.ts             tabs (one WebContentsView each), session restore
       tabSleep.ts         unloading idle tabs and bringing them back
@@ -50,7 +51,8 @@ src/
       userAgent.ts        a clean user agent (needed for Google sign-in)
     passwords/            saved logins, encrypted with the OS keychain; auth.ts asks for Windows Hello / Touch ID before revealing one
     extensions/           Chrome extensions (install, load, chrome.* APIs); crx.ts checks signatures, permissions.ts words the install prompt
-    ai/                   AI providers and the tools the assistant uses in the browser; untrusted.ts handles page text
+    ai/                   AI providers and the tools the assistant uses in the browser; untrusted.ts handles page text,
+                          riskyWords.ts lists the button words that make the assistant ask first
     settings/store.ts     settings file and encrypted API keys
     settings/sanitize.ts  checks every setting value before it is saved or loaded
     i18n.ts               the language in use, t() for main-process texts, and the texts sent to the UI
@@ -61,7 +63,8 @@ src/
     passwords.ts          fill saved logins, offer to save new ones
     consent/              cookie-banner rules and the rejection engine
   renderer/
-    chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, intro.ts, dom.ts (helpers)
+    chrome/               main.ts (toolbar, bars), startPage.ts, panels.ts, settings.ts, intro.ts, dom.ts (helpers),
+                          tour.ts (first-run tour), news.ts ("What's new" bar)
     logo.svg              the logo: favicon, new tab icon and the start-up intro
     icons.ts              the UI's icons (a few Lucide icons copied in, ISC license)
     fonts/                title fonts: Space Grotesk (headings) and Source Serif 4 (clock, intro tagline), OFL, declared in theme.css
@@ -70,6 +73,7 @@ src/
   shared/i18n/
     en.ts                 every text, in English (the master list)
     index.ts              the language list, how one is picked, plural forms
+  shared/whatsNew.ts      what the "What's new" bar says for each version
     locales/              one file per language
 build/icon.png, icon.ico  app icons (rendered from logo.svg: 1024 px PNG; ICO with 16–256 px for Windows)
 test/app.test.cjs         end-to-end tests

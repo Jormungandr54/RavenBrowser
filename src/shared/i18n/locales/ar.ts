@@ -478,5 +478,10 @@ export default {
   'settings.bgImage': 'صورتك الخاصة',
   'settings.bgChoose': 'اختيار صورة…',
   'settings.bgPickTitle': 'اختر صورة للخلفية',
-  'settings.bgHint': 'الخلفيات المضمّنة مجرد ألوان. تُصغَّر الصورة عند اختيارها ولا تُحمَّل إلا أثناء فتح صفحة البداية.'
+  'settings.bgHint': 'الخلفيات المضمّنة مجرد ألوان. تُصغَّر الصورة عند اختيارها ولا تُحمَّل إلا أثناء فتح صفحة البداية.',
+  'ai.stepLimit': 'توقفت بعد {count} خطوة. أخبرني إن كان عليّ المتابعة.',
+  'error.noKeychainKey': 'لا تتوفر سلسلة مفاتيح في النظام لتشفير مفتاح API. على Linux، ثبّت gnome-keyring أو KWallet.',
+  'error.noKeychainPassword': 'لا تتوفر سلسلة مفاتيح في النظام لحماية كلمات المرور.',
+  'downloadDialog.unknownSource': 'الويب',
+  'settings.bgImages': 'الصور'
 } satisfies Locale

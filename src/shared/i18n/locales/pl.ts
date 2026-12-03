@@ -472,5 +472,10 @@ export default {
   'settings.bgImage': 'Własny obraz',
   'settings.bgChoose': 'Wybierz obraz…',
   'settings.bgPickTitle': 'Wybierz obraz tła',
-  'settings.bgHint': 'Wbudowane tła to tylko kolory. Obraz jest zmniejszany przy wyborze i wczytywany tylko wtedy, gdy strona startowa jest otwarta.'
+  'settings.bgHint': 'Wbudowane tła to tylko kolory. Obraz jest zmniejszany przy wyborze i wczytywany tylko wtedy, gdy strona startowa jest otwarta.',
+  'ai.stepLimit': 'Zatrzymałem się po {count} krokach. Powiedz, czy mam kontynuować.',
+  'error.noKeychainKey': 'Brak systemowego pęku kluczy do zaszyfrowania klucza API. W Linuksie zainstaluj gnome-keyring lub KWallet.',
+  'error.noKeychainPassword': 'Brak systemowego pęku kluczy do ochrony haseł.',
+  'downloadDialog.unknownSource': 'sieci',
+  'settings.bgImages': 'Obrazy'
 } satisfies Locale

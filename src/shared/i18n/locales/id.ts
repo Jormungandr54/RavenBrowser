@@ -451,5 +451,10 @@ export default {
   'settings.bgImage': 'Gambarmu sendiri',
   'settings.bgChoose': 'Pilih gambar…',
   'settings.bgPickTitle': 'Pilih gambar latar',
-  'settings.bgHint': 'Latar bawaan hanya berupa warna. Gambar diperkecil saat dipilih dan hanya dimuat selama halaman awal terbuka.'
+  'settings.bgHint': 'Latar bawaan hanya berupa warna. Gambar diperkecil saat dipilih dan hanya dimuat selama halaman awal terbuka.',
+  'ai.stepLimit': 'Saya berhenti setelah {count} langkah. Beri tahu saya jika harus melanjutkan.',
+  'error.noKeychainKey': 'Tidak ada keychain sistem untuk mengenkripsi kunci API. Di Linux, pasang gnome-keyring atau KWallet.',
+  'error.noKeychainPassword': 'Tidak ada keychain sistem untuk melindungi kata sandi.',
+  'downloadDialog.unknownSource': 'web',
+  'settings.bgImages': 'Gambar'
 } satisfies Locale

@@ -10,6 +10,8 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 - **Drag a link or an image onto the tab strip** to open it in a new tab.
 - The tour's first card speaks English and Catalan side by side and lets you choose the language before anything else.
 - Fixed: the address bar kept the old text after switching tabs, and Settings stayed open when you opened a new tab.
+- **Safer assistant:** it now asks before clicking "buy", "send" or "delete" buttons in all of Raven's languages, not only English, Spanish and Catalan.
+- Fixed: some assistant and error messages appeared in English in other languages.
 - **What's new after an update.** The first time a new version opens, a short note under the toolbar says what changed. It shows once per version; turn it off in **Settings → Appearance**.
 
 ## 1.1.0 (December 3, 2026)

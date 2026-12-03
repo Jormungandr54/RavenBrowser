@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'تصویر خودتان',
   'settings.bgChoose': 'انتخاب تصویر…',
   'settings.bgPickTitle': 'یک تصویر پس‌زمینه انتخاب کنید',
-  'settings.bgHint': 'پس‌زمینه‌های آماده فقط رنگ‌اند. تصویر هنگام انتخاب کوچک می‌شود و فقط وقتی صفحهٔ آغاز باز است بارگذاری می‌شود.'
+  'settings.bgHint': 'پس‌زمینه‌های آماده فقط رنگ‌اند. تصویر هنگام انتخاب کوچک می‌شود و فقط وقتی صفحهٔ آغاز باز است بارگذاری می‌شود.',
+  'ai.stepLimit': 'پس از {count} مرحله متوقف شدم. بگویید ادامه بدهم یا نه.',
+  'error.noKeychainKey': 'دسته‌کلید سیستمی برای رمزنگاری کلید API در دسترس نیست. در Linux، ‏gnome-keyring یا KWallet را نصب کنید.',
+  'error.noKeychainPassword': 'دسته‌کلید سیستمی برای محافظت از گذرواژه‌ها در دسترس نیست.',
+  'downloadDialog.unknownSource': 'وب',
+  'settings.bgImages': 'تصویرها'
 } satisfies Locale

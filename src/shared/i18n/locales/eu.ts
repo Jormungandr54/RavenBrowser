@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'Zure irudia',
   'settings.bgChoose': 'Aukeratu irudia…',
   'settings.bgPickTitle': 'Aukeratu atzealdeko irudi bat',
-  'settings.bgHint': 'Barneko atzealdeak koloreak besterik ez dira. Irudia txikitu egiten da aukeratzean, eta hasierako orria irekita dagoenean bakarrik kargatzen da.'
+  'settings.bgHint': 'Barneko atzealdeak koloreak besterik ez dira. Irudia txikitu egiten da aukeratzean, eta hasierako orria irekita dagoenean bakarrik kargatzen da.',
+  'ai.stepLimit': '{count} urratsen ondoren gelditu naiz. Esan jarraitu behar dudan.',
+  'error.noKeychainKey': 'Ez dago sistemako gako-sortarik API gakoa zifratzeko. Linuxen, instalatu gnome-keyring edo KWallet.',
+  'error.noKeychainPassword': 'Ez dago sistemako gako-sortarik pasahitzak babesteko.',
+  'downloadDialog.unknownSource': 'weba',
+  'settings.bgImages': 'Irudiak'
 } satisfies Locale

@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'Eth tòn imatge',
   'settings.bgChoose': 'Chausir imatge…',
   'settings.bgPickTitle': 'Chausís un imatge de hons',
-  'settings.bgHint': 'Es honsi includidi son solament colors. Er imatge se redusís en chausir-lo e solament se carga mentre era pagina d’inici ei daubèrta.'
+  'settings.bgHint': 'Es honsi includidi son solament colors. Er imatge se redusís en chausir-lo e solament se carga mentre era pagina d’inici ei daubèrta.',
+  'ai.stepLimit': 'M’è arturat dempús de {count} passi. Ditz-me se è de contunhar.',
+  'error.noKeychainKey': 'Non i a cap clauèr deth sistèma entà chifrar era clau d’API. En Linux, installa gnome-keyring o KWallet.',
+  'error.noKeychainPassword': 'Non i a cap clauèr deth sistèma entà protegir es senhaus.',
+  'downloadDialog.unknownSource': 'eth web',
+  'settings.bgImages': 'Imatges'
 } satisfies Locale

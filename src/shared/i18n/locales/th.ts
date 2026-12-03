@@ -451,5 +451,10 @@ export default {
   'settings.bgImage': 'รูปภาพของคุณเอง',
   'settings.bgChoose': 'เลือกรูปภาพ…',
   'settings.bgPickTitle': 'เลือกรูปภาพพื้นหลัง',
-  'settings.bgHint': 'พื้นหลังสำเร็จรูปเป็นเพียงสี รูปภาพจะถูกย่อขนาดเมื่อเลือก และโหลดเฉพาะตอนที่หน้าเริ่มต้นเปิดอยู่'
+  'settings.bgHint': 'พื้นหลังสำเร็จรูปเป็นเพียงสี รูปภาพจะถูกย่อขนาดเมื่อเลือก และโหลดเฉพาะตอนที่หน้าเริ่มต้นเปิดอยู่',
+  'ai.stepLimit': 'ฉันหยุดหลังจากทำไป {count} ขั้นตอน บอกได้ถ้าต้องการให้ทำต่อ',
+  'error.noKeychainKey': 'ไม่มีพวงกุญแจของระบบสำหรับเข้ารหัสคีย์ API บน Linux ให้ติดตั้ง gnome-keyring หรือ KWallet',
+  'error.noKeychainPassword': 'ไม่มีพวงกุญแจของระบบสำหรับปกป้องรหัสผ่าน',
+  'downloadDialog.unknownSource': 'เว็บ',
+  'settings.bgImages': 'รูปภาพ'
 } satisfies Locale

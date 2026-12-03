@@ -139,7 +139,7 @@ export class ClaudeProvider implements AIProvider {
       req.onDelta('\n')
     }
 
-    req.onDelta(`\n\n_(I stopped after ${MAX_STEPS} steps. Tell me if I should keep going.)_`)
+    req.onDelta(`\n\n_(${t('ai.stepLimit', { count: MAX_STEPS })})_`)
     return { usage }
   }
 }

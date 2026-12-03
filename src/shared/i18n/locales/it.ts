@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'La tua immagine',
   'settings.bgChoose': 'Scegli immagine…',
   'settings.bgPickTitle': 'Scegli un’immagine di sfondo',
-  'settings.bgHint': 'Gli sfondi inclusi sono solo colori. L’immagine viene ridotta quando la scegli e caricata solo mentre la pagina iniziale è aperta.'
+  'settings.bgHint': 'Gli sfondi inclusi sono solo colori. L’immagine viene ridotta quando la scegli e caricata solo mentre la pagina iniziale è aperta.',
+  'ai.stepLimit': 'Mi sono fermato dopo {count} passaggi. Dimmi se devo continuare.',
+  'error.noKeychainKey': 'Non è disponibile un portachiavi di sistema per cifrare la chiave API. Su Linux, installa gnome-keyring o KWallet.',
+  'error.noKeychainPassword': 'Non è disponibile un portachiavi di sistema per proteggere le password.',
+  'downloadDialog.unknownSource': 'il web',
+  'settings.bgImages': 'Immagini'
 } satisfies Locale

@@ -16,7 +16,7 @@ export async function pickBackground(win: BrowserWindow): Promise<boolean> {
   const pick = await dialog.showOpenDialog(win, {
     title: t('settings.bgPickTitle'),
     properties: ['openFile'],
-    filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] }]
+    filters: [{ name: t('settings.bgImages'), extensions: ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'] }]
   })
   const source = pick.filePaths[0]
   if (pick.canceled || !source || statSync(source).size > MAX_SOURCE_BYTES) return false

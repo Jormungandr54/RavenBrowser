@@ -451,5 +451,10 @@ export default {
   'settings.bgImage': 'Ảnh của bạn',
   'settings.bgChoose': 'Chọn ảnh…',
   'settings.bgPickTitle': 'Chọn ảnh nền',
-  'settings.bgHint': 'Hình nền có sẵn chỉ là màu. Ảnh được thu nhỏ khi bạn chọn và chỉ được tải khi trang bắt đầu đang mở.'
+  'settings.bgHint': 'Hình nền có sẵn chỉ là màu. Ảnh được thu nhỏ khi bạn chọn và chỉ được tải khi trang bắt đầu đang mở.',
+  'ai.stepLimit': 'Tôi đã dừng sau {count} bước. Hãy cho tôi biết nếu cần tiếp tục.',
+  'error.noKeychainKey': 'Không có chuỗi khóa hệ thống để mã hóa khóa API. Trên Linux, hãy cài gnome-keyring hoặc KWallet.',
+  'error.noKeychainPassword': 'Không có chuỗi khóa hệ thống để bảo vệ mật khẩu.',
+  'downloadDialog.unknownSource': 'web',
+  'settings.bgImages': 'Hình ảnh'
 } satisfies Locale

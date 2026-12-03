@@ -451,5 +451,10 @@ export default {
   'settings.bgImage': '自分の画像',
   'settings.bgChoose': '画像を選ぶ…',
   'settings.bgPickTitle': '背景画像を選択',
-  'settings.bgHint': '組み込みの背景は色だけです。画像は選んだときに縮小され、スタートページを開いているあいだだけ読み込まれます。'
+  'settings.bgHint': '組み込みの背景は色だけです。画像は選んだときに縮小され、スタートページを開いているあいだだけ読み込まれます。',
+  'ai.stepLimit': '{count}ステップで一旦停止しました。続ける場合は教えてください。',
+  'error.noKeychainKey': 'APIキーを暗号化するシステムのキーチェーンがありません。Linuxではgnome-keyringまたはKWalletをインストールしてください。',
+  'error.noKeychainPassword': 'パスワードを保護するシステムのキーチェーンがありません。',
+  'downloadDialog.unknownSource': 'ウェブ',
+  'settings.bgImages': '画像'
 } satisfies Locale

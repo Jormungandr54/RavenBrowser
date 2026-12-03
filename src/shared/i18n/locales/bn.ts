@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'আপনার নিজের ছবি',
   'settings.bgChoose': 'ছবি বেছে নিন…',
   'settings.bgPickTitle': 'একটি পটভূমির ছবি বেছে নিন',
-  'settings.bgHint': 'অন্তর্ভুক্ত পটভূমিগুলো শুধু রং। ছবিটি বাছার সময় ছোট করা হয় এবং শুধু শুরুর পাতা খোলা থাকলে লোড হয়।'
+  'settings.bgHint': 'অন্তর্ভুক্ত পটভূমিগুলো শুধু রং। ছবিটি বাছার সময় ছোট করা হয় এবং শুধু শুরুর পাতা খোলা থাকলে লোড হয়।',
+  'ai.stepLimit': '{count}টি ধাপের পরে আমি থেমেছি। চালিয়ে যাব কি না বলুন।',
+  'error.noKeychainKey': 'API কী এনক্রিপ্ট করার জন্য কোনো সিস্টেম কীচেইন নেই। Linux-এ gnome-keyring বা KWallet ইনস্টল করুন।',
+  'error.noKeychainPassword': 'পাসওয়ার্ড সুরক্ষিত রাখার জন্য কোনো সিস্টেম কীচেইন নেই।',
+  'downloadDialog.unknownSource': 'ওয়েব',
+  'settings.bgImages': 'ছবি'
 } satisfies Locale

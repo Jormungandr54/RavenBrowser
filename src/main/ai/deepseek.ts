@@ -109,8 +109,8 @@ export class DeepSeekProvider implements AIProvider {
         this.messages.push({ role: 'assistant', content: result.content || '…' })
         req.onDelta(
           result.finish === 'length'
-            ? '\n\n_(I ran out of space for this reply. Choose a longer reply length in Settings.)_'
-            : "\n\n_I can't help with that one._"
+            ? `\n\n_(${t('ai.outOfSpace')})_`
+            : `\n\n_${t('ai.refusal')}_`
         )
         return { usage }
       }
@@ -146,7 +146,7 @@ export class DeepSeekProvider implements AIProvider {
       req.onDelta('\n')
     }
 
-    req.onDelta(`\n\n_(I stopped after ${MAX_STEPS} steps. Tell me if I should keep going.)_`)
+    req.onDelta(`\n\n_(${t('ai.stepLimit', { count: MAX_STEPS })})_`)
     return { usage }
   }
 

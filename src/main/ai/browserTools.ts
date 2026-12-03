@@ -2,6 +2,7 @@ import type { WebContents, WebFrameMain } from 'electron'
 import { getDomain } from 'tldts-experimental'
 import type { ConfirmQuery } from '@shared/types'
 import { toUrl, type TabManager } from '../browser/tabs'
+import { RISKY_PATTERN } from './riskyWords'
 import { oneLine, VISIBLE_TEXT_JS, WORLD, wrapUntrusted } from './untrusted'
 
 /**
@@ -297,14 +298,6 @@ const locate = (ref: number, prepare: string, mustBeOnTop = false): string => `(
 })()`
 
 /**
- * Words on a button or link that suggest it can't be undone (buying, sending,
- * posting, deleting...). Page text is untrusted, so this is only a hint that
- * adds a question for the user; it never lets anything through on its own.
- */
-const RISKY_WORDS =
-  /\b(buy|purchase|pay|checkout|place order|order now|confirm|send|post|publish|delete|remove|submit|transfer|subscribe|sign up|donate|book|reserve|comprar|pagar|pago|pedido|confirmar|enviar|publicar|eliminar|borrar|suscribir|donar|reservar|transferir|finalitzar|esborrar|pagament)\b/i
-
-/**
  * Looks at the element behind a ref, before acting on it, and says whether the
  * user must approve the action. mode: 'click', 'type' (typing only) or 'submit'
  * (typing then Enter). Search boxes (role=search / type=search) are not risky.
@@ -323,7 +316,7 @@ const inspect = (ref: number, mode: 'click' | 'type' | 'submit'): string => `(()
   else if (${JSON.stringify(mode)} === 'submit' && field) { if (form && !search) kind = 'submit'; }
   else if (${JSON.stringify(mode)} === 'click' && !field) {
     if (isSubmit && !search) kind = 'submit';
-    else if (new RegExp(${JSON.stringify(RISKY_WORDS.source)}, 'i').test(text)) kind = 'click';
+    else if (new RegExp(${JSON.stringify(RISKY_PATTERN)}, 'iu').test(text)) kind = 'click';
   }
   return { kind, text, site: location.hostname };
 })()`

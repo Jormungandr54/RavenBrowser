@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'Sua própria imagem',
   'settings.bgChoose': 'Escolher imagem…',
   'settings.bgPickTitle': 'Escolha uma imagem de fundo',
-  'settings.bgHint': 'Os fundos incluídos são só cores. A imagem é reduzida quando você a escolhe e só é carregada enquanto a página inicial está aberta.'
+  'settings.bgHint': 'Os fundos incluídos são só cores. A imagem é reduzida quando você a escolhe e só é carregada enquanto a página inicial está aberta.',
+  'ai.stepLimit': 'Parei depois de {count} passos. Diga se devo continuar.',
+  'error.noKeychainKey': 'Não há um chaveiro do sistema para criptografar a chave de API. No Linux, instale o gnome-keyring ou o KWallet.',
+  'error.noKeychainPassword': 'Não há um chaveiro do sistema para proteger as senhas.',
+  'downloadDialog.unknownSource': 'a web',
+  'settings.bgImages': 'Imagens'
 } satisfies Locale

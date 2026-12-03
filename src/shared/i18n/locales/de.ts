@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'Eigenes Bild',
   'settings.bgChoose': 'Bild auswählen…',
   'settings.bgPickTitle': 'Hintergrundbild auswählen',
-  'settings.bgHint': 'Die eingebauten Hintergründe sind nur Farben. Ein Bild wird beim Auswählen verkleinert und nur geladen, solange die Startseite offen ist.'
+  'settings.bgHint': 'Die eingebauten Hintergründe sind nur Farben. Ein Bild wird beim Auswählen verkleinert und nur geladen, solange die Startseite offen ist.',
+  'ai.stepLimit': 'Ich habe nach {count} Schritten angehalten. Sag mir, ob ich weitermachen soll.',
+  'error.noKeychainKey': 'Kein System-Schlüsselbund zum Verschlüsseln des API-Schlüssels verfügbar. Installiere unter Linux gnome-keyring oder KWallet.',
+  'error.noKeychainPassword': 'Kein System-Schlüsselbund zum Schützen von Passwörtern verfügbar.',
+  'downloadDialog.unknownSource': 'dem Web',
+  'settings.bgImages': 'Bilder'
 } satisfies Locale

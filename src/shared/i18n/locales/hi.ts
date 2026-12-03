@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'आपकी अपनी तस्वीर',
   'settings.bgChoose': 'तस्वीर चुनें…',
   'settings.bgPickTitle': 'बैकग्राउंड तस्वीर चुनें',
-  'settings.bgHint': 'अंतर्निहित बैकग्राउंड सिर्फ़ रंग हैं। तस्वीर चुनते समय छोटी कर दी जाती है और सिर्फ़ तभी लोड होती है जब शुरुआती पेज खुला हो।'
+  'settings.bgHint': 'अंतर्निहित बैकग्राउंड सिर्फ़ रंग हैं। तस्वीर चुनते समय छोटी कर दी जाती है और सिर्फ़ तभी लोड होती है जब शुरुआती पेज खुला हो।',
+  'ai.stepLimit': 'मैं {count} चरणों के बाद रुक गया हूँ। बताइए कि आगे जारी रखूँ या नहीं।',
+  'error.noKeychainKey': 'API कुंजी को एन्क्रिप्ट करने के लिए कोई सिस्टम कीचेन उपलब्ध नहीं है। Linux पर gnome-keyring या KWallet इंस्टॉल करें।',
+  'error.noKeychainPassword': 'पासवर्ड सुरक्षित रखने के लिए कोई सिस्टम कीचेन उपलब्ध नहीं है।',
+  'downloadDialog.unknownSource': 'वेब',
+  'settings.bgImages': 'चित्र'
 } satisfies Locale

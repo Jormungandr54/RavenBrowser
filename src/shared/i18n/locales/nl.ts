@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'Eigen afbeelding',
   'settings.bgChoose': 'Afbeelding kiezen…',
   'settings.bgPickTitle': 'Kies een achtergrondafbeelding',
-  'settings.bgHint': 'De ingebouwde achtergronden zijn alleen kleuren. Een afbeelding wordt verkleind als je hem kiest en alleen geladen terwijl de startpagina open is.'
+  'settings.bgHint': 'De ingebouwde achtergronden zijn alleen kleuren. Een afbeelding wordt verkleind als je hem kiest en alleen geladen terwijl de startpagina open is.',
+  'ai.stepLimit': 'Ik ben na {count} stappen gestopt. Zeg het als ik door moet gaan.',
+  'error.noKeychainKey': 'Er is geen systeemsleutelhanger om de API-sleutel te versleutelen. Installeer op Linux gnome-keyring of KWallet.',
+  'error.noKeychainPassword': 'Er is geen systeemsleutelhanger om wachtwoorden te beschermen.',
+  'downloadDialog.unknownSource': 'het web',
+  'settings.bgImages': 'Afbeeldingen'
 } satisfies Locale

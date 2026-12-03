@@ -458,5 +458,10 @@ export default {
   'settings.bgImage': 'آپ کی اپنی تصویر',
   'settings.bgChoose': 'تصویر منتخب کریں…',
   'settings.bgPickTitle': 'پس منظر کی تصویر منتخب کریں',
-  'settings.bgHint': 'شامل پس منظر صرف رنگ ہیں۔ تصویر منتخب کرتے وقت چھوٹی کر دی جاتی ہے اور صرف تب لوڈ ہوتی ہے جب آغاز کا صفحہ کھلا ہو۔'
+  'settings.bgHint': 'شامل پس منظر صرف رنگ ہیں۔ تصویر منتخب کرتے وقت چھوٹی کر دی جاتی ہے اور صرف تب لوڈ ہوتی ہے جب آغاز کا صفحہ کھلا ہو۔',
+  'ai.stepLimit': 'میں {count} مراحل کے بعد رک گیا ہوں۔ بتائیں کہ جاری رکھوں یا نہیں۔',
+  'error.noKeychainKey': 'API کلید کو خفیہ کرنے کے لیے کوئی سسٹم کی چین دستیاب نہیں۔ Linux پر gnome-keyring یا KWallet انسٹال کریں۔',
+  'error.noKeychainPassword': 'پاس ورڈز کی حفاظت کے لیے کوئی سسٹم کی چین دستیاب نہیں۔',
+  'downloadDialog.unknownSource': 'ویب',
+  'settings.bgImages': 'تصاویر'
 } satisfies Locale

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname, join } from 'node:path'
 import { DEFAULT_SETTINGS, SETTINGS_VERSION, type Settings } from '@shared/types'
 import { sanitizeSettings } from './sanitize'
+import { t } from '../i18n'
 
 /**
  * Settings live in a JSON file in the user-data folder. Nothing leaves the
@@ -53,9 +54,7 @@ class SettingsStore {
       delete keys[provider]
     } else {
       if (!safeStorage.isEncryptionAvailable()) {
-        throw new Error(
-          'No OS keychain available to encrypt the API key. On Linux, install gnome-keyring or kwallet.'
-        )
+        throw new Error(t('error.noKeychainKey'))
       }
       keys[provider] = safeStorage.encryptString(key).toString('base64')
     }
