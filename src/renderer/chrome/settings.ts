@@ -38,6 +38,7 @@ const field = {
   autoUpdate: $<HTMLInputElement>('s-auto-update')
 }
 
+$('s-made-by').textContent = t('settings.madeBy', { name: 'Majesty' })
 field.search.replaceChildren(...SEARCH_ENGINES.map((e) => new Option(e.name, e.id)))
 $('s-assistant-visible-text').textContent = t('settings.assistantVisible', { key: assistantShortcut(raven.platform) })
 // Each language is listed in its own name, so anyone can find theirs.

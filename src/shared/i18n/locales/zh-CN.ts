@@ -456,5 +456,7 @@ export default {
   'start.layoutWidth': '宽度 {n}/3',
   'start.blockClock': '时钟',
   'start.blockSearch': '搜索',
-  'start.blockFavorites': '收藏'
+  'start.blockFavorites': '收藏',
+  'settings.about': '关于',
+  'settings.madeBy': '由 {name} 制作'
 } satisfies Locale

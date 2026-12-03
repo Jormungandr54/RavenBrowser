@@ -489,7 +489,9 @@ export const en = {
   'start.layoutWidth': 'Width {n}/3',
   'start.blockClock': 'Clock',
   'start.blockSearch': 'Search',
-  'start.blockFavorites': 'Favorites'
+  'start.blockFavorites': 'Favorites',
+  'settings.about': 'About',
+  'settings.madeBy': 'Made by {name}'
 }
 
 export type MessageKey = keyof typeof en

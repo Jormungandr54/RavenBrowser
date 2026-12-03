@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Genişlik {n}/3',
   'start.blockClock': 'Saat',
   'start.blockSearch': 'Arama',
-  'start.blockFavorites': 'Sık kullanılanlar'
+  'start.blockFavorites': 'Sık kullanılanlar',
+  'settings.about': 'Hakkında',
+  'settings.madeBy': 'Yapımcı: {name}'
 } satisfies Locale

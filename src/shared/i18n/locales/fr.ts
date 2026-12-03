@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Largeur {n}/3',
   'start.blockClock': 'Horloge',
   'start.blockSearch': 'Recherche',
-  'start.blockFavorites': 'Favoris'
+  'start.blockFavorites': 'Favoris',
+  'settings.about': 'À propos',
+  'settings.madeBy': 'Créé par {name}'
 } satisfies Locale

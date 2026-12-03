@@ -463,5 +463,7 @@ export default {
   'start.layoutWidth': '幅 {n}/3',
   'start.blockClock': '時計',
   'start.blockSearch': '検索',
-  'start.blockFavorites': 'お気に入り'
+  'start.blockFavorites': 'お気に入り',
+  'settings.about': 'このアプリについて',
+  'settings.madeBy': '制作: {name}'
 } satisfies Locale

@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Zabalera {n}/3',
   'start.blockClock': 'Erlojua',
   'start.blockSearch': 'Bilaketa',
-  'start.blockFavorites': 'Gogokoak'
+  'start.blockFavorites': 'Gogokoak',
+  'settings.about': 'Honi buruz',
+  'settings.madeBy': 'Egilea: {name}'
 } satisfies Locale

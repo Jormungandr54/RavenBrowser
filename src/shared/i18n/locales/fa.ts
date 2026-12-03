@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'عرض {n}/3',
   'start.blockClock': 'ساعت',
   'start.blockSearch': 'جستجو',
-  'start.blockFavorites': 'علاقه‌مندی‌ها'
+  'start.blockFavorites': 'علاقه‌مندی‌ها',
+  'settings.about': 'درباره',
+  'settings.madeBy': 'ساخته‌شده توسط {name}'
 } satisfies Locale

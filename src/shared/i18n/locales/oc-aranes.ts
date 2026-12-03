@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Amplada {n}/3',
   'start.blockClock': 'Relòtge',
   'start.blockSearch': 'Recèrca',
-  'start.blockFavorites': 'Favorits'
+  'start.blockFavorites': 'Favorits',
+  'settings.about': 'Sus',
+  'settings.madeBy': 'Hèt per {name}'
 } satisfies Locale

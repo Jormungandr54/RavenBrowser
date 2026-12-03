@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'चौड़ाई {n}/3',
   'start.blockClock': 'घड़ी',
   'start.blockSearch': 'खोज',
-  'start.blockFavorites': 'पसंदीदा'
+  'start.blockFavorites': 'पसंदीदा',
+  'settings.about': 'परिचय',
+  'settings.madeBy': 'निर्माता: {name}'
 } satisfies Locale

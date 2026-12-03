@@ -85,6 +85,10 @@ npm run dist    # installers for your OS into dist/ (dist:win, dist:linux, dist:
 
 Want to change something? [CONTRIBUTING.md](CONTRIBUTING.md) explains how Raven is built and how to test it.
 
+## Credits
+
+Made by Majesty.
+
 ## License
 
 [GNU AGPL-3.0](LICENSE)

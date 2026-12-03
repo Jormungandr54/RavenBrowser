@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Upana {n}/3',
   'start.blockClock': 'Saa',
   'start.blockSearch': 'Utafutaji',
-  'start.blockFavorites': 'Vipendwa'
+  'start.blockFavorites': 'Vipendwa',
+  'settings.about': 'Kuhusu',
+  'settings.madeBy': 'Imetengenezwa na {name}'
 } satisfies Locale

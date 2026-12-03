@@ -463,5 +463,7 @@ export default {
   'start.layoutWidth': 'Độ rộng {n}/3',
   'start.blockClock': 'Đồng hồ',
   'start.blockSearch': 'Tìm kiếm',
-  'start.blockFavorites': 'Mục ưa thích'
+  'start.blockFavorites': 'Mục ưa thích',
+  'settings.about': 'Giới thiệu',
+  'settings.madeBy': 'Được làm bởi {name}'
 } satisfies Locale

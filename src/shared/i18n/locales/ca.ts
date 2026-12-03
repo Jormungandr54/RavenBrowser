@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Amplada {n}/3',
   'start.blockClock': 'Rellotge',
   'start.blockSearch': 'Cerca',
-  'start.blockFavorites': 'Preferits'
+  'start.blockFavorites': 'Preferits',
+  'settings.about': 'Quant a',
+  'settings.madeBy': 'Fet per {name}'
 } satisfies Locale

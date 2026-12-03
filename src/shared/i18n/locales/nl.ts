@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'Breedte {n}/3',
   'start.blockClock': 'Klok',
   'start.blockSearch': 'Zoeken',
-  'start.blockFavorites': 'Favorieten'
+  'start.blockFavorites': 'Favorieten',
+  'settings.about': 'Over',
+  'settings.madeBy': 'Gemaakt door {name}'
 } satisfies Locale

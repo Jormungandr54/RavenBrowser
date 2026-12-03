@@ -470,5 +470,7 @@ export default {
   'start.layoutWidth': 'چوڑائی {n}/3',
   'start.blockClock': 'گھڑی',
   'start.blockSearch': 'تلاش',
-  'start.blockFavorites': 'پسندیدہ'
+  'start.blockFavorites': 'پسندیدہ',
+  'settings.about': 'تعارف',
+  'settings.madeBy': 'تخلیق کار: {name}'
 } satisfies Locale

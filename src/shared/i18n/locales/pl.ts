@@ -484,5 +484,7 @@ export default {
   'start.layoutWidth': 'Szerokość {n}/3',
   'start.blockClock': 'Zegar',
   'start.blockSearch': 'Wyszukiwanie',
-  'start.blockFavorites': 'Ulubione'
+  'start.blockFavorites': 'Ulubione',
+  'settings.about': 'Informacje',
+  'settings.madeBy': 'Autor: {name}'
 } satisfies Locale

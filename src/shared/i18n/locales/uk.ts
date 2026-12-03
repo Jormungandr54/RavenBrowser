@@ -484,5 +484,7 @@ export default {
   'start.layoutWidth': 'Ширина {n}/3',
   'start.blockClock': 'Годинник',
   'start.blockSearch': 'Пошук',
-  'start.blockFavorites': 'Вибране'
+  'start.blockFavorites': 'Вибране',
+  'settings.about': 'Про програму',
+  'settings.madeBy': 'Автор: {name}'
 } satisfies Locale

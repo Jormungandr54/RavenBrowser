@@ -463,5 +463,7 @@ export default {
   'start.layoutWidth': 'ความกว้าง {n}/3',
   'start.blockClock': 'นาฬิกา',
   'start.blockSearch': 'ค้นหา',
-  'start.blockFavorites': 'รายการโปรด'
+  'start.blockFavorites': 'รายการโปรด',
+  'settings.about': 'เกี่ยวกับ',
+  'settings.madeBy': 'สร้างโดย {name}'
 } satisfies Locale

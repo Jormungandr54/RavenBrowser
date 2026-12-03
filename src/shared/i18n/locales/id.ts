@@ -463,5 +463,7 @@ export default {
   'start.layoutWidth': 'Lebar {n}/3',
   'start.blockClock': 'Jam',
   'start.blockSearch': 'Pencarian',
-  'start.blockFavorites': 'Favorit'
+  'start.blockFavorites': 'Favorit',
+  'settings.about': 'Tentang',
+  'settings.madeBy': 'Dibuat oleh {name}'
 } satisfies Locale

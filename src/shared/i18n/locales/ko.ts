@@ -463,5 +463,7 @@ export default {
   'start.layoutWidth': '너비 {n}/3',
   'start.blockClock': '시계',
   'start.blockSearch': '검색',
-  'start.blockFavorites': '즐겨찾기'
+  'start.blockFavorites': '즐겨찾기',
+  'settings.about': '정보',
+  'settings.madeBy': '만든 사람: {name}'
 } satisfies Locale

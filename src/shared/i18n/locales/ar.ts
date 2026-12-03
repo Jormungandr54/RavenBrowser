@@ -490,5 +490,7 @@ export default {
   'start.layoutWidth': 'العرض {n}/3',
   'start.blockClock': 'الساعة',
   'start.blockSearch': 'البحث',
-  'start.blockFavorites': 'المفضلة'
+  'start.blockFavorites': 'المفضلة',
+  'settings.about': 'حول',
+  'settings.madeBy': 'من صنع {name}'
 } satisfies Locale
