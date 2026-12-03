@@ -5,6 +5,11 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 ## Next version (in progress)
 
 - **A short tour on first install** shows the address bar, the privacy shield, favorites, Settings, the language menu and the assistant. It disappears once you finish or skip it; replay it from **Settings → Show the tour again**.
+- **Start page backgrounds.** Choose one in **Settings → Appearance**: none (the plain look, no extra memory), five built-in color backgrounds, or your own picture (made smaller when you pick it, loaded only while the start page is open).
+- **The tabs you used last are underlined**, the most recent one strongest, so you can find where you were.
+- **Drag a link or an image onto the tab strip** to open it in a new tab.
+- The tour's first card speaks English and Catalan side by side and lets you choose the language before anything else.
+- Fixed: the address bar kept the old text after switching tabs, and Settings stayed open when you opened a new tab.
 - **What's new after an update.** The first time a new version opens, a short note under the toolbar says what changed. It shows once per version; turn it off in **Settings → Appearance**.
 
 ## 1.1.0 (December 3, 2026)

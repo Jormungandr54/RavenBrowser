@@ -7,8 +7,8 @@ import { hydrateIcons, icon } from '../icons'
 import logoUrl from '../logo.svg'
 import { playIntro } from './intro'
 import { $, activeTab, app, el, hostname, openUrl, raven, sessionGet, sessionSet } from './dom'
-import { loadDownloads, openHub, refreshPanels, toggleHub } from './panels'
-import { renderStart } from './startPage'
+import { closeHub, loadDownloads, openHub, refreshPanels, toggleHub } from './panels'
+import { applyBackground, renderStart } from './startPage'
 import { checkNews } from './news'
 import { startTour } from './tour'
 
@@ -23,12 +23,25 @@ const storeId = (url: string): string | undefined =>
 
 // ---------- tabs + toolbar
 
+/** The 4 tabs you used last (not the one in front), newest first: they get a fading underline. */
+const RECENT_STRENGTH = [1, 0.7, 0.45, 0.25]
+
 function renderTabs(): void {
+  const recent = app.state.tabs
+    .filter((t) => t.id !== app.state.activeId && t.leftAt)
+    .sort((a, b) => b.leftAt! - a.leftAt!)
+    .slice(0, RECENT_STRENGTH.length)
+    .map((t) => t.id)
   $('tabs').replaceChildren(
     ...app.state.tabs.map((tab) => {
       const classes = ['tab', tab.id === app.state.activeId && 'active', tab.loading && 'loading', tab.asleep && 'asleep']
       const item = el('div', classes.filter(Boolean).join(' '))
       item.setAttribute('role', 'tab')
+      const rank = recent.indexOf(tab.id)
+      if (rank >= 0) {
+        item.classList.add('recent')
+        item.style.setProperty('--recent', String(RECENT_STRENGTH[rank]))
+      }
       item.title = tab.asleep ? t('tab.sleeping', { title: tab.title }) : tab.title
 
       let favicon: HTMLElement
@@ -91,6 +104,7 @@ function render(): void {
   const wasHidden = $('newtab').hidden
   $('newtab').hidden = !showStart
   if (showStart && wasHidden) renderStart()
+  else if (!showStart && !wasHidden) void applyBackground()
   // Landing on a new tab (opened, switched to, or Home): the cursor goes to the
   // search box so you can type right away.
   if (showStart && (wasHidden || active.id !== focusedNewTab)) setTimeout(() => $('newtab-input').focus(), 0)
@@ -148,10 +162,44 @@ address.addEventListener('keydown', (e) => {
 })
 
 raven.tabs.onState((s) => {
-  const switched = s.activeId !== app.state.activeId
+  // Only real changes count, not the first state after the page (re)loads.
+  const known = app.state.activeId !== null
+  const switched = known && s.activeId !== app.state.activeId
+  const opened = known && s.tabs.length > app.state.tabs.length
   app.state = s
-  if (switched) closeFind()
+  if (switched) {
+    closeFind()
+    // A different tab: forget what was being typed for the previous one.
+    if (document.activeElement === address) address.blur()
+    $<HTMLInputElement>('newtab-input').value = ''
+  }
+  // Opening or switching to a tab shows that tab, not Settings or another panel.
+  if (switched || opened) closeHub()
   render()
+})
+
+// ---------- drag a link or an image from a page onto the tab strip: it opens in a new tab;
+// dropped on the start page, it opens there. Only web addresses are accepted.
+
+function droppedUrl(e: DragEvent): string | undefined {
+  const list = e.dataTransfer?.getData('text/uri-list') ?? ''
+  const text = list.split(/\r?\n/).find((l) => l && !l.startsWith('#')) || e.dataTransfer?.getData('text/plain')?.trim() || ''
+  return /^https?:\/\/\S+$/i.test(text) ? text : undefined
+}
+document.addEventListener('dragover', (e) => {
+  const types = e.dataTransfer?.types ?? []
+  if (!types.includes('text/uri-list') && !types.includes('text/plain')) return
+  if ((e.target as HTMLElement).closest('input, textarea')) return
+  e.preventDefault()
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'link'
+})
+document.addEventListener('drop', (e) => {
+  if ((e.target as HTMLElement).closest('input, textarea')) return
+  const url = droppedUrl(e)
+  if (!url) return
+  e.preventDefault()
+  if ((e.target as HTMLElement).closest('#tabstrip')) void raven.tabs.create(url)
+  else if (activeTab()?.isNewTab && app.state.activeId !== null) void raven.tabs.navigate(app.state.activeId, url)
 })
 
 // Commands from keyboard shortcuts and the ⋮ menu (both handled in the main process).

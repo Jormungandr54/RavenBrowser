@@ -18,6 +18,12 @@ body { overflow: hidden; user-select: none; }
   width: 200px; min-width: 60px; height: 32px; padding: 0 8px 0 10px;
   border-radius: 8px 8px 0 0; background: transparent; color: var(--muted); cursor: default;
 }
+/* The 4 tabs used last: an underline that fades from the newest to the oldest (main.ts). */
+.tab { position: relative; }
+.tab.recent::after {
+  content: ''; position: absolute; inset-inline: 10px; bottom: 3px; height: 2px; border-radius: 2px;
+  background: var(--accent); opacity: var(--recent);
+}
 .tab:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .tab.active { background: var(--surface); color: var(--text); }
 .tab img, .tab .dot { width: 16px; height: 16px; flex: none; }
@@ -340,3 +346,19 @@ table.dest .example { color: var(--muted); font: 11px ui-monospace, Consolas, mo
 #newsbar #news-changelog { white-space: nowrap; padding-top: 2px; }
 .tour-language { display: flex; align-items: center; gap: 8px; margin: -4px 0 14px; color: var(--accent); }
 .tour-language select { flex: 1; min-width: 0; height: 34px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg); color: var(--text); padding: 0 8px; font: inherit; }
+.tour-card.wide { width: min(620px, calc(100vw - 24px)); }
+.tour-bi { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.tour-bi .tour-col + .tour-col { border-inline-start: 1px solid var(--border); padding-inline-start: 20px; }
+@media (max-width: 560px) { .tour-bi { grid-template-columns: 1fr; } .tour-bi .tour-col + .tour-col { border: 0; padding: 0; } }
+
+/* ---------- start page backgrounds (startPage.ts). A layer of the theme's own background color
+   over them keeps the clock and text readable in light and dark themes. */
+#newtab.has-bg {
+  --bg-veil: color-mix(in srgb, var(--bg) 55%, transparent);
+  background: linear-gradient(var(--bg-veil), var(--bg-veil)), var(--bg-image, var(--bg-preset)) center / cover no-repeat fixed, var(--bg);
+}
+#newtab[data-bg='aurora'] { --bg-preset: linear-gradient(135deg, #2b1055 0%, #7597de 50%, #3ee8b5 100%); }
+#newtab[data-bg='sunset'] { --bg-preset: linear-gradient(160deg, #ff7e5f 0%, #feb47b 45%, #6a3093 100%); }
+#newtab[data-bg='ocean'] { --bg-preset: linear-gradient(180deg, #0f2027 0%, #2c5364 55%, #4ca1af 100%); }
+#newtab[data-bg='forest'] { --bg-preset: linear-gradient(150deg, #134e5e 0%, #3a7d44 55%, #a8c66c 100%); }
+#newtab[data-bg='night'] { --bg-preset: radial-gradient(ellipse at top, #3a2c6b 0%, #14112b 60%, #07060f 100%); }

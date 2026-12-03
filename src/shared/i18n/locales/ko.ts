@@ -438,5 +438,18 @@ export default {
   'news.changelog': '모든 변경 사항',
   'news.tour': '새 사용자에게 기본 기능을 알려 주는 짧은 둘러보기가 생겼어요. 직접 볼 수도 있어요.',
   'news.updateRestart': '업데이트를 설치하려고 “다시 시작”을 누르면 이제 설치가 끝난 뒤 Raven이 자동으로 다시 열려요.',
-  'news.thisBar': '이 안내는 업데이트마다 한 번만 나타나요. 설정에서 끌 수 있어요.'
+  'news.thisBar': '이 안내는 업데이트마다 한 번만 나타나요. 설정에서 끌 수 있어요.',
+
+  // start page backgrounds
+  'settings.background': '시작 페이지 배경',
+  'settings.bgNone': '없음 (단색, 추가 메모리를 쓰지 않음)',
+  'settings.bg_aurora': '오로라',
+  'settings.bg_sunset': '노을',
+  'settings.bg_ocean': '바다',
+  'settings.bg_forest': '숲',
+  'settings.bg_night': '밤하늘',
+  'settings.bgImage': '내 사진',
+  'settings.bgChoose': '사진 선택…',
+  'settings.bgPickTitle': '배경 사진 선택',
+  'settings.bgHint': '기본 배경은 색상일 뿐이에요. 사진은 선택할 때 작게 줄여 저장하고, 시작 페이지가 열려 있을 때만 불러와요.'
 } satisfies Locale

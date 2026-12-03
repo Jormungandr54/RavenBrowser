@@ -88,6 +88,11 @@ const api = {
     setEnabled: (id: string, enabled: boolean): Promise<void> => ipcRenderer.invoke(IPC.extensionsSetEnabled, id, enabled),
     remove: (id: string): Promise<void> => ipcRenderer.invoke(IPC.extensionsRemove, id)
   },
+  background: {
+    pick: (): Promise<boolean> => ipcRenderer.invoke(IPC.backgroundPick),
+    get: (): Promise<string | null> => ipcRenderer.invoke(IPC.backgroundGet),
+    remove: (): Promise<void> => ipcRenderer.invoke(IPC.backgroundRemove)
+  },
   favorites: {
     toggleCurrent: (): Promise<void> => ipcRenderer.invoke(IPC.favoritesToggle),
     add: (fav: Favorite): Promise<void> => ipcRenderer.invoke(IPC.favoritesAdd, fav),

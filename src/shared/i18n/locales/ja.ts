@@ -438,5 +438,18 @@ export default {
   'news.changelog': 'すべての変更',
   'news.tour': '新しいユーザー向けに基本を紹介する短いツアーを追加しました。あなたも見られます。',
   'news.updateRestart': 'アップデートをインストールするために「再起動」を押すと、完了後に Raven が自動で開き直るようになりました。',
-  'news.thisBar': 'このお知らせはアップデートごとに一度だけ表示されます。設定でオフにできます。'
+  'news.thisBar': 'このお知らせはアップデートごとに一度だけ表示されます。設定でオフにできます。',
+
+  // start page backgrounds
+  'settings.background': 'スタートページの背景',
+  'settings.bgNone': 'なし（無地、メモリを余分に使いません）',
+  'settings.bg_aurora': 'オーロラ',
+  'settings.bg_sunset': '夕焼け',
+  'settings.bg_ocean': '海',
+  'settings.bg_forest': '森',
+  'settings.bg_night': '夜空',
+  'settings.bgImage': '自分の画像',
+  'settings.bgChoose': '画像を選ぶ…',
+  'settings.bgPickTitle': '背景画像を選択',
+  'settings.bgHint': '組み込みの背景は色だけです。画像は選んだときに縮小され、スタートページを開いているあいだだけ読み込まれます。'
 } satisfies Locale

@@ -1,8 +1,9 @@
 // The first-run tour: a few steps that highlight the real buttons and say what they do.
 // Shown once on a fresh install (Settings.tutorialDone, set to false only then); finishing
 // or skipping it marks it done and removes it. "Show the tour again" in Settings replays it.
-import { LANGUAGES, languageInfo } from '@shared/i18n'
-import { systemLang, t } from '../i18n'
+import { en, LANGUAGES, languageInfo } from '@shared/i18n'
+import ca from '@shared/i18n/locales/ca'
+import { lang, systemLang, t } from '../i18n'
 import { icon } from '../icons'
 import { $, app, el, raven, sessionSet } from './dom'
 import { closeHub, openHub } from './panels'
@@ -106,7 +107,23 @@ function show(): void {
   const title = el('h3', '', t(`tour.${step.key}Title`))
   title.id = 'tour-title'
   root!.setAttribute('aria-labelledby', 'tour-title')
-  const body: Node[] = [title, el('p', '', t(`tour.${step.key}Text`))]
+  let body: Node[] = [title, el('p', '', t(`tour.${step.key}Text`))]
+  // The first card speaks English and Catalan side by side until a language is chosen,
+  // so the language picker under it can be understood either way.
+  const bilingual = step.key === 'welcome' && (lang === 'en' || lang === 'ca')
+  card.classList.toggle('wide', bilingual)
+  if (bilingual) {
+    const column = (title: string, text: string, code: string): HTMLElement => {
+      const col = el('div', 'tour-col')
+      col.lang = code
+      col.append(el('h3', '', title), el('p', '', text))
+      return col
+    }
+    const cols = el('div', 'tour-bi')
+    cols.append(column(en['tour.welcomeTitle'], en['tour.welcomeText'], 'en'), column(ca['tour.welcomeTitle'] ?? '', ca['tour.welcomeText'] ?? '', 'ca'))
+    cols.querySelector('h3')!.id = 'tour-title'
+    body = [cols]
+  }
   if (step.key === 'welcome') body.push(languagePicker())
   card.replaceChildren(...body, nav)
   // Opening Settings changes the layout: measure once it's drawn.

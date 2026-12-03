@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Tutte le modifiche',
   'news.tour': 'Un breve tour mostra le basi ai nuovi utenti. Puoi guardarlo anche tu.',
   'news.updateRestart': 'Dopo aver fatto clic su “Riavvia” per installare un aggiornamento, Raven ora si riapre da solo quando ha finito.',
-  'news.thisBar': 'Questa nota compare una volta dopo ogni aggiornamento. Puoi disattivarla nelle Impostazioni.'
+  'news.thisBar': 'Questa nota compare una volta dopo ogni aggiornamento. Puoi disattivarla nelle Impostazioni.',
+
+  // start page backgrounds
+  'settings.background': 'Sfondo della pagina iniziale',
+  'settings.bgNone': 'Nessuno (tinta unita, non usa memoria in più)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Tramonto',
+  'settings.bg_ocean': 'Oceano',
+  'settings.bg_forest': 'Foresta',
+  'settings.bg_night': 'Cielo notturno',
+  'settings.bgImage': 'La tua immagine',
+  'settings.bgChoose': 'Scegli immagine…',
+  'settings.bgPickTitle': 'Scegli un’immagine di sfondo',
+  'settings.bgHint': 'Gli sfondi inclusi sono solo colori. L’immagine viene ridotta quando la scegli e caricata solo mentre la pagina iniziale è aperta.'
 } satisfies Locale

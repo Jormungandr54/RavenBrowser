@@ -438,5 +438,18 @@ export default {
   'news.changelog': 'Semua perubahan',
   'news.tour': 'Tur singkat menunjukkan hal-hal dasar kepada pengguna baru. Kamu juga bisa melihatnya.',
   'news.updateRestart': 'Setelah kamu mengeklik “Mulai ulang” untuk memasang pembaruan, Raven kini terbuka lagi dengan sendirinya setelah selesai.',
-  'news.thisBar': 'Catatan ini muncul sekali setelah setiap pembaruan. Kamu bisa mematikannya di Pengaturan.'
+  'news.thisBar': 'Catatan ini muncul sekali setelah setiap pembaruan. Kamu bisa mematikannya di Pengaturan.',
+
+  // start page backgrounds
+  'settings.background': 'Latar halaman awal',
+  'settings.bgNone': 'Tidak ada (polos, tidak memakai memori tambahan)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Matahari terbenam',
+  'settings.bg_ocean': 'Samudra',
+  'settings.bg_forest': 'Hutan',
+  'settings.bg_night': 'Langit malam',
+  'settings.bgImage': 'Gambarmu sendiri',
+  'settings.bgChoose': 'Pilih gambar…',
+  'settings.bgPickTitle': 'Pilih gambar latar',
+  'settings.bgHint': 'Latar bawaan hanya berupa warna. Gambar diperkecil saat dipilih dan hanya dimuat selama halaman awal terbuka.'
 } satisfies Locale

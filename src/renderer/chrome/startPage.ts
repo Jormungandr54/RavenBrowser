@@ -13,7 +13,36 @@ function tick(): void {
 tick()
 setInterval(tick, 10_000)
 
+/**
+ * The start page background. Nothing is loaded for "none"; the picture is fetched only while
+ * the start page is showing and dropped when it's hidden, so it doesn't sit in memory.
+ */
+let bgKey = ''
+export async function applyBackground(): Promise<void> {
+  const page = $('newtab')
+  const bg = app.settings?.background
+  const key = page.hidden || !bg ? 'none' : bg.kind === 'preset' ? `preset:${bg.preset}` : bg.kind
+  if (key === bgKey) return
+  bgKey = key
+  page.classList.remove('has-bg')
+  page.removeAttribute('data-bg')
+  page.style.removeProperty('--bg-image')
+  if (key === 'none') return
+  if (key === 'image') {
+    const url = await raven.background.get()
+    if (!url || bgKey !== 'image') return
+    page.style.setProperty('--bg-image', `url("${url}")`)
+  } else page.dataset.bg = key.slice(7)
+  page.classList.add('has-bg')
+}
+
+window.addEventListener('raven:background', () => {
+  bgKey = ''
+  void applyBackground()
+})
+
 export function renderStart(): void {
+  void applyBackground()
   const engine = SEARCH_ENGINES.find((e) => e.id === app.settings?.searchEngine) ?? SEARCH_ENGINES[0]
   $<HTMLInputElement>('newtab-input').placeholder = t('start.searchWith', { engine: engine.name })
   renderFavorites()

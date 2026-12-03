@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Toti es cambis',
   'news.tour': 'Un tutoriau cort ensenha eth mès basic as usuaris naui. Tu tanben lo pòs veder.',
   'news.updateRestart': 'Quan sauques «Tornar a amiar» entà installar ua actualizacion, Raven ara se torne a daurir solet quan acabe.',
-  'news.thisBar': 'Aguesta nòta apareish un còp dempús de cada actualizacion. La pòs desactivar enes Paramètres.'
+  'news.thisBar': 'Aguesta nòta apareish un còp dempús de cada actualizacion. La pòs desactivar enes Paramètres.',
+
+  // start page backgrounds
+  'settings.background': 'Hons dera pagina d’inici',
+  'settings.bgNone': 'Cap (plan, non gaste memòria de mès)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Coc de solei',
+  'settings.bg_ocean': 'Ocean',
+  'settings.bg_forest': 'Bòsc',
+  'settings.bg_night': 'Cèu de nuet',
+  'settings.bgImage': 'Eth tòn imatge',
+  'settings.bgChoose': 'Chausir imatge…',
+  'settings.bgPickTitle': 'Chausís un imatge de hons',
+  'settings.bgHint': 'Es honsi includidi son solament colors. Er imatge se redusís en chausir-lo e solament se carga mentre era pagina d’inici ei daubèrta.'
 } satisfies Locale

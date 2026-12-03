@@ -201,6 +201,17 @@ export const en = {
 
   'settings.showTour': 'Show the tour again',
   'settings.whatsNew': 'Show what’s new after an update',
+  'settings.background': 'Start page background',
+  'settings.bgNone': 'None (plain, uses no extra memory)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Sunset',
+  'settings.bg_ocean': 'Ocean',
+  'settings.bg_forest': 'Forest',
+  'settings.bg_night': 'Night sky',
+  'settings.bgImage': 'Your own picture',
+  'settings.bgChoose': 'Choose picture…',
+  'settings.bgPickTitle': 'Choose a background picture',
+  'settings.bgHint': 'Built-in backgrounds are just colors. A picture is made smaller when you pick it and only loaded while the start page is open.',
 
   // ---------- "What's new" after an update (src/shared/whatsNew.ts)
   'news.title': 'What’s new in Raven {version}',

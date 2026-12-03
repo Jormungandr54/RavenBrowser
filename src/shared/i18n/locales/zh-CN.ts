@@ -431,5 +431,18 @@ export default {
   'news.changelog': '所有更改',
   'news.tour': '新增简短导览，为新用户介绍基本功能。你也可以看看。',
   'news.updateRestart': '点击“重新启动”安装更新后，Raven 现在会在安装完成时自动重新打开。',
-  'news.thisBar': '每次更新后此提示只显示一次。可在设置中关闭。'
+  'news.thisBar': '每次更新后此提示只显示一次。可在设置中关闭。',
+
+  // start page backgrounds
+  'settings.background': '起始页背景',
+  'settings.bgNone': '无（纯色，不占用额外内存）',
+  'settings.bg_aurora': '极光',
+  'settings.bg_sunset': '日落',
+  'settings.bg_ocean': '海洋',
+  'settings.bg_forest': '森林',
+  'settings.bg_night': '夜空',
+  'settings.bgImage': '你自己的图片',
+  'settings.bgChoose': '选择图片…',
+  'settings.bgPickTitle': '选择背景图片',
+  'settings.bgHint': '内置背景只是颜色。图片在选择时会被缩小，且只在起始页打开时加载。'
 } satisfies Locale

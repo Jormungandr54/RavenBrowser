@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Tots els canvis',
   'news.tour': 'Un tutorial breu ensenya el més bàsic a qui comença. Tu també el pots veure.',
   'news.updateRestart': 'Quan prems «Reinicia» per instal·lar una actualització, ara Raven es torna a obrir sol quan acaba.',
-  'news.thisBar': 'Aquesta nota apareix un cop després de cada actualització. La pots desactivar a Configuració.'
+  'news.thisBar': 'Aquesta nota apareix un cop després de cada actualització. La pots desactivar a Configuració.',
+
+  // start page backgrounds
+  'settings.background': 'Fons de la pàgina d’inici',
+  'settings.bgNone': 'Cap (llis, no gasta memòria extra)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Posta de sol',
+  'settings.bg_ocean': 'Oceà',
+  'settings.bg_forest': 'Bosc',
+  'settings.bg_night': 'Cel nocturn',
+  'settings.bgImage': 'La teva imatge',
+  'settings.bgChoose': 'Tria una imatge…',
+  'settings.bgPickTitle': 'Tria una imatge de fons',
+  'settings.bgHint': 'Els fons inclosos són només colors. La imatge es redueix en triar-la i només es carrega mentre la pàgina d’inici és oberta.'
 } satisfies Locale

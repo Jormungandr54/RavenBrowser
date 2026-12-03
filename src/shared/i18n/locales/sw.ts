@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Mabadiliko yote',
   'news.tour': 'Mwongozo mfupi unaonyesha watumiaji wapya mambo ya msingi. Nawe unaweza kuutazama.',
   'news.updateRestart': 'Baada ya kubofya “Anzisha upya” kusakinisha sasisho, Raven sasa hufunguka tena yenyewe inapomaliza.',
-  'news.thisBar': 'Dokezo hili huonekana mara moja baada ya kila sasisho. Unaweza kulizima kwenye Mipangilio.'
+  'news.thisBar': 'Dokezo hili huonekana mara moja baada ya kila sasisho. Unaweza kulizima kwenye Mipangilio.',
+
+  // start page backgrounds
+  'settings.background': 'Mandharinyuma ya ukurasa wa mwanzo',
+  'settings.bgNone': 'Hakuna (wazi, haitumii kumbukumbu ya ziada)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Machweo',
+  'settings.bg_ocean': 'Bahari',
+  'settings.bg_forest': 'Msitu',
+  'settings.bg_night': 'Anga la usiku',
+  'settings.bgImage': 'Picha yako mwenyewe',
+  'settings.bgChoose': 'Chagua picha…',
+  'settings.bgPickTitle': 'Chagua picha ya mandharinyuma',
+  'settings.bgHint': 'Mandharinyuma zilizojumuishwa ni rangi tu. Picha hupunguzwa ukubwa unapoichagua na hupakiwa tu wakati ukurasa wa mwanzo uko wazi.'
 } satisfies Locale

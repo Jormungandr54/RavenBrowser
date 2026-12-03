@@ -32,6 +32,8 @@ interface Tab {
   favicon?: string
   /** When the tab was last in front (ms since epoch). */
   lastActive: number
+  /** When you last switched away from it; unset for tabs never used (opened in the background). */
+  leftAt?: number
   /** Set while the tab is unloaded to save memory. */
   sleep?: SleepState
   /** The http URL we're warning about while the "no secure connection" page is shown. */
@@ -331,6 +333,7 @@ export class TabManager {
       const previous = this.tabs.get(this.activeId)
       if (previous) {
         previous.lastActive = Date.now()
+        previous.leftAt = previous.lastActive
         previous.view.setVisible(false)
         previous.view.webContents.stopFindInPage('clearSelection')
       }
@@ -559,6 +562,7 @@ export class TabManager {
         trackersBlocked: tab.trackersBlocked,
         bannerRejectedAt: tab.bannersRejected || tab.isNewTab ? undefined : consentLog().rejectedAt(hostOf(url)),
         asleep: !!sleep,
+        leftAt: tab.leftAt,
         insecureWarning: !!tab.insecureUrl,
         zoom: Math.round(wc.getZoomFactor() * 100)
       }
