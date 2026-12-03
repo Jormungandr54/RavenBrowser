@@ -474,5 +474,6 @@ export default {
   'settings.about': 'À propos',
   'settings.madeBy': 'Créé par {name}',
   'news.startPage': 'Organisez la page d’accueil avec « Personnaliser » et trouvez les paramètres plus vite grâce au nouveau sous-menu.',
-  'news.safer': 'Plus sûr : l’assistant demande confirmation avant les clics sensibles dans toutes les langues, et le bandeau de cookies de Google est refusé.'
+  'news.safer': 'Plus sûr : l’assistant demande confirmation avant les clics sensibles dans toutes les langues, et le bandeau de cookies de Google est refusé.',
+  'context.saveImage': 'Enregistrer l’image sous…'
 } satisfies Locale

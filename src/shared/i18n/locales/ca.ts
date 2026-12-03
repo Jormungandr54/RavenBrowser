@@ -474,5 +474,6 @@ export default {
   'settings.about': 'Quant a',
   'settings.madeBy': 'Fet per {name}',
   'news.startPage': 'Organitza la pàgina d’inici amb «Personalitza», i troba la configuració més de pressa amb el submenú nou.',
-  'news.safer': 'Més segur: l’assistent pregunta abans dels clics delicats en tots els idiomes, i es rebutja l’avís de galetes de Google.'
+  'news.safer': 'Més segur: l’assistent pregunta abans dels clics delicats en tots els idiomes, i es rebutja l’avís de galetes de Google.',
+  'context.saveImage': 'Desa la imatge com a…'
 } satisfies Locale

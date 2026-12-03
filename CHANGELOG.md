@@ -2,6 +2,10 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
+## Next version (in progress)
+
+- Fixed: images can be saved from the right-click menu (**Save image as…**).
+
 ## 1.2.0 (December 3, 2026)
 
 The updated and more secure definitive edition.

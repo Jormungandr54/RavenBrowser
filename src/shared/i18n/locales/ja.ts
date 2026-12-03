@@ -467,5 +467,6 @@ export default {
   'settings.about': 'このアプリについて',
   'settings.madeBy': '制作: {name}',
   'news.startPage': '「カスタマイズ」でスタートページを配置し、新しいサブメニューで設定をすばやく探せます。',
-  'news.safer': 'より安全に：アシスタントはどの言語でも重要なクリックの前に確認し、GoogleのCookieバナーは拒否されます。'
+  'news.safer': 'より安全に：アシスタントはどの言語でも重要なクリックの前に確認し、GoogleのCookieバナーは拒否されます。',
+  'context.saveImage': '名前を付けて画像を保存…'
 } satisfies Locale

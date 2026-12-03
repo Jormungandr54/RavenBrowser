@@ -493,7 +493,8 @@ export const en = {
   'settings.about': 'About',
   'settings.madeBy': 'Made by {name}',
   'news.startPage': 'Arrange the start page with “Customize”, and find settings faster with the new submenu.',
-  'news.safer': 'Safer: the assistant asks before risky clicks in every language, and Google’s cookie banner is rejected.'
+  'news.safer': 'Safer: the assistant asks before risky clicks in every language, and Google’s cookie banner is rejected.',
+  'context.saveImage': 'Save image as…'
 }
 
 export type MessageKey = keyof typeof en

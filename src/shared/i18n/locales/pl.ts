@@ -488,5 +488,6 @@ export default {
   'settings.about': 'Informacje',
   'settings.madeBy': 'Autor: {name}',
   'news.startPage': 'Ułóż stronę startową przyciskiem „Dostosuj” i szybciej znajduj ustawienia w nowym podmenu.',
-  'news.safer': 'Bezpieczniej: asystent pyta przed ryzykownymi kliknięciami w każdym języku, a baner cookie Google jest odrzucany.'
+  'news.safer': 'Bezpieczniej: asystent pyta przed ryzykownymi kliknięciami w każdym języku, a baner cookie Google jest odrzucany.',
+  'context.saveImage': 'Zapisz obraz jako…'
 } satisfies Locale

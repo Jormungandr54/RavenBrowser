@@ -474,5 +474,6 @@ export default {
   'settings.about': 'Kuhusu',
   'settings.madeBy': 'Imetengenezwa na {name}',
   'news.startPage': 'Panga ukurasa wa mwanzo kwa “Binafsisha”, na upate mipangilio haraka kupitia menyu ndogo mpya.',
-  'news.safer': 'Salama zaidi: msaidizi huuliza kabla ya mibofyo hatari katika kila lugha, na bango la vidakuzi la Google hukataliwa.'
+  'news.safer': 'Salama zaidi: msaidizi huuliza kabla ya mibofyo hatari katika kila lugha, na bango la vidakuzi la Google hukataliwa.',
+  'context.saveImage': 'Hifadhi picha kama…'
 } satisfies Locale
