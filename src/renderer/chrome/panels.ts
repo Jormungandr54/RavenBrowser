@@ -1,6 +1,7 @@
 // The full-window hub: Settings, History, Downloads, Passwords, Accounts, Extensions.
 // Opened from the gear button, the ⋮ menu or shortcuts; the same shortcut closes it again.
 import type { DownloadInfo, HistoryEntry, PrivacyReport, SavedPassword } from '@shared/types'
+import { locale, t, tNodes } from '../i18n'
 import { icon } from '../icons'
 import { $, app, avatar, el, hostname, openUrl, raven } from './dom'
 import { fillSettings } from './settings'
@@ -66,8 +67,8 @@ function dayLabel(time: number): string {
   const daysAgo = Math.round((new Date().setHours(0, 0, 0, 0) - day) / 86_400_000)
   const label =
     daysAgo <= 1
-      ? new Intl.RelativeTimeFormat(navigator.language, { numeric: 'auto' }).format(-daysAgo, 'day')
-      : new Date(time).toLocaleDateString(navigator.language, { weekday: 'long', day: 'numeric', month: 'long' })
+      ? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-daysAgo, 'day')
+      : new Date(time).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
   return label.charAt(0).toUpperCase() + label.slice(1)
 }
 
@@ -79,13 +80,13 @@ async function renderHistory(): Promise<void> {
 function drawHistory(): void {
   const list = $('history-list')
   if (!app.settings?.privacy.history) {
-    list.replaceChildren(el('p', 'muted', 'History is turned off (Settings → Browsing).'))
+    list.replaceChildren(el('p', 'muted', t('history.off')))
     return
   }
   const q = $<HTMLInputElement>('history-search').value.trim().toLowerCase()
   const shown = historyEntries.filter((h) => !q || h.title.toLowerCase().includes(q) || h.url.toLowerCase().includes(q))
   if (!shown.length) {
-    list.replaceChildren(el('p', 'muted', q ? 'No matches.' : 'Pages you visit will show up here.'))
+    list.replaceChildren(el('p', 'muted', q ? t('common.noMatches') : t('history.empty')))
     return
   }
   const groups = new Map<string, HistoryEntry[]>()
@@ -109,7 +110,7 @@ function drawHistory(): void {
         link.addEventListener('auxclick', (e) => {
           if (e.button === 1) void raven.tabs.create(h.url)
         })
-        const time = new Date(h.time).toLocaleTimeString(navigator.language, { hour: '2-digit', minute: '2-digit' })
+        const time = new Date(h.time).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
         link.append(el('span', 'time', time))
         if (h.favicon) {
           const img = el('img')
@@ -120,7 +121,7 @@ function drawHistory(): void {
         } else link.append(avatar(hostname(h.url)))
         link.append(el('span', 'title', h.title || hostname(h.url)), el('span', 'sub', hostname(h.url)))
         const remove = el('button', 'icon')
-        remove.title = 'Remove from history'
+        remove.title = t('history.remove')
         remove.append(icon('close', 14))
         remove.addEventListener('click', async () => {
           await raven.history.remove(h.url)
@@ -137,7 +138,7 @@ function drawHistory(): void {
 
 $('history-search').addEventListener('input', drawHistory)
 $('clear-all-history').addEventListener('click', async () => {
-  if (!confirm('Delete all history? This cannot be undone.')) return
+  if (!confirm(t('history.confirmClear'))) return
   await raven.history.clear()
   void renderHistory()
 })
@@ -146,24 +147,14 @@ $('clear-all-history').addEventListener('click', async () => {
 
 let report: PrivacyReport = { sites: [], banners: {} }
 
-/** Plain words for what a page tried to load (Electron's resource types). */
-const KIND: Record<string, string> = {
-  script: 'script',
-  image: 'tracking pixel or image',
-  xhr: 'data request',
-  ping: 'ping',
-  subFrame: 'embedded frame',
-  stylesheet: 'style sheet',
-  media: 'media',
-  font: 'font',
-  webSocket: 'live connection',
-  object: 'plugin',
-  cspReport: 'report',
-  other: 'other'
+/** Plain words for what a page tried to load (Electron's resource types, kind.* texts). */
+const kind = (type: string): string => {
+  const text = t(`kind.${type}`)
+  return text === `kind.${type}` ? type : text
 }
 
 const dateTime = (t: number): string =>
-  new Date(t).toLocaleString(navigator.language, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  new Date(t).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
 async function renderPrivacy(): Promise<void> {
   report = await raven.privacy.report()
@@ -175,7 +166,7 @@ function drawPrivacy(): void {
   const summary = $('privacy-summary')
   if (!app.settings?.privacy.history) {
     summary.replaceChildren()
-    list.replaceChildren(el('p', 'muted', 'The report is off because history is turned off (Settings → Browsing).'))
+    list.replaceChildren(el('p', 'muted', t('privacy.off')))
     return
   }
   // One row per site: sites with blocked trackers, plus sites where only a banner was rejected.
@@ -189,13 +180,13 @@ function drawPrivacy(): void {
   const companies = new Set(sites.flatMap((s) => s.destinations.map((d) => d.domain)))
   summary.replaceChildren(
     ...[
-      [String(trackers), 'ads and trackers blocked'],
-      [String(companies.size), 'tracking domains stopped'],
-      [String(Object.keys(banners).length), 'cookie banners rejected'],
-      [String(sites.length), 'sites']
+      [trackers, t('privacy.statBlocked')],
+      [companies.size, t('privacy.statDomains')],
+      [Object.keys(banners).length, t('privacy.statBanners')],
+      [sites.length, t('privacy.statSites')]
     ].map(([n, label]) => {
       const box = el('div')
-      box.append(el('strong', '', n), el('span', '', label))
+      box.append(el('strong', '', n.toLocaleString(locale)), el('span', '', String(label)))
       return box
     })
   )
@@ -203,7 +194,7 @@ function drawPrivacy(): void {
   const q = $<HTMLInputElement>('privacy-search').value.trim().toLowerCase()
   const shown = sites.filter((s) => !q || s.site.includes(q) || s.destinations.some((d) => d.domain.includes(q) || d.hosts.some((h) => h.includes(q))))
   if (!shown.length) {
-    list.replaceChildren(el('p', 'muted', q ? 'No matches.' : 'Nothing blocked yet. Browse a little and come back.'))
+    list.replaceChildren(el('p', 'muted', q ? t('common.noMatches') : t('privacy.empty')))
     return
   }
   list.replaceChildren(
@@ -212,8 +203,10 @@ function drawPrivacy(): void {
       const head = el('summary')
       const text = el('div', 'grow')
       const banner = banners[s.site]
-      const parts = [s.total ? `${s.total} blocked · ${s.destinations.length} tracking domain${s.destinations.length === 1 ? '' : 's'}` : 'No trackers blocked']
-      if (banner) parts.push(`cookie banner rejected${banner.platform !== 'other' ? ` (${banner.platform})` : ''}`)
+      const parts = s.total
+        ? [t('privacy.siteBlocked', { count: s.total }), t('privacy.trackingDomains', { count: s.destinations.length })]
+        : [t('privacy.noTrackers')]
+      if (banner) parts.push(banner.platform !== 'other' ? t('privacy.bannerRejectedBy', { platform: banner.platform }) : t('privacy.bannerRejected'))
       text.append(el('div', 'title', s.site), el('div', 'sub', parts.join(' · ')))
       head.append(avatar(s.site), text, el('span', 'when', dateTime(s.lastVisit)))
       card.append(head)
@@ -221,13 +214,15 @@ function drawPrivacy(): void {
       const body = el('div', 'site-body')
       if (banner) {
         const row = el('div', 'banner-row')
-        row.append(icon('check', 14), el('span', '', `Raven pressed "reject" on this site's cookie banner${banner.platform !== 'other' ? `, made with ${banner.platform}` : ''}, on ${dateTime(banner.time)}. The site remembers that choice.`))
+        const when = dateTime(banner.time)
+        const detail = banner.platform !== 'other' ? t('privacy.bannerDetailBy', { platform: banner.platform, date: when }) : t('privacy.bannerDetail', { date: when })
+        row.append(icon('check', 14), el('span', '', detail))
         body.append(row)
       }
       if (s.destinations.length) {
         const table = el('table', 'dest')
         const thead = el('tr')
-        thead.append(el('th', '', 'Where it was going'), el('th', '', 'What'), el('th', 'num', 'Blocked'))
+        thead.append(el('th', '', t('privacy.colWhere')), el('th', '', t('privacy.colWhat')), el('th', 'num', t('privacy.colBlocked')))
         table.append(thead)
         for (const d of s.destinations) {
           const tr = el('tr')
@@ -238,7 +233,7 @@ function drawPrivacy(): void {
           const example = el('div', 'example', d.example)
           example.title = d.example
           where.append(example)
-          tr.append(where, el('td', 'kinds', d.types.map((t) => KIND[t] ?? t).join(', ')), el('td', 'num', String(d.count)))
+          tr.append(where, el('td', 'kinds', d.types.map(kind).join(', ')), el('td', 'num', String(d.count)))
           table.append(tr)
         }
         body.append(table)
@@ -251,7 +246,7 @@ function drawPrivacy(): void {
 
 $('privacy-search').addEventListener('input', drawPrivacy)
 $('clear-privacy').addEventListener('click', async () => {
-  if (!confirm('Clear the privacy report? Raven also forgets which sites it rejected cookie banners on.')) return
+  if (!confirm(t('privacy.confirmClear'))) return
   await raven.privacy.clear()
   void renderPrivacy()
 })
@@ -268,7 +263,7 @@ function renderDownloadButton(): void {
   const total = running.reduce((n, d) => n + d.total, 0)
   const received = running.reduce((n, d) => n + d.received, 0)
   button.style.setProperty('--p', running.length && total ? String(received / total) : '0')
-  button.title = running.length ? `Downloading ${running.length} file${running.length === 1 ? '' : 's'} (Ctrl+J)` : 'Downloads (Ctrl+J)'
+  button.title = `${running.length ? t('downloads.downloading', { count: running.length }) : t('nav.downloads')} (Ctrl+J)`
   // Bounce once when a download finishes.
   const finished = downloadList.filter((d) => d.state === 'completed' && !seenDone.has(d.id))
   if (finished.length) {
@@ -298,12 +293,13 @@ function renderDownloads(): void {
       ? downloadList.map((d) => {
           const li = el('li', d.state === 'cancelled' || d.state === 'interrupted' ? 'gone' : '')
           const text = el('div', 'grow')
+          const progress = d.total ? t('downloads.progress', { received: size(d.received), total: size(d.total) }) : size(d.received)
           const status = {
-            progressing: d.total ? `${size(d.received)} of ${size(d.total)}` : size(d.received),
-            paused: `Paused · ${size(d.received)}${d.total ? ` of ${size(d.total)}` : ''}`,
-            completed: `${size(d.total || d.received)} · ${hostname(d.url)}${d.risky ? ' · Can run programs, open with care' : ''}`,
-            cancelled: 'Cancelled',
-            interrupted: 'Failed or interrupted'
+            progressing: progress,
+            paused: `${t('downloads.paused')} · ${progress}`,
+            completed: `${size(d.total || d.received)} · ${hostname(d.url)}${d.risky ? ` · ${t('downloads.risky')}` : ''}`,
+            cancelled: t('downloads.cancelled'),
+            interrupted: t('downloads.failed')
           }[d.state]
           text.append(el('div', 'title', d.filename), el('div', 'sub', status))
           if (d.state === 'progressing' || d.state === 'paused') {
@@ -320,23 +316,23 @@ function renderDownloads(): void {
             actions.append(b)
           }
           if (d.state === 'completed') {
-            button('Open', 'open')
-            button('Show in folder', 'show')
+            button(t('common.open'), 'open')
+            button(t('downloads.showInFolder'), 'show')
           }
-          if (d.state === 'progressing') button('Pause', 'pause')
-          if (d.state === 'paused') button('Resume', 'resume')
-          if (d.state === 'progressing' || d.state === 'paused') button('Cancel', 'cancel')
+          if (d.state === 'progressing') button(t('downloads.pause'), 'pause')
+          if (d.state === 'paused') button(t('downloads.resume'), 'resume')
+          if (d.state === 'progressing' || d.state === 'paused') button(t('common.cancel'), 'cancel')
           if (d.state !== 'progressing' && d.state !== 'paused') {
             const remove = el('button', 'icon')
             remove.append(icon('close', 14))
-            remove.title = 'Remove from list'
+            remove.title = t('downloads.removeFromList')
             remove.addEventListener('click', () => void raven.downloads.act(d.id, 'remove'))
             actions.append(remove)
           }
           li.append(avatar(d.filename.split('.').pop() || d.filename), text, actions)
           return li
         })
-      : [el('li', 'muted', 'Files you download will show up here.')])
+      : [el('li', 'muted', t('downloads.empty'))])
   )
 }
 
@@ -376,7 +372,7 @@ async function renderPasswords(): Promise<void> {
     ...(never.length
       ? never.map((origin) => {
           const li = el('li')
-          const undo = el('button', '', 'Allow again')
+          const undo = el('button', '', t('passwords.allowAgain'))
           undo.addEventListener('click', () => {
             const s = app.settings
             if (s) void raven.settings.update({ passwords: { ...s.passwords, neverSave: s.passwords.neverSave.filter((o) => o !== origin) } })
@@ -384,7 +380,7 @@ async function renderPasswords(): Promise<void> {
           li.append(el('div', 'grow', hostname(origin)), undo)
           return li
         })
-      : [el('li', 'muted', 'No sites.')])
+      : [el('li', 'muted', t('passwords.noSites'))])
   )
 }
 
@@ -398,32 +394,35 @@ function drawPasswords(): void {
           const text = el('div', 'grow')
           const secret = el('code', '', '••••••••')
           const sub = el('div', 'sub')
-          sub.append(p.username || '(no username)', ' · ', secret)
+          sub.append(p.username || t('passwords.noUsername'), ' · ', secret)
           text.append(el('div', 'title', hostname(p.origin)), sub)
           const actions = el('div', 'actions')
-          const show = el('button', '', 'Show')
+          const show = el('button', '', t('passwords.show'))
+          let shown = false
           show.addEventListener('click', async () => {
-            if (show.textContent === 'Hide') {
+            if (shown) {
               secret.textContent = '••••••••'
-              show.textContent = 'Show'
+              show.textContent = t('passwords.show')
+              shown = false
               return
             }
             const pw = await raven.passwords.reveal(p.id)
             if (pw === undefined) return // cancelled at the sign-in prompt, or it couldn't be decrypted
             secret.textContent = pw
-            show.textContent = 'Hide'
+            show.textContent = t('passwords.hide')
+            shown = true
           })
-          const copy = el('button', '', 'Copy')
+          const copy = el('button', '', t('passwords.copy'))
           copy.addEventListener('click', async () => {
             const pw = await raven.passwords.reveal(p.id)
             if (pw === undefined) return
             await navigator.clipboard.writeText(pw)
-            copy.textContent = 'Copied'
-            setTimeout(() => (copy.textContent = 'Copy'), 1500)
+            copy.textContent = t('passwords.copied')
+            setTimeout(() => (copy.textContent = t('passwords.copy')), 1500)
           })
-          const del = el('button', '', 'Delete')
+          const del = el('button', '', t('common.delete'))
           del.addEventListener('click', async () => {
-            if (!confirm(`Delete the saved login for ${p.username || 'this account'} on ${hostname(p.origin)}?`)) return
+            if (!confirm(t('passwords.confirmDelete', { user: p.username || t('passwords.thisAccount'), site: hostname(p.origin) }))) return
             await raven.passwords.remove(p.id)
             void renderPasswords()
           })
@@ -431,7 +430,7 @@ function drawPasswords(): void {
           li.append(avatar(hostname(p.origin)), text, actions)
           return li
         })
-      : [el('li', 'muted', q ? 'No matches.' : 'No saved passwords yet. Raven offers to save them when you sign in to a site.')])
+      : [el('li', 'muted', q ? t('common.noMatches') : t('passwords.empty'))])
   )
 }
 $('pw-search').addEventListener('input', drawPasswords)
@@ -439,38 +438,38 @@ $('pw-search').addEventListener('input', drawPasswords)
 // ---------- accounts (sites you're signed in to)
 
 async function renderAccounts(): Promise<void> {
-  $('accounts').replaceChildren(el('li', 'muted', 'Loading…'))
+  $('accounts').replaceChildren(el('li', 'muted', t('common.loading')))
   const info = await raven.accounts.list()
   $('accounts').replaceChildren(
     ...(info.signedIn.length
       ? info.signedIn.map((a) => {
           const li = el('li')
           const text = el('div', 'grow')
-          text.append(el('div', 'title', a.service), el('div', 'sub', a.user ? a.user : `Signed in on ${a.domain}`))
-          const open = el('button', '', 'Open')
+          text.append(el('div', 'title', a.service), el('div', 'sub', a.user ? a.user : t('accounts.signedInOn', { domain: a.domain })))
+          const open = el('button', '', t('common.open'))
           open.addEventListener('click', () => {
             closeHub()
             void raven.tabs.create(a.url)
           })
-          const out = el('button', '', 'Sign out')
+          const out = el('button', '', t('accounts.signOut'))
           out.addEventListener('click', async () => {
             out.disabled = true
-            out.textContent = 'Signing out…'
+            out.textContent = t('accounts.signingOut')
             await raven.accounts.signOut(a.domain)
             void renderAccounts()
           })
           li.append(avatar(a.service), text, open, out)
           return li
         })
-      : [el('li', 'muted', "You're not signed in to any known service.")])
+      : [el('li', 'muted', t('accounts.none'))])
   )
   $('sites').replaceChildren(
     ...(info.others.length
       ? info.others.map((s) => {
           const li = el('li')
           const text = el('div', 'grow')
-          text.append(el('div', '', s.domain), el('div', 'sub', `${s.cookies} cookie${s.cookies === 1 ? '' : 's'}`))
-          const clear = el('button', '', 'Delete data')
+          text.append(el('div', '', s.domain), el('div', 'sub', t('accounts.cookies', { count: s.cookies })))
+          const clear = el('button', '', t('accounts.deleteData'))
           clear.addEventListener('click', async () => {
             clear.disabled = true
             await raven.accounts.signOut(s.domain)
@@ -479,7 +478,7 @@ async function renderAccounts(): Promise<void> {
           li.append(avatar(s.domain), text, clear)
           return li
         })
-      : [el('li', 'muted', 'No other site is storing data.')])
+      : [el('li', 'muted', t('accounts.noOthers'))])
   )
 }
 $('refresh-accounts').addEventListener('click', () => void renderAccounts())
@@ -499,11 +498,11 @@ async function renderExtensions(): Promise<void> {
             li.append(img)
           } else li.append(avatar(x.name))
           const text = el('div', 'grow')
-          const source = x.source === 'store' ? 'Chrome Web Store' : 'Folder'
+          const source = x.source === 'store' ? 'Chrome Web Store' : t('extensions.fromFolder')
           text.append(el('div', 'title', `${x.name} `), el('div', 'sub', `${x.version} · ${source} · ${x.description}`))
           if (x.error) text.append(el('div', 'err', x.error))
           const sw = el('label', 'switch')
-          sw.title = x.enabled ? 'Turn off' : 'Turn on'
+          sw.title = t(x.enabled ? 'extensions.turnOff' : 'extensions.turnOn')
           const box = el('input')
           box.type = 'checkbox'
           box.checked = x.enabled
@@ -512,7 +511,7 @@ async function renderExtensions(): Promise<void> {
             void renderExtensions()
           })
           sw.append(box, el('span'))
-          const remove = el('button', '', 'Remove')
+          const remove = el('button', '', t('common.remove'))
           remove.addEventListener('click', async () => {
             await raven.extensions.remove(x.id)
             void renderExtensions()
@@ -520,18 +519,23 @@ async function renderExtensions(): Promise<void> {
           li.append(text, sw, remove)
           return li
         })
-      : [el('li', 'muted', 'No extensions yet.')])
+      : [el('li', 'muted', t('extensions.none'))])
   )
 }
 
 async function install(work: () => Promise<unknown>): Promise<void> {
   const status = $('ext-status')
-  status.textContent = 'Installing…'
+  status.textContent = t('common.installing')
   try {
     const ext = (await work()) as { name: string; error?: string } | null
-    status.textContent = ext ? (ext.error ? `Installed ${ext.name}, but it couldn't start: ${ext.error}` : `${ext.name} installed.`) : ''
+    status.textContent = ext
+      ? ext.error
+        ? t('extensions.installedBroken', { name: ext.name, error: ext.error })
+        : t('extensions.installed', { name: ext.name })
+      : ''
   } catch (err) {
-    status.textContent = `Couldn't install: ${err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err)}`
+    const error = err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err)
+    status.textContent = t('extensions.installFailed', { error })
   }
   void renderExtensions()
 }
@@ -543,7 +547,11 @@ $('ext-form').addEventListener('submit', (e) => {
   void install(() => raven.extensions.install(input.value.trim())).then(() => (input.value = ''))
 })
 $('ext-folder').addEventListener('click', () => void install(() => raven.extensions.loadFolder()))
-$('open-store').addEventListener('click', (e) => {
+// "Open an extension in the {store} and press {button}…": the link and the bold label sit where each language puts them.
+const storeLink = el('a', '', 'Chrome Web Store')
+storeLink.href = '#'
+$('ext-intro').replaceChildren(...tNodes('extensions.intro', { store: storeLink, button: el('b', '', t('toolbar.addToRaven')) }))
+storeLink.addEventListener('click', (e) => {
   e.preventDefault()
   closeHub()
   void raven.tabs.create('https://chromewebstore.google.com/')

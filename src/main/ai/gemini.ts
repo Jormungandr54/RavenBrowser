@@ -2,6 +2,7 @@ import { app } from 'electron'
 import type { TokenUsage } from '@shared/types'
 import type { ToolDef } from './browserTools'
 import { type AIProvider, type ChatRequest, MAX_TOKENS, systemPrompt } from './provider'
+import { t } from '../i18n'
 
 /** Most browser actions in one turn before the assistant stops and reports back. */
 const MAX_STEPS = 30
@@ -58,7 +59,7 @@ export class GeminiProvider implements AIProvider {
 
   async chat(req: ChatRequest, savedKey: string | undefined): Promise<{ usage?: TokenUsage }> {
     const apiKey = savedKey || process.env['GEMINI_API_KEY']
-    if (!apiKey) throw new Error('No Gemini API key set. Add one in Settings → AI, or paste it in the chat.')
+    if (!apiKey) throw new Error(t('ai.noKey', { provider: 'Gemini' }))
 
     this.beginTurn(req.userText, req.memory)
     const body = {
@@ -237,9 +238,9 @@ async function errorMessage(res: Response): Promise<string> {
     /* no JSON body */
   }
   if (res.status === 401 || res.status === 403 || /API_KEY_INVALID|UNAUTHENTICATED|ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(reason))
-    return `Google rejected the Gemini API key${detail ? ` (${detail})` : ''}. Check it in Settings → AI, or create a new one at aistudio.google.com.`
-  if (res.status === 404) return `Gemini doesn't know the model you picked${detail ? ` (${detail})` : ''}. Choose another one in Settings → AI.`
-  if (res.status === 429) return 'Gemini quota or rate limit reached. Try again in a moment, or check your plan in Google AI Studio.'
-  if (res.status >= 500) return `Gemini is having problems right now (${res.status}). Try again later.`
-  return `Gemini error (${res.status})${detail ? `: ${detail}` : ''}`
+    return `${t('ai.geminiKey')}${detail ? ` (${detail})` : ''}`
+  if (res.status === 404) return `${t('ai.geminiModel')}${detail ? ` (${detail})` : ''}`
+  if (res.status === 429) return t('ai.geminiQuota')
+  if (res.status >= 500) return t('ai.serviceDown', { provider: 'Gemini', status: String(res.status) })
+  return `${t('ai.serviceError', { provider: 'Gemini', status: String(res.status) })}${detail ? `: ${detail}` : ''}`
 }

@@ -5,6 +5,7 @@ import { ClaudeProvider } from './claude'
 import { DeepSeekProvider } from './deepseek'
 import { GeminiProvider } from './gemini'
 import type { AIProvider, ChatRequest } from './provider'
+import { t } from '../i18n'
 
 /** Register new AI providers here. */
 const providers: AIProvider[] = [new ClaudeProvider(), new DeepSeekProvider(), new GeminiProvider()]
@@ -24,7 +25,7 @@ export function resetConversations(): void {
 
 export async function chat(providerId: string, req: ChatRequest): Promise<{ usage?: TokenUsage }> {
   const provider = providers.find((p) => p.id === providerId)
-  if (!provider) throw new Error(`Unknown AI provider "${providerId}"`)
+  if (!provider) throw new Error(t('ai.unknownProvider', { provider: providerId }))
   try {
     return await provider.chat(req, settingsStore().getApiKey(provider.id))
   } catch (err) {
@@ -34,12 +35,12 @@ export async function chat(providerId: string, req: ChatRequest): Promise<{ usag
 
 function friendlyError(err: unknown): string {
   if (err instanceof Anthropic.AuthenticationError)
-    return 'The API key was rejected. Check it in Settings → AI.'
-  if (err instanceof Anthropic.RateLimitError) return 'Rate limited by the AI provider. Try again in a moment.'
-  if (err instanceof Anthropic.APIConnectionError) return 'Could not reach the AI provider. Check your connection.'
-  if (err instanceof Anthropic.APIError) return `AI provider error (${err.status ?? '?'}): ${err.message}`
+    return t('ai.keyRejected')
+  if (err instanceof Anthropic.RateLimitError) return t('ai.rateLimited')
+  if (err instanceof Anthropic.APIConnectionError) return t('ai.unreachable')
+  if (err instanceof Anthropic.APIError) return t('ai.providerError', { status: String(err.status ?? '?'), message: err.message })
   // The Anthropic SDK's message when no key was given at all.
   if (err instanceof Error && /could not resolve authentication method/i.test(err.message))
-    return 'No Anthropic API key set. Add one in Settings → AI, or paste it in the chat.'
+    return t('ai.noKey', { provider: 'Anthropic' })
   return err instanceof Error ? err.message : String(err)
 }

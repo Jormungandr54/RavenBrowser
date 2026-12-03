@@ -5,6 +5,7 @@ import type { ExtensionInfo } from '@shared/types'
 import { verifyCrx } from './crx'
 import { summarizePermissions } from './permissions'
 import { extractZip } from './zip'
+import { t } from '../i18n'
 
 /** Biggest extension package accepted from the store. */
 const MAX_CRX_BYTES = 100 * 1024 * 1024
@@ -53,16 +54,16 @@ export class ExtensionManager {
   /** Install from a Chrome Web Store link or extension id. */
   async installFromStore(input: string): Promise<ExtensionInfo> {
     const id = input.match(STORE_ID)?.[1]
-    if (!id) throw new Error('Paste a Chrome Web Store link (chromewebstore.google.com/detail/…) or a 32-letter extension id.')
+    if (!id) throw new Error(t('extensions.errorLink'))
     const url =
       'https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx2,crx3' +
       `&prodversion=${process.versions.chrome}&x=${encodeURIComponent(`id=${id}&uc`)}`
     const res = await net.fetch(url)
-    if (!res.ok) throw new Error(`Couldn't download the extension (${res.status}).`)
-    if (Number(res.headers.get('content-length') ?? 0) > MAX_CRX_BYTES) throw new Error('The extension package is too large.')
+    if (!res.ok) throw new Error(t('extensions.errorDownload', { status: String(res.status) }))
+    if (Number(res.headers.get('content-length') ?? 0) > MAX_CRX_BYTES) throw new Error(t('extensions.errorTooLarge'))
     const crx = Buffer.from(await res.arrayBuffer())
-    if (crx.length < 100) throw new Error('The Chrome Web Store returned no package for this extension.')
-    if (crx.length > MAX_CRX_BYTES) throw new Error('The extension package is too large.')
+    if (crx.length < 100) throw new Error(t('extensions.errorEmpty'))
+    if (crx.length > MAX_CRX_BYTES) throw new Error(t('extensions.errorTooLarge'))
     // Must be signed by the key behind this id; unsigned or swapped packages are refused.
     const zip = verifyCrx(crx, id)
 
@@ -74,8 +75,8 @@ export class ExtensionManager {
       extractZip(zip, tmp)
       // Chrome refuses unpacked extensions with reserved names like _metadata.
       rmSync(join(tmp, '_metadata'), { recursive: true, force: true })
-      if (!existsSync(join(tmp, 'manifest.json'))) throw new Error('The package has no manifest.json.')
-      if (!(await this.approve(tmp))) throw new Error('Installation cancelled.')
+      if (!existsSync(join(tmp, 'manifest.json'))) throw new Error(t('extensions.errorNoManifest'))
+      if (!(await this.approve(tmp))) throw new Error(t('extensions.cancelled'))
     } catch (err) {
       rmSync(tmp, { recursive: true, force: true })
       throw err
@@ -93,8 +94,8 @@ export class ExtensionManager {
   }
 
   async loadFolder(path: string): Promise<ExtensionInfo> {
-    if (!existsSync(join(path, 'manifest.json'))) throw new Error('That folder has no manifest.json.')
-    if (!(await this.approve(path))) throw new Error('Cancelled.')
+    if (!existsSync(join(path, 'manifest.json'))) throw new Error(t('extensions.errorFolderNoManifest'))
+    if (!(await this.approve(path))) throw new Error(t('extensions.cancelled'))
     const existing = this.entries.find((e) => e.path === path)
     const entry: Entry = existing ?? { key: `folder-${Date.now()}`, path, source: 'folder', enabled: true }
     entry.enabled = true
@@ -111,20 +112,20 @@ export class ExtensionManager {
     try {
       manifest = JSON.parse(readFileSync(join(path, 'manifest.json'), 'utf-8'))
     } catch {
-      throw new Error('The extension’s manifest.json could not be read.')
+      throw new Error(t('extensions.errorBadManifest'))
     }
     const clean = (s: string): string => s.replace(/\s+/g, ' ').trim().slice(0, 80)
-    const name = clean(localized(path, manifest, String(manifest.name ?? 'Unknown extension')))
+    const name = clean(localized(path, manifest, String(manifest.name ?? t('extensions.unknownName'))))
     const version = clean(String(manifest.version ?? ''))
     const { lines, serious } = summarizePermissions(manifest)
     const options = {
       type: serious ? ('warning' as const) : ('question' as const),
-      title: 'Add extension?',
-      message: `Add “${name}”${version ? ` (version ${version})` : ''} to Raven?`,
+      title: t('extDialog.title'),
+      message: version ? t('extDialog.messageVersion', { name, version }) : t('extDialog.message', { name }),
       detail:
-        (lines.length ? `It will be able to:\n${lines.map((l) => `• ${l}`).join('\n')}` : 'It asks for no special permissions.') +
-        '\n\nExtensions can see and change what you do on the sites they have access to. Only add ones you trust.',
-      buttons: ['Cancel', 'Add extension'],
+        (lines.length ? `${t('extDialog.canDo')}\n${lines.map((l) => `• ${l}`).join('\n')}` : t('extDialog.noPermissions')) +
+        `\n\n${t('extDialog.warning')}`,
+      buttons: [t('common.cancel'), t('extDialog.add')],
       defaultId: 0,
       cancelId: 0,
       noLink: true
@@ -187,13 +188,13 @@ export class ExtensionManager {
     }
     return {
       id: entry.key,
-      name: localized(entry.path, manifest, String(manifest.name ?? 'Unknown extension')),
+      name: localized(entry.path, manifest, String(manifest.name ?? t('extensions.unknownName'))),
       version: String(manifest.version ?? ''),
       description: localized(entry.path, manifest, String(manifest.description ?? '')),
       enabled: entry.enabled,
       source: entry.source,
       icon: icon(entry.path, manifest),
-      error: entry.enabled && !this.loaded.has(entry.key) ? (this.errors.get(entry.key) ?? 'Not loaded') : undefined
+      error: entry.enabled && !this.loaded.has(entry.key) ? (this.errors.get(entry.key) ?? t('extensions.notLoaded')) : undefined
     }
   }
 

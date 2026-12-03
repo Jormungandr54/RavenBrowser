@@ -45,6 +45,8 @@ Older versions and release notes are on the [Releases page](https://github.com/J
 
 **Make it yours.** Theme, accent color, homepage, search engine, the assistant's corner, AI model and instructions.
 
+**Your language.** 27 languages, from Catalan, Basque and Aranese to Chinese, Hindi and Arabic. Raven follows your computer's language, or pick one in Settings.
+
 <details>
 <summary><b>Keyboard shortcuts</b></summary>
 

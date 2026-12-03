@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, type DownloadItem, type Session, shell } fr
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import type { DownloadAction, DownloadInfo } from '@shared/types'
+import { t } from '../i18n'
 import { settingsStore } from '../settings/store'
 
 const MAX_KEPT = 100
@@ -78,12 +79,10 @@ class Downloads {
     if (isRiskyFile(info.path || info.filename)) {
       const options = {
         type: 'warning' as const,
-        title: 'Open this file?',
-        message: `“${info.filename}” can run programs on your computer.`,
-        detail:
-          `It came from ${sourceHost(info.url)}. Only open it if you trust that site and expected this file. ` +
-          'Opening it could install software or give someone control of this computer.',
-        buttons: ['Cancel', 'Open anyway'],
+        title: t('downloadDialog.title'),
+        message: t('downloadDialog.message', { file: info.filename }),
+        detail: t('downloadDialog.detail', { host: sourceHost(info.url) }),
+        buttons: [t('common.cancel'), t('downloadDialog.open')],
         defaultId: 0,
         cancelId: 0,
         noLink: true
@@ -136,7 +135,7 @@ class Downloads {
   private track(item: DownloadItem): void {
     const id = crypto.randomUUID()
     if (settingsStore().get().downloads.askWhereToSave) {
-      item.setSaveDialogOptions({ title: 'Save file', defaultPath: join(app.getPath('downloads'), item.getFilename()) })
+      item.setSaveDialogOptions({ title: t('downloadDialog.saveTitle'), defaultPath: join(app.getPath('downloads'), item.getFilename()) })
     } else {
       const busy = new Set(this.list.filter((d) => this.items.has(d.id)).map((d) => d.path))
       item.setSavePath(uniquePath(app.getPath('downloads'), item.getFilename(), busy))

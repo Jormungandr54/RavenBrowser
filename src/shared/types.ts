@@ -52,6 +52,8 @@ export interface Task {
 export interface Settings {
   /** Settings format version, for one-time migrations. */
   version: number
+  /** Language code from @shared/i18n LANGUAGES, or "auto" to follow the system. */
+  language: string
   theme: ThemeMode
   /** Accent color used across the UI (CSS color). */
   accentColor: string
@@ -118,6 +120,7 @@ export const SETTINGS_VERSION = 2
 
 export const DEFAULT_SETTINGS: Settings = {
   version: SETTINGS_VERSION,
+  language: 'auto',
   theme: 'system',
   accentColor: '#7c5cff',
   intro: true,
@@ -136,7 +139,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ai: {
     enabled: true,
     provider: 'claude',
-    model: 'claude-opus-5-5',
+    // Half Opus's price and reliable on multi-step browsing; Opus and Haiku are in Settings.
+    model: 'claude-sonnet-5-5',
     customInstructions: '',
     replyLength: 'normal',
     memory: 12
@@ -228,6 +232,7 @@ export type ChatEvent =
 
 /** Where the automatic updater is (see src/main/updater.ts). */
 export type UpdateStatus =
+  /** reason is a message key from @shared/i18n; the UI translates it. */
   | { state: 'unsupported'; reason: string }
   | { state: 'idle' }
   | { state: 'checking' }
@@ -452,6 +457,8 @@ export const IPC = {
   chromeHeight: 'chrome:height',
   /** chrome -> main: open the assistant with a question (from the start page). */
   assistantAskFromUi: 'assistant:ask-from-ui',
+  /** Raven's UI pages -> main (sync, once at start-up): the UI language and its texts. */
+  i18nGet: 'i18n:get',
   // cookie rejection (page preload -> main)
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'
@@ -471,3 +478,14 @@ export type AssistantMode = 'collapsed' | 'bubble' | 'expanded'
 export const CHROME_HEIGHT = 84
 
 export type DownloadAction = 'open' | 'show' | 'pause' | 'resume' | 'cancel' | 'remove' | 'clear'
+
+/** What Raven's UI pages get at start-up to show texts in the user's language. */
+export interface UiLanguage {
+  /** The language in use (a code from @shared/i18n LANGUAGES). */
+  lang: string
+  dir: 'ltr' | 'rtl'
+  /** The language "auto" picks on this computer, for the Settings menu. */
+  systemLang: string
+  /** Every text, in that language, with English filling the gaps. */
+  messages: Record<string, string>
+}

@@ -97,7 +97,7 @@ async function run() {
   check('the assistant page is loaded', !!assistantView)
   if (assistantView) {
     const keys = await assistantView.executeJavaScript('Object.keys(window.raven).sort().join(",")')
-    check('assistant only gets the small API', keys === 'ai,assistant,platform,settings', keys)
+    check('assistant only gets the small API', keys === 'ai,assistant,i18n,platform,settings', keys)
     const homepageBefore = (await ui('raven.settings.get()')).homepage
     await assistantView.executeJavaScript(`raven.settings.update({ homepage: 'https://evil.example/', ai: { memory: 12 } })`)
     check('assistant cannot change settings outside its AI ones', (await ui('raven.settings.get()')).homepage === homepageBefore)

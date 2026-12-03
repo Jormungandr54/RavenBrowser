@@ -25,7 +25,7 @@ Raven is an [Electron](https://www.electronjs.org) app: Chromium draws the web p
 | `src/preload/` | small scripts injected into pages | the bridge between pages/UI and the main process |
 | `src/renderer/` | Raven's own pages (HTML/CSS/TS) | the tab strip, toolbar, start page, settings, assistant chat |
 
-`src/shared/types.ts` holds the types, default settings and IPC channel names used by all three.
+`src/shared/types.ts` holds the types, default settings and IPC channel names used by all three. `src/shared/i18n/` holds every text Raven shows, in every language (see [Languages](#languages)).
 
 ```
 src/
@@ -53,6 +53,7 @@ src/
     ai/                   AI providers and the tools the assistant uses in the browser; untrusted.ts handles page text
     settings/store.ts     settings file and encrypted API keys
     settings/sanitize.ts  checks every setting value before it is saved or loaded
+    i18n.ts               the language in use, t() for main-process texts, and the texts sent to the UI
   preload/
     ui.ts                 `window.raven`, the only API Raven's UI has
     assistant.ts          the small `window.raven` the assistant overlay gets (no browser control)
@@ -65,8 +66,15 @@ src/
     icons.ts              the UI's icons (a few Lucide icons copied in, ISC license)
     fonts/                title fonts: Space Grotesk (headings) and Source Serif 4 (clock, intro tagline), OFL, declared in theme.css
     assistant/            the assistant (an egg that cracks open, character.ts) and its chat
+    i18n.ts               t() and localize() for the UI pages
+  shared/i18n/
+    en.ts                 every text, in English (the master list)
+    index.ts              the language list, how one is picked, plural forms
+    locales/              one file per language
 build/icon.png, icon.ico  app icons (rendered from logo.svg: 1024 px PNG; ICO with 16–256 px for Windows)
 test/app.test.cjs         end-to-end tests
+test/languages.test.cjs   checks the UI in Catalan, then switches to Arabic (right to left)
+scripts/check-locales.mjs reports untranslated texts and broken {placeholders} in translations
 ```
 
 ### Security model
@@ -118,10 +126,20 @@ These are not negotiable:
 - **Prompt injection** is the main risk, since any page the assistant reads can try to give it orders. So: it only opens `http(s)` addresses; it never sees password fields; page text is cut down to what a person could see and wrapped by `untrusted.ts` as data; risky clicks, form submits, card or password fields and going to another site after reading a page ask the user first (`gate` in `browserTools.ts`); and a click is refused if the element is covered or changed after the user said yes. When you add a tool that changes something, decide whether it needs the same question.
 - Tokens cost money, so: the system prompt never changes between turns (page details go in the user message), past messages stay byte-identical so prompt caching works, and page text is only sent when the user turns on 📄.
 
+### Languages
+
+- **Never write user-facing text in code.** Add it to `src/shared/i18n/en.ts` with a key, then use `t('key')` (main process: `src/main/i18n.ts`; UI pages: `src/renderer/i18n.ts`) or, in HTML, `data-i18n="key"` (text), `data-i18n-placeholder`, `data-i18n-title` (tooltip and accessible name; `data-keys="Ctrl+T"` adds the shortcut).
+- Values go in `{braces}`: `t('extension.added', { name })`. A value that is an element (a link, a bold word) uses `tNodes()`, so each language can put it where its grammar needs.
+- Numbers that change the noun use plural keys: `'key#one'` and `'key#other'` in English, and `t('key', { count })` picks the right form with `Intl.PluralRules`. Languages add the forms they need (`#few`, `#many`, `#two`...).
+- A new English text shows in English in every other language until it is translated. Run `node scripts/check-locales.mjs --missing` to see what each language still lacks.
+- The language is the one chosen in Settings, else the first system language Raven has (`resolveLanguage`). Changing it reloads Raven's pages (`ipc.ts`). Arabic, Urdu and Persian set `dir="rtl"`: use logical CSS (`margin-inline-start`, `inset-inline-end`, `text-align: start`) instead of left/right.
+- Text sent to the AI (the system prompt, tool results) stays in English; the assistant answers in the user's language.
+
 ## Adding things
 
 - **A setting:** add it to `Settings` and `DEFAULT_SETTINGS` in `src/shared/types.ts` (old settings files are merged with the defaults), a field in `src/renderer/chrome/index.html`, and a line in `src/renderer/chrome/settings.ts`. Values are checked in `src/main/settings/sanitize.ts`: a true/false, short text or number setting works as is, but a list, a choice from fixed options, a web address or a number with limits needs an entry in `RULES` there, or its value is dropped (a list with no entry prints a warning).
 - **An AI provider:** implement `AIProvider` and add it to the list in `src/main/ai/index.ts`.
+- **A language:** copy a file in `src/shared/i18n/locales/`, translate it, add it to `locales/index.ts` and to `LANGUAGES` in `src/shared/i18n/index.ts` (code, its own name, text direction), then run `node scripts/check-locales.mjs`. A regional variant can start from another file (`es-419.ts` spreads `es.ts` and changes only what differs).
 - **A cookie-banner rule:** add an entry to `CMP_RULES` in `src/preload/consent/rules.ts` (selectors for the banner and its reject button), or words to `REJECT_WORDS` for the generic matcher. Rules must only ever click reject.
 - **A keyboard shortcut:** in `src/main/browser/commands.ts`. Shortcuts are handled in the main process (`before-input-event`) so they work while a web page has focus. Match `input.key` (the character the key types), not `input.code` (its position), so shortcuts follow the user's layout, and avoid AltGr combinations: many layouts need AltGr to type letters, and some keyboards have no AltGr.
 
@@ -138,7 +156,7 @@ The updater checks every download against the SHA-512 hash in the release's `lat
 
 ## Testing
 
-`npm test` builds Raven and runs `test/app.test.cjs`: it starts the real app with a throwaway profile and checks the assistant's isolation, settings validation, popups that need a click, session restore, tab sleeping, the auto-updater (against a fake local feed), HTTPS-first and ad blocking. Your own Raven profile is never touched. Some checks need an internet connection.
+`npm test` builds Raven and runs `test/app.test.cjs`: it starts the real app with a throwaway profile and checks the assistant's isolation, settings validation, popups that need a click, session restore, tab sleeping, the auto-updater (against a fake local feed), HTTPS-first and ad blocking. Your own Raven profile is never touched. Some checks need an internet connection. It then runs `test/languages.test.cjs`, which checks the UI in Catalan and the switch to Arabic.
 
 Packaged builds (`dist/`) use the real profile (`%APPDATA%\RavenBrowser` on Windows, `~/.config/RavenBrowser` on Linux), because Electron names it after `productName`. To test one safely, build it under another name: `npx electron-builder --dir -c.productName=RavenTest -c.extraMetadata.productName=RavenTest`.
 

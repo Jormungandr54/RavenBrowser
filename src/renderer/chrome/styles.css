@@ -58,12 +58,12 @@ button.icon:disabled { opacity: 0.35; cursor: default; background: transparent; 
 /* Hub (settings / accounts / extensions) covers the window below the toolbar; the page view is hidden meanwhile. */
 #hub { position: fixed; inset: var(--chrome-h) 0 0 0; display: flex; background: var(--bg); user-select: text; }
 #hub[hidden] { display: none; }
-.hub-nav { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 20px 10px; border-right: 1px solid var(--border); background: var(--surface); }
-.hub-nav button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13.5px; }
+.hub-nav { width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px; padding: 20px 10px; border-inline-end: 1px solid var(--border); background: var(--surface); }
+.hub-nav button { display: flex; align-items: center; gap: 10px; text-align: start; padding: 9px 12px; border: 0; border-radius: 8px; background: transparent; cursor: pointer; font-size: 13.5px; }
 .hub-nav button:hover { background: var(--surface-2); }
 .hub-nav button.active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 600; }
 /* Always-visible way out, top right of the hub (also Esc and the same shortcut again). */
-.hub-close { position: absolute; top: 14px; right: 18px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border) !important; background: var(--surface) !important; }
+.hub-close { position: absolute; top: 14px; inset-inline-end: 18px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border) !important; background: var(--surface) !important; }
 .hub-close:hover { background: var(--surface-2) !important; }
 .hub-body { flex: 1; overflow: auto; }
 @media (max-width: 620px) { .hub-nav { width: 120px; } }
@@ -96,9 +96,10 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .switch { position: relative; width: 36px; height: 20px; flex: none; }
 .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
 .switch span { position: absolute; inset: 0; border-radius: 10px; background: var(--border); transition: 0.2s; cursor: pointer; }
-.switch span::before { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: 0.2s; }
+.switch span::before { content: ""; position: absolute; inset-inline-start: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: 0.2s; }
 .switch input:checked + span { background: var(--accent); }
 .switch input:checked + span::before { transform: translateX(16px); }
+[dir="rtl"] .switch input:checked + span::before { transform: translateX(-16px); }
 
 /* Start page / work center */
 #newtab { position: fixed; inset: var(--chrome-h) 0 0 0; overflow: auto; background: var(--bg); user-select: none; }
@@ -125,7 +126,7 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .fav .tile img { width: 24px; height: 24px; }
 .fav .name { max-width: 100%; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .fav .remove {
-  position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; border: 0; border-radius: 50%;
+  position: absolute; top: 4px; inset-inline-end: 4px; width: 18px; height: 18px; border: 0; border-radius: 50%;
   background: var(--surface-2); color: var(--muted); font-size: 9px; cursor: pointer; display: none;
 }
 .fav:hover .remove { display: block; }
@@ -171,9 +172,9 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
   background: var(--bg); font-size: 11px; cursor: pointer;
 }
 
-/* Find bar floats over the right end of the toolbar (the page view starts below #chrome). */
+/* Find bar floats over the end of the toolbar (the page view starts below #chrome). */
 #findbar {
-  position: fixed; top: 41px; right: 8px; height: 40px; display: flex; align-items: center; gap: 4px;
+  position: fixed; top: 41px; inset-inline-end: 8px; height: 40px; display: flex; align-items: center; gap: 4px;
   padding: 0 4px 0 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
@@ -296,10 +297,10 @@ button.link { border: 0; background: none; padding: 0; color: var(--accent); cur
 .banner-row { display: flex; align-items: flex-start; gap: 8px; color: var(--muted); }
 .banner-row .ico { color: var(--accent); margin-top: 2px; }
 table.dest { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-table.dest th { text-align: left; color: var(--muted); font-weight: 500; font-size: 11.5px; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--border); }
+table.dest th { text-align: start; color: var(--muted); font-weight: 500; font-size: 11.5px; padding-block: 4px 6px; padding-inline: 0 8px; border-bottom: 1px solid var(--border); }
 table.dest td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
 table.dest tr:last-child td { border-bottom: 0; }
-table.dest .num { text-align: right; font-variant-numeric: tabular-nums; width: 64px; }
+table.dest .num { text-align: end; font-variant-numeric: tabular-nums; width: 64px; }
 table.dest .domain { font-weight: 600; }
 table.dest .kinds { color: var(--muted); width: 32%; }
 table.dest .example { color: var(--muted); font: 11px ui-monospace, Consolas, monospace; max-width: 380px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

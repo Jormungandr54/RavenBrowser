@@ -2,6 +2,7 @@ import { ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type WebContents }
 import { IPC, type PasswordOffer, type PasswordsInfo } from '@shared/types'
 import { settingsStore } from '../settings/store'
 import { confirmIdentity } from './auth'
+import { t } from '../i18n'
 import { passwords } from './store'
 
 interface Pending {
@@ -47,7 +48,7 @@ export function registerPasswordIpc(opts: {
     } catch {
       /* show the raw origin */
     }
-    const ok = await confirmIdentity(`Show the saved password for ${entry.username || 'this account'} on ${where}`)
+    const ok = await confirmIdentity(t('auth.reason', { user: entry.username || t('passwords.thisAccount'), site: where }))
     return ok ? store.reveal(entry.id) : undefined
   })
   opts.handle(IPC.passwordsRemove, (id: string) => store.remove(id))
@@ -71,7 +72,8 @@ export function registerPasswordIpc(opts: {
 
   ipcMain.handle(IPC.pagePasswordsQuery, (event) => {
     const origin = originOf(event)
-    return origin ? store.forOrigin(origin).map((e) => ({ id: e.id, username: e.username })) : []
+    const accounts = origin ? store.forOrigin(origin).map((e) => ({ id: e.id, username: e.username })) : []
+    return { accounts, labels: { heading: t('passwords.savedInRaven'), noUsername: t('passwords.noUsername') } }
   })
 
   ipcMain.handle(IPC.pagePasswordsFill, async (event, id: unknown) => {

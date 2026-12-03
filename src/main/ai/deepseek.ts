@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import type { TokenUsage } from '@shared/types'
 import { type AIProvider, type ChatRequest, MAX_TOKENS, systemPrompt } from './provider'
+import { t } from '../i18n'
 
 /** Most browser actions in one turn before the assistant stops and reports back. */
 const MAX_STEPS = 30
@@ -60,7 +61,7 @@ export class DeepSeekProvider implements AIProvider {
 
   async chat(req: ChatRequest, savedKey: string | undefined): Promise<{ usage?: TokenUsage }> {
     const apiKey = savedKey || process.env['DEEPSEEK_API_KEY']
-    if (!apiKey) throw new Error('No DeepSeek API key set. Add one in Settings → AI, or paste it in the chat.')
+    if (!apiKey) throw new Error(t('ai.noKey', { provider: 'DeepSeek' }))
 
     this.beginTurn(req.userText, req.memory)
     const system = systemPrompt(req.replyLength, req.customInstructions)
@@ -229,9 +230,9 @@ async function errorMessage(res: Response): Promise<string> {
   } catch {
     /* no JSON body */
   }
-  if (res.status === 401) return 'DeepSeek rejected the API key. Check it in Settings → AI.'
-  if (res.status === 402) return 'Your DeepSeek account has no balance left. Top it up at platform.deepseek.com.'
-  if (res.status === 429) return 'DeepSeek is rate limiting requests. Try again in a moment.'
-  if (res.status >= 500) return `DeepSeek is having problems right now (${res.status}). Try again later.`
-  return `DeepSeek error (${res.status})${detail ? `: ${detail}` : ''}`
+  if (res.status === 401) return t('ai.keyRejected')
+  if (res.status === 402) return t('ai.deepseekBalance')
+  if (res.status === 429) return t('ai.rateLimited')
+  if (res.status >= 500) return t('ai.serviceDown', { provider: 'DeepSeek', status: String(res.status) })
+  return `${t('ai.serviceError', { provider: 'DeepSeek', status: String(res.status) })}${detail ? `: ${detail}` : ''}`
 }

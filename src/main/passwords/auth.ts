@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
 import { BrowserWindow, dialog, systemPreferences } from 'electron'
+import { t } from '../i18n'
 
 /**
  * Asks the person at the keyboard to prove it before a saved password is shown
@@ -68,10 +69,8 @@ async function confirmDialog(reason: string): Promise<boolean> {
     type: 'question' as const,
     title: 'Raven',
     message: reason,
-    detail:
-      'Raven can’t ask for your fingerprint, face or PIN on this computer, so this only confirms the request. ' +
-      'Set up Windows Hello, Touch ID or a keychain unlock to protect your passwords better.',
-    buttons: ['Cancel', 'Show password'],
+    detail: t('auth.detail'),
+    buttons: [t('common.cancel'), t('auth.show')],
     defaultId: 0,
     cancelId: 0,
     noLink: true
