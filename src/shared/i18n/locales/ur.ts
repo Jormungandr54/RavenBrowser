@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'تمام تبدیلیاں',
   'news.tour': 'ایک مختصر ٹور نئے صارفین کو بنیادی باتیں دکھاتا ہے۔ آپ بھی دیکھ سکتے ہیں۔',
   'news.updateRestart': 'اپ ڈیٹ انسٹال کرنے کے لیے “دوبارہ شروع کریں” دبانے کے بعد، Raven اب مکمل ہونے پر خود بخود دوبارہ کھل جاتا ہے۔',
-  'news.thisBar': 'یہ نوٹ ہر اپ ڈیٹ کے بعد ایک بار نظر آتا ہے۔ آپ اسے ترتیبات میں بند کر سکتے ہیں۔'
+  'news.thisBar': 'یہ نوٹ ہر اپ ڈیٹ کے بعد ایک بار نظر آتا ہے۔ آپ اسے ترتیبات میں بند کر سکتے ہیں۔',
+
+  // start page backgrounds
+  'settings.background': 'آغاز کے صفحے کا پس منظر',
+  'settings.bgNone': 'کوئی نہیں (سادہ، اضافی میموری استعمال نہیں کرتا)',
+  'settings.bg_aurora': 'شفق',
+  'settings.bg_sunset': 'غروبِ آفتاب',
+  'settings.bg_ocean': 'سمندر',
+  'settings.bg_forest': 'جنگل',
+  'settings.bg_night': 'رات کا آسمان',
+  'settings.bgImage': 'آپ کی اپنی تصویر',
+  'settings.bgChoose': 'تصویر منتخب کریں…',
+  'settings.bgPickTitle': 'پس منظر کی تصویر منتخب کریں',
+  'settings.bgHint': 'شامل پس منظر صرف رنگ ہیں۔ تصویر منتخب کرتے وقت چھوٹی کر دی جاتی ہے اور صرف تب لوڈ ہوتی ہے جب آغاز کا صفحہ کھلا ہو۔'
 } satisfies Locale

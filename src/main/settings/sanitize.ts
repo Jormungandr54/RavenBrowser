@@ -1,5 +1,5 @@
 import { LANGUAGE_CODES } from '@shared/i18n'
-import { SEARCH_ENGINES } from '@shared/types'
+import { BACKGROUND_PRESETS, SEARCH_ENGINES } from '@shared/types'
 
 /**
  * Settings come from the UI (and from a file on disk that anything running as the
@@ -62,6 +62,8 @@ const RULES: Record<string, Clean> = {
   // A version number like "1.2.0" (or empty before the first run).
   lastSeenVersion: (v) => (typeof v === 'string' && /^(\d{1,5}(\.\d{1,5}){0,3})?$/.test(v) ? v : BAD),
   theme: oneOf('system', 'light', 'dark'),
+  'background.kind': oneOf('none', 'preset', 'image'),
+  'background.preset': oneOf(...BACKGROUND_PRESETS),
   accentColor: (v) => (typeof v === 'string' && /^[#a-z0-9(),.%\s-]{1,40}$/i.test(v) ? v : BAD),
   homepage: (v) => (v === '' ? '' : webUrl(v)),
   searchEngine: oneOf(...SEARCH_ENGINES.map((e) => e.id)),

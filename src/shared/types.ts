@@ -65,6 +65,12 @@ export interface Settings {
   whatsNew: boolean
   /** The version that last ran, so "What's new" is shown once per version. */
   lastSeenVersion: string
+  /** The start page's background: none (plain, no extra memory), a built-in one, or your own picture. */
+  background: {
+    kind: 'none' | 'preset' | 'image'
+    /** One of BACKGROUND_PRESETS. */
+    preset: string
+  }
   /** Page for new windows and the Home shortcut. Empty = the new tab page. */
   homepage: string
   searchEngine: string
@@ -134,6 +140,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tutorialDone: true,
   whatsNew: true,
   lastSeenVersion: '',
+  background: { kind: 'none', preset: 'aurora' },
   homepage: '',
   searchEngine: 'duckduckgo',
   favorites: [
@@ -164,6 +171,9 @@ export const DEFAULT_SETTINGS: Settings = {
   passwords: { offerToSave: true, neverSave: [] }
 }
 
+/** Built-in start page backgrounds (CSS gradients in src/renderer/chrome/styles.css, so they cost no memory). */
+export const BACKGROUND_PRESETS = ['aurora', 'sunset', 'ocean', 'forest', 'night'] as const
+
 export interface TabInfo {
   id: number
   title: string
@@ -181,6 +191,8 @@ export interface TabInfo {
   bannerRejectedAt?: number
   /** Unloaded to save memory; it reloads when activated. */
   asleep: boolean
+  /** When you last switched away from this tab (ms since epoch), for the "recently used" underline. */
+  leftAt?: number
   /** Showing Raven's "no secure connection" warning instead of the site. */
   insecureWarning: boolean
   /** Zoom as a percentage (100 = normal). */
@@ -469,6 +481,10 @@ export const IPC = {
   assistantAskFromUi: 'assistant:ask-from-ui',
   /** Raven's UI pages -> main (sync, once at start-up): the UI language and its texts. */
   i18nGet: 'i18n:get',
+  // start page background picture
+  backgroundPick: 'background:pick',
+  backgroundGet: 'background:get',
+  backgroundRemove: 'background:remove',
   // cookie rejection (page preload -> main)
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'

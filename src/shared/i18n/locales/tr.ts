@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Tüm değişiklikler',
   'news.tour': 'Kısa bir tur yeni kullanıcılara temel özellikleri gösterir. Siz de izleyebilirsiniz.',
   'news.updateRestart': 'Güncellemeyi yüklemek için “Yeniden başlat”a tıkladıktan sonra Raven artık iş bitince kendiliğinden yeniden açılır.',
-  'news.thisBar': 'Bu not her güncellemeden sonra bir kez görünür. Ayarlar’dan kapatabilirsiniz.'
+  'news.thisBar': 'Bu not her güncellemeden sonra bir kez görünür. Ayarlar’dan kapatabilirsiniz.',
+
+  // start page backgrounds
+  'settings.background': 'Başlangıç sayfası arka planı',
+  'settings.bgNone': 'Yok (düz, ek bellek kullanmaz)',
+  'settings.bg_aurora': 'Kutup ışıkları',
+  'settings.bg_sunset': 'Gün batımı',
+  'settings.bg_ocean': 'Okyanus',
+  'settings.bg_forest': 'Orman',
+  'settings.bg_night': 'Gece göğü',
+  'settings.bgImage': 'Kendi resminiz',
+  'settings.bgChoose': 'Resim seç…',
+  'settings.bgPickTitle': 'Bir arka plan resmi seçin',
+  'settings.bgHint': 'Hazır arka planlar yalnızca renktir. Resim seçildiğinde küçültülür ve yalnızca başlangıç sayfası açıkken yüklenir.'
 } satisfies Locale

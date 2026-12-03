@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Alle wijzigingen',
   'news.tour': 'Een korte rondleiding laat nieuwe gebruikers de basis zien. Je kunt hem ook bekijken.',
   'news.updateRestart': 'Nadat je op ‘Opnieuw starten’ klikt om een update te installeren, opent Raven nu vanzelf weer als hij klaar is.',
-  'news.thisBar': 'Deze melding verschijnt één keer na elke update. Je kunt hem uitzetten in Instellingen.'
+  'news.thisBar': 'Deze melding verschijnt één keer na elke update. Je kunt hem uitzetten in Instellingen.',
+
+  // start page backgrounds
+  'settings.background': 'Achtergrond van de startpagina',
+  'settings.bgNone': 'Geen (effen, gebruikt geen extra geheugen)',
+  'settings.bg_aurora': 'Noorderlicht',
+  'settings.bg_sunset': 'Zonsondergang',
+  'settings.bg_ocean': 'Oceaan',
+  'settings.bg_forest': 'Bos',
+  'settings.bg_night': 'Nachtelijke hemel',
+  'settings.bgImage': 'Eigen afbeelding',
+  'settings.bgChoose': 'Afbeelding kiezen…',
+  'settings.bgPickTitle': 'Kies een achtergrondafbeelding',
+  'settings.bgHint': 'De ingebouwde achtergronden zijn alleen kleuren. Een afbeelding wordt verkleind als je hem kiest en alleen geladen terwijl de startpagina open is.'
 } satisfies Locale

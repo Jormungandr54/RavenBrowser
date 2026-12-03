@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'সব পরিবর্তন',
   'news.tour': 'একটি ছোট ট্যুর নতুন ব্যবহারকারীদের মূল বিষয়গুলো দেখায়। আপনিও দেখতে পারেন।',
   'news.updateRestart': 'আপডেট ইনস্টল করতে “রিস্টার্ট করুন” চাপলে, শেষ হলে Raven এখন নিজে থেকেই আবার খোলে।',
-  'news.thisBar': 'প্রতিটি আপডেটের পরে এই নোট একবার দেখা যায়। সেটিংসে এটি বন্ধ করতে পারেন।'
+  'news.thisBar': 'প্রতিটি আপডেটের পরে এই নোট একবার দেখা যায়। সেটিংসে এটি বন্ধ করতে পারেন।',
+
+  // start page backgrounds
+  'settings.background': 'শুরুর পাতার পটভূমি',
+  'settings.bgNone': 'কোনোটি নয় (সাদামাটা, অতিরিক্ত মেমরি লাগে না)',
+  'settings.bg_aurora': 'অরোরা',
+  'settings.bg_sunset': 'সূর্যাস্ত',
+  'settings.bg_ocean': 'সমুদ্র',
+  'settings.bg_forest': 'বন',
+  'settings.bg_night': 'রাতের আকাশ',
+  'settings.bgImage': 'আপনার নিজের ছবি',
+  'settings.bgChoose': 'ছবি বেছে নিন…',
+  'settings.bgPickTitle': 'একটি পটভূমির ছবি বেছে নিন',
+  'settings.bgHint': 'অন্তর্ভুক্ত পটভূমিগুলো শুধু রং। ছবিটি বাছার সময় ছোট করা হয় এবং শুধু শুরুর পাতা খোলা থাকলে লোড হয়।'
 } satisfies Locale

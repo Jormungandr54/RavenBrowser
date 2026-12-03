@@ -445,5 +445,18 @@ export default {
   'news.changelog': 'Aldaketa guztiak',
   'news.tour': 'Tutorial labur batek oinarriak erakusten dizkie erabiltzaile berriei. Zuk ere ikus dezakezu.',
   'news.updateRestart': '«Berrabiarazi» sakatzen duzunean eguneratze bat instalatzeko, Raven berez irekitzen da berriro amaitzean.',
-  'news.thisBar': 'Ohar hau behin agertzen da eguneratze bakoitzaren ondoren. Ezarpenetan desaktiba dezakezu.'
+  'news.thisBar': 'Ohar hau behin agertzen da eguneratze bakoitzaren ondoren. Ezarpenetan desaktiba dezakezu.',
+
+  // start page backgrounds
+  'settings.background': 'Hasierako orriaren atzealdea',
+  'settings.bgNone': 'Bat ere ez (laua, ez du memoria gehiagorik erabiltzen)',
+  'settings.bg_aurora': 'Aurora',
+  'settings.bg_sunset': 'Ilunabarra',
+  'settings.bg_ocean': 'Ozeanoa',
+  'settings.bg_forest': 'Basoa',
+  'settings.bg_night': 'Gaueko zerua',
+  'settings.bgImage': 'Zure irudia',
+  'settings.bgChoose': 'Aukeratu irudia…',
+  'settings.bgPickTitle': 'Aukeratu atzealdeko irudi bat',
+  'settings.bgHint': 'Barneko atzealdeak koloreak besterik ez dira. Irudia txikitu egiten da aukeratzean, eta hasierako orria irekita dagoenean bakarrik kargatzen da.'
 } satisfies Locale

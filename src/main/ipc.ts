@@ -22,6 +22,7 @@ import type { ExtensionManager } from './extensions/manager'
 import { registerPasswordIpc } from './passwords/ipc'
 import { CMP_RULES } from '../preload/consent/rules'
 import { blockLog } from './privacy/blockLog'
+import { backgroundImage, pickBackground, removeBackground } from './background'
 import { currentLanguage, t, uiLanguage } from './i18n'
 import { consentLog } from './privacy/consentLog'
 import { browsingSession } from './privacy/session'
@@ -158,6 +159,11 @@ export function registerIpc(opts: {
   handle(IPC.favoritesRemove, (url: string) =>
     store.update({ favorites: store.get().favorites.filter((f) => f.url !== url) })
   )
+
+  // ---- start page background picture
+  handle(IPC.backgroundPick, () => pickBackground(opts.win))
+  handle(IPC.backgroundGet, () => backgroundImage())
+  handle(IPC.backgroundRemove, () => removeBackground())
 
   // ---- updates
   handle(IPC.updateInfo, () => updateInfo())

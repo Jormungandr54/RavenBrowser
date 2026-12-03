@@ -438,5 +438,18 @@ export default {
   'news.changelog': 'Mọi thay đổi',
   'news.tour': 'Một hướng dẫn ngắn giới thiệu những điều cơ bản cho người mới. Bạn cũng có thể xem.',
   'news.updateRestart': 'Sau khi bạn nhấn “Khởi động lại” để cài bản cập nhật, Raven giờ sẽ tự mở lại khi cài xong.',
-  'news.thisBar': 'Ghi chú này hiện một lần sau mỗi bản cập nhật. Bạn có thể tắt trong Cài đặt.'
+  'news.thisBar': 'Ghi chú này hiện một lần sau mỗi bản cập nhật. Bạn có thể tắt trong Cài đặt.',
+
+  // start page backgrounds
+  'settings.background': 'Hình nền trang bắt đầu',
+  'settings.bgNone': 'Không có (trơn, không tốn thêm bộ nhớ)',
+  'settings.bg_aurora': 'Cực quang',
+  'settings.bg_sunset': 'Hoàng hôn',
+  'settings.bg_ocean': 'Đại dương',
+  'settings.bg_forest': 'Rừng',
+  'settings.bg_night': 'Bầu trời đêm',
+  'settings.bgImage': 'Ảnh của bạn',
+  'settings.bgChoose': 'Chọn ảnh…',
+  'settings.bgPickTitle': 'Chọn ảnh nền',
+  'settings.bgHint': 'Hình nền có sẵn chỉ là màu. Ảnh được thu nhỏ khi bạn chọn và chỉ được tải khi trang bắt đầu đang mở.'
 } satisfies Locale

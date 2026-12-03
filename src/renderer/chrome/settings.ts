@@ -1,6 +1,6 @@
 // The Settings panel: every field saves itself as soon as it changes.
 import { LANGUAGES, languageInfo, type MessageKey } from '@shared/i18n'
-import { assistantShortcut, SEARCH_ENGINES, type Settings } from '@shared/types'
+import { assistantShortcut, BACKGROUND_PRESETS, SEARCH_ENGINES, type Settings } from '@shared/types'
 import { systemLang, t } from '../i18n'
 import { $, app, raven, sessionSet } from './dom'
 
@@ -10,6 +10,7 @@ const field = {
   accent: $<HTMLInputElement>('s-accent'),
   intro: $<HTMLInputElement>('s-intro'),
   whatsNew: $<HTMLInputElement>('s-whats-new'),
+  background: $<HTMLSelectElement>('s-background'),
   homepage: $<HTMLInputElement>('s-homepage'),
   search: $<HTMLSelectElement>('s-search'),
   gpc: $<HTMLInputElement>('s-gpc'),
@@ -44,6 +45,12 @@ field.language.replaceChildren(
   new Option(t('settings.languageAuto', { name: languageInfo(systemLang).name }), 'auto'),
   ...LANGUAGES.map((l) => new Option(l.name, l.code))
 )
+// none / one entry per built-in background / image ("preset:aurora"...).
+field.background.replaceChildren(
+  new Option(t('settings.bgNone'), 'none'),
+  ...BACKGROUND_PRESETS.map((p) => new Option(t(`settings.bg_${p}`), `preset:${p}`)),
+  new Option(t('settings.bgImage'), 'image')
+)
 field.sleepAfter.replaceChildren(
   ...[5, 15, 30].map((m) => new Option(t('settings.minutes', { count: m }), String(m))),
   ...[1, 2].map((h) => new Option(t('settings.hours', { count: h }), String(h * 60)))
@@ -64,6 +71,8 @@ export async function fillSettings(): Promise<void> {
   field.accent.value = s.accentColor
   field.intro.checked = s.intro
   field.whatsNew.checked = s.whatsNew
+  field.background.value = s.background.kind === 'preset' ? `preset:${s.background.preset}` : s.background.kind
+  $('s-bg-choose').hidden = s.background.kind !== 'image'
   field.homepage.value = s.homepage
   field.search.value = s.searchEngine
   field.gpc.checked = s.privacy.sendGPC
@@ -123,6 +132,26 @@ bind(field.theme, () => ({ theme: field.theme.value as Settings['theme'] }))
 bind(field.accent, () => ({ accentColor: field.accent.value }))
 bind(field.intro, () => ({ intro: field.intro.checked }))
 bind(field.whatsNew, () => ({ whatsNew: field.whatsNew.checked }))
+
+field.background.addEventListener('change', async () => {
+  const s = app.settings
+  if (!s) return
+  const value = field.background.value
+  if (value === 'image') {
+    // No picture yet: ask for one; cancelling goes back to what was chosen before.
+    if (!(await raven.background.get()) && !(await raven.background.pick())) return void fillSettings()
+    void raven.settings.update({ background: { ...s.background, kind: 'image' } })
+  } else if (value.startsWith('preset:')) {
+    void raven.settings.update({ background: { kind: 'preset', preset: value.slice(7) } })
+  } else {
+    // Back to plain: the stored picture is deleted, so it takes no space or memory.
+    void raven.background.remove()
+  }
+})
+// A new picture with the same setting: tell the start page to load it again (startPage.ts).
+$('s-bg-choose').addEventListener('click', async () => {
+  if (await raven.background.pick()) window.dispatchEvent(new Event('raven:background'))
+})
 bind(field.homepage, () => ({ homepage: field.homepage.value.trim() }))
 bind(field.search, () => ({ searchEngine: field.search.value }))
 bind(field.gpc, (s) => ({ privacy: { ...s.privacy, sendGPC: field.gpc.checked } }))

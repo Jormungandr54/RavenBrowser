@@ -465,5 +465,18 @@ export default {
   'news.changelog': 'كل التغييرات',
   'news.tour': 'جولة قصيرة تعرّف المستخدمين الجدد بالأساسيات. يمكنك مشاهدتها أيضًا.',
   'news.updateRestart': 'بعد النقر على «إعادة التشغيل» لتثبيت تحديث، يُعاد فتح Raven تلقائيًا عند الانتهاء.',
-  'news.thisBar': 'تظهر هذه الملاحظة مرة واحدة بعد كل تحديث. يمكنك إيقافها من الإعدادات.'
+  'news.thisBar': 'تظهر هذه الملاحظة مرة واحدة بعد كل تحديث. يمكنك إيقافها من الإعدادات.',
+
+  // start page backgrounds
+  'settings.background': 'خلفية صفحة البداية',
+  'settings.bgNone': 'بلا (سادة، لا تستهلك ذاكرة إضافية)',
+  'settings.bg_aurora': 'شفق قطبي',
+  'settings.bg_sunset': 'غروب',
+  'settings.bg_ocean': 'محيط',
+  'settings.bg_forest': 'غابة',
+  'settings.bg_night': 'سماء الليل',
+  'settings.bgImage': 'صورتك الخاصة',
+  'settings.bgChoose': 'اختيار صورة…',
+  'settings.bgPickTitle': 'اختر صورة للخلفية',
+  'settings.bgHint': 'الخلفيات المضمّنة مجرد ألوان. تُصغَّر الصورة عند اختيارها ولا تُحمَّل إلا أثناء فتح صفحة البداية.'
 } satisfies Locale
