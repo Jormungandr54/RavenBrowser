@@ -37,9 +37,9 @@ function isRiskyFile(filename: string): boolean {
 /** The site a download came from, for the warning (blob:, data: and odd URLs have none). */
 function sourceHost(url: string): string {
   try {
-    return new URL(url).hostname || 'the web'
+    return new URL(url).hostname || t('downloadDialog.unknownSource')
   } catch {
-    return 'the web'
+    return t('downloadDialog.unknownSource')
   }
 }
 

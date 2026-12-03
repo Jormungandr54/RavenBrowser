@@ -451,5 +451,21 @@ export default {
   'settings.bgImage': '自分の画像',
   'settings.bgChoose': '画像を選ぶ…',
   'settings.bgPickTitle': '背景画像を選択',
-  'settings.bgHint': '組み込みの背景は色だけです。画像は選んだときに縮小され、スタートページを開いているあいだだけ読み込まれます。'
+  'settings.bgHint': '組み込みの背景は色だけです。画像は選んだときに縮小され、スタートページを開いているあいだだけ読み込まれます。',
+  'ai.stepLimit': '{count}ステップで一旦停止しました。続ける場合は教えてください。',
+  'error.noKeychainKey': 'APIキーを暗号化するシステムのキーチェーンがありません。Linuxではgnome-keyringまたはKWalletをインストールしてください。',
+  'error.noKeychainPassword': 'パスワードを保護するシステムのキーチェーンがありません。',
+  'downloadDialog.unknownSource': 'ウェブ',
+  'settings.bgImages': '画像',
+  'start.customize': 'カスタマイズ',
+  'start.layoutHint': 'ブロックを置きたい場所にドラッグするか、ブロックをクリックしてから場所をクリックしてください。',
+  'start.layoutReset': 'リセット',
+  'start.layoutWidth': '幅 {n}/3',
+  'start.blockClock': '時計',
+  'start.blockSearch': '検索',
+  'start.blockFavorites': 'お気に入り',
+  'settings.about': 'このアプリについて',
+  'settings.madeBy': '制作: {name}',
+  'news.startPage': '「カスタマイズ」でスタートページを配置し、新しいサブメニューで設定をすばやく探せます。',
+  'news.safer': 'より安全に：アシスタントはどの言語でも重要なクリックの前に確認し、GoogleのCookieバナーは拒否されます。'
 } satisfies Locale

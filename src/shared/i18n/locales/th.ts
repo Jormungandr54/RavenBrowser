@@ -451,5 +451,21 @@ export default {
   'settings.bgImage': 'รูปภาพของคุณเอง',
   'settings.bgChoose': 'เลือกรูปภาพ…',
   'settings.bgPickTitle': 'เลือกรูปภาพพื้นหลัง',
-  'settings.bgHint': 'พื้นหลังสำเร็จรูปเป็นเพียงสี รูปภาพจะถูกย่อขนาดเมื่อเลือก และโหลดเฉพาะตอนที่หน้าเริ่มต้นเปิดอยู่'
+  'settings.bgHint': 'พื้นหลังสำเร็จรูปเป็นเพียงสี รูปภาพจะถูกย่อขนาดเมื่อเลือก และโหลดเฉพาะตอนที่หน้าเริ่มต้นเปิดอยู่',
+  'ai.stepLimit': 'ฉันหยุดหลังจากทำไป {count} ขั้นตอน บอกได้ถ้าต้องการให้ทำต่อ',
+  'error.noKeychainKey': 'ไม่มีพวงกุญแจของระบบสำหรับเข้ารหัสคีย์ API บน Linux ให้ติดตั้ง gnome-keyring หรือ KWallet',
+  'error.noKeychainPassword': 'ไม่มีพวงกุญแจของระบบสำหรับปกป้องรหัสผ่าน',
+  'downloadDialog.unknownSource': 'เว็บ',
+  'settings.bgImages': 'รูปภาพ',
+  'start.customize': 'ปรับแต่ง',
+  'start.layoutHint': 'ลากบล็อกไปยังตำแหน่งที่ต้องการ หรือคลิกบล็อกแล้วคลิกตำแหน่ง',
+  'start.layoutReset': 'รีเซ็ต',
+  'start.layoutWidth': 'ความกว้าง {n}/3',
+  'start.blockClock': 'นาฬิกา',
+  'start.blockSearch': 'ค้นหา',
+  'start.blockFavorites': 'รายการโปรด',
+  'settings.about': 'เกี่ยวกับ',
+  'settings.madeBy': 'สร้างโดย {name}',
+  'news.startPage': 'จัดหน้าเริ่มต้นด้วย “ปรับแต่ง” และหาการตั้งค่าได้เร็วขึ้นด้วยเมนูย่อยใหม่',
+  'news.safer': 'ปลอดภัยขึ้น: ผู้ช่วยจะถามก่อนคลิกที่เสี่ยงในทุกภาษา และแบนเนอร์คุกกี้ของ Google จะถูกปฏิเสธ'
 } satisfies Locale

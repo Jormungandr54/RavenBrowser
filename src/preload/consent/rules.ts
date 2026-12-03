@@ -22,6 +22,8 @@ export interface CmpRule {
 }
 
 export const CMP_RULES: CmpRule[] = [
+  // Google Search's own dialog. W0wltc is "Reject all"; L2AGLb is "Accept all", never clicked.
+  { name: 'Google', detect: 'button#W0wltc', steps: ['button#W0wltc'] },
   { name: 'OneTrust', detect: '#onetrust-banner-sdk', steps: ['#onetrust-reject-all-handler'] },
   {
     name: 'Cookiebot',

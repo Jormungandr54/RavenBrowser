@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'आपकी अपनी तस्वीर',
   'settings.bgChoose': 'तस्वीर चुनें…',
   'settings.bgPickTitle': 'बैकग्राउंड तस्वीर चुनें',
-  'settings.bgHint': 'अंतर्निहित बैकग्राउंड सिर्फ़ रंग हैं। तस्वीर चुनते समय छोटी कर दी जाती है और सिर्फ़ तभी लोड होती है जब शुरुआती पेज खुला हो।'
+  'settings.bgHint': 'अंतर्निहित बैकग्राउंड सिर्फ़ रंग हैं। तस्वीर चुनते समय छोटी कर दी जाती है और सिर्फ़ तभी लोड होती है जब शुरुआती पेज खुला हो।',
+  'ai.stepLimit': 'मैं {count} चरणों के बाद रुक गया हूँ। बताइए कि आगे जारी रखूँ या नहीं।',
+  'error.noKeychainKey': 'API कुंजी को एन्क्रिप्ट करने के लिए कोई सिस्टम कीचेन उपलब्ध नहीं है। Linux पर gnome-keyring या KWallet इंस्टॉल करें।',
+  'error.noKeychainPassword': 'पासवर्ड सुरक्षित रखने के लिए कोई सिस्टम कीचेन उपलब्ध नहीं है।',
+  'downloadDialog.unknownSource': 'वेब',
+  'settings.bgImages': 'चित्र',
+  'start.customize': 'अनुकूलित करें',
+  'start.layoutHint': 'किसी खंड को किसी जगह पर खींचें, या उस पर क्लिक करके फिर जगह पर क्लिक करें।',
+  'start.layoutReset': 'रीसेट करें',
+  'start.layoutWidth': 'चौड़ाई {n}/3',
+  'start.blockClock': 'घड़ी',
+  'start.blockSearch': 'खोज',
+  'start.blockFavorites': 'पसंदीदा',
+  'settings.about': 'परिचय',
+  'settings.madeBy': 'निर्माता: {name}',
+  'news.startPage': '“अनुकूलित करें” से शुरुआती पेज सजाएँ, और नए सबमेनू से सेटिंग जल्दी खोजें।',
+  'news.safer': 'ज़्यादा सुरक्षित: सहायक हर भाषा में जोखिम वाले क्लिक से पहले पूछता है, और Google का कुकी बैनर अस्वीकार किया जाता है।'
 } satisfies Locale

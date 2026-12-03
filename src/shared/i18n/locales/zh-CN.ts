@@ -444,5 +444,21 @@ export default {
   'settings.bgImage': '你自己的图片',
   'settings.bgChoose': '选择图片…',
   'settings.bgPickTitle': '选择背景图片',
-  'settings.bgHint': '内置背景只是颜色。图片在选择时会被缩小，且只在起始页打开时加载。'
+  'settings.bgHint': '内置背景只是颜色。图片在选择时会被缩小，且只在起始页打开时加载。',
+  'ai.stepLimit': '我在执行 {count} 步后停下了。如需继续，请告诉我。',
+  'error.noKeychainKey': '没有可用于加密 API 密钥的系统钥匙串。在 Linux 上，请安装 gnome-keyring 或 KWallet。',
+  'error.noKeychainPassword': '没有可用于保护密码的系统钥匙串。',
+  'downloadDialog.unknownSource': '网络',
+  'settings.bgImages': '图片',
+  'start.customize': '自定义',
+  'start.layoutHint': '将模块拖到某个位置，或先点击模块再点击位置。',
+  'start.layoutReset': '重置',
+  'start.layoutWidth': '宽度 {n}/3',
+  'start.blockClock': '时钟',
+  'start.blockSearch': '搜索',
+  'start.blockFavorites': '收藏',
+  'settings.about': '关于',
+  'settings.madeBy': '由 {name} 制作',
+  'news.startPage': '用“自定义”排列起始页，并通过新的子菜单更快找到设置。',
+  'news.safer': '更安全：助手在任何语言下进行有风险的点击前都会询问，Google 的 Cookie 提示也会被拒绝。'
 } satisfies Locale

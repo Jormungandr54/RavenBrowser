@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Picha yako mwenyewe',
   'settings.bgChoose': 'Chagua picha…',
   'settings.bgPickTitle': 'Chagua picha ya mandharinyuma',
-  'settings.bgHint': 'Mandharinyuma zilizojumuishwa ni rangi tu. Picha hupunguzwa ukubwa unapoichagua na hupakiwa tu wakati ukurasa wa mwanzo uko wazi.'
+  'settings.bgHint': 'Mandharinyuma zilizojumuishwa ni rangi tu. Picha hupunguzwa ukubwa unapoichagua na hupakiwa tu wakati ukurasa wa mwanzo uko wazi.',
+  'ai.stepLimit': 'Nimesimama baada ya hatua {count}. Niambie ikiwa niendelee.',
+  'error.noKeychainKey': 'Hakuna hifadhi ya funguo ya mfumo ya kusimba ufunguo wa API. Kwenye Linux, sakinisha gnome-keyring au KWallet.',
+  'error.noKeychainPassword': 'Hakuna hifadhi ya funguo ya mfumo ya kulinda manenosiri.',
+  'downloadDialog.unknownSource': 'wavuti',
+  'settings.bgImages': 'Picha',
+  'start.customize': 'Binafsisha',
+  'start.layoutHint': 'Buruta sehemu hadi mahali, au ibofye kisha ubofye mahali hapo.',
+  'start.layoutReset': 'Weka upya',
+  'start.layoutWidth': 'Upana {n}/3',
+  'start.blockClock': 'Saa',
+  'start.blockSearch': 'Utafutaji',
+  'start.blockFavorites': 'Vipendwa',
+  'settings.about': 'Kuhusu',
+  'settings.madeBy': 'Imetengenezwa na {name}',
+  'news.startPage': 'Panga ukurasa wa mwanzo kwa “Binafsisha”, na upate mipangilio haraka kupitia menyu ndogo mpya.',
+  'news.safer': 'Salama zaidi: msaidizi huuliza kabla ya mibofyo hatari katika kila lugha, na bango la vidakuzi la Google hukataliwa.'
 } satisfies Locale

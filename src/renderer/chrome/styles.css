@@ -365,3 +365,42 @@ table.dest .example { color: var(--muted); font: 11px ui-monospace, Consolas, mo
 /* While a link or image is dragged over the toolbar, the tab strip accepts the drop instead of
    being the window's grab area (main.ts). */
 body.dragging #tabstrip, body.dragging #tabstrip * { -webkit-app-region: no-drag; }
+
+/* ---------- start page layout (layout.ts). Normal look: the favorites wrapper takes no part in it. */
+.fav-block { display: contents; }
+.layout-tools { display: flex; justify-content: flex-end; padding: 10px 16px 0; }
+.layout-tools #layout-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+#layout-bar button { padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+#layout-bar button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.start.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.start.grid .cards { display: contents; }
+.start.grid .fav-block { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.start.grid [data-block] { position: relative; min-width: 0; width: 100%; max-width: none; margin: 0; }
+.start.grid .card.ask { min-height: 0; }
+.start.grid #newtab-search { justify-self: center; max-width: 640px; }
+.start.grid .block-hidden { display: none; }
+.start.grid.editing .block-hidden { display: flex; opacity: 0.45; }
+.start.editing [data-block] { min-height: 90px; }
+.block-cover {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 6px;
+  padding: 6px; border: 2px dashed var(--accent); border-radius: 14px; cursor: grab;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+.block-cover.selected { border-style: solid; background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.block-cover strong { width: 100%; text-align: center; }
+.block-cover button { padding: 3px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 12px; }
+.block-cell { min-height: 60px; border: 2px dashed var(--border); border-radius: 14px; background: transparent; cursor: pointer; }
+@media (max-width: 700px) {
+  .start.grid { grid-template-columns: 1fr; }
+  .start.grid [data-block] { grid-column: auto !important; grid-row: auto !important; }
+  .start.grid .block-cell { display: none; }
+}
+
+/* ---------- Settings submenu (panels.ts) */
+.hub-sub { display: flex; flex-direction: column; gap: 2px; padding-inline-start: 26px; }
+.hub-sub[hidden] { display: none; }
+.hub-nav .hub-sub button { padding: 6px 10px; font-size: 12.5px; }
+.settings-group h2 { margin-top: 16px; }
+
+/* The author credit under the start page. */
+#start-credit { margin: -40px 0 16px; text-align: center; font-size: 12px; }

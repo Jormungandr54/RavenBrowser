@@ -2,6 +2,7 @@ import { app, safeStorage } from 'electron'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { SavedPassword } from '@shared/types'
+import { t } from '../i18n'
 
 interface StoredPassword extends SavedPassword {
   /** The password encrypted with the OS keychain (safeStorage), base64. */
@@ -68,7 +69,7 @@ class PasswordStore {
 
   /** Save a login, replacing the password of the same origin + username. */
   async save(origin: string, username: string, password: string): Promise<void> {
-    if (!(await this.isSecure())) throw new Error('No OS keychain available to protect passwords.')
+    if (!(await this.isSecure())) throw new Error(t('error.noKeychainPassword'))
     const secret = (await safeStorage.encryptStringAsync(password)).toString('base64')
     const existing = this.entries.find((e) => e.origin === origin && e.username === username)
     if (existing) existing.secret = secret

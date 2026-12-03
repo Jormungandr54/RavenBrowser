@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'La tua immagine',
   'settings.bgChoose': 'Scegli immagine…',
   'settings.bgPickTitle': 'Scegli un’immagine di sfondo',
-  'settings.bgHint': 'Gli sfondi inclusi sono solo colori. L’immagine viene ridotta quando la scegli e caricata solo mentre la pagina iniziale è aperta.'
+  'settings.bgHint': 'Gli sfondi inclusi sono solo colori. L’immagine viene ridotta quando la scegli e caricata solo mentre la pagina iniziale è aperta.',
+  'ai.stepLimit': 'Mi sono fermato dopo {count} passaggi. Dimmi se devo continuare.',
+  'error.noKeychainKey': 'Non è disponibile un portachiavi di sistema per cifrare la chiave API. Su Linux, installa gnome-keyring o KWallet.',
+  'error.noKeychainPassword': 'Non è disponibile un portachiavi di sistema per proteggere le password.',
+  'downloadDialog.unknownSource': 'il web',
+  'settings.bgImages': 'Immagini',
+  'start.customize': 'Personalizza',
+  'start.layoutHint': 'Trascina un blocco in una posizione, oppure fai clic sul blocco e poi sulla posizione.',
+  'start.layoutReset': 'Ripristina',
+  'start.layoutWidth': 'Larghezza {n}/3',
+  'start.blockClock': 'Orologio',
+  'start.blockSearch': 'Ricerca',
+  'start.blockFavorites': 'Preferiti',
+  'settings.about': 'Informazioni',
+  'settings.madeBy': 'Creato da {name}',
+  'news.startPage': 'Disponi la pagina iniziale con «Personalizza» e trova le impostazioni più in fretta con il nuovo sottomenu.',
+  'news.safer': 'Più sicuro: l’assistente chiede prima dei clic rischiosi in tutte le lingue, e il banner dei cookie di Google viene rifiutato.'
 } satisfies Locale

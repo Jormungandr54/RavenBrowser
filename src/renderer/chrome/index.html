@@ -66,14 +66,23 @@
 
     <!-- Start page / work center: drawn here while the tab's web view is hidden. -->
     <section id="newtab" hidden>
+      <div class="layout-tools">
+        <button id="layout-edit" type="button" class="link" data-i18n="start.customize"></button>
+        <div id="layout-bar" hidden>
+          <span class="muted" data-i18n="start.layoutHint"></span>
+          <button id="layout-reset" type="button" data-i18n="start.layoutReset"></button>
+          <button id="layout-done" type="button" class="primary" data-i18n="common.close"></button>
+        </div>
+      </div>
       <div class="start">
-        <div class="start-head">
+        <div class="start-head" data-block="clock">
           <div id="clock"></div>
           <div id="date"></div>
         </div>
-        <form id="newtab-search">
+        <form id="newtab-search" data-block="search">
           <input id="newtab-input" type="text" spellcheck="false" autocomplete="off" />
         </form>
+        <div class="fav-block" data-block="favorites">
         <div id="favorites"></div>
         <form id="fav-form" hidden>
           <input id="fav-title" type="text" data-i18n-placeholder="start.name" required />
@@ -81,28 +90,30 @@
           <button type="submit" data-i18n="common.add"></button>
           <button type="button" id="fav-cancel" data-i18n="common.cancel"></button>
         </form>
+        </div>
 
         <div class="cards">
-          <article class="card">
+          <article class="card" data-block="tasks">
             <h3><span data-i18n="start.tasks"></span> <span id="task-count" class="muted"></span></h3>
             <form id="task-form"><input id="task-input" type="text" data-i18n-placeholder="start.taskPlaceholder" autocomplete="off" /></form>
             <ul id="tasks"></ul>
           </article>
-          <article class="card">
+          <article class="card" data-block="notes">
             <h3 data-i18n="start.notes"></h3>
             <textarea id="notes" data-i18n-placeholder="start.notesPlaceholder"></textarea>
           </article>
-          <article class="card">
+          <article class="card" data-block="recent">
             <h3><span data-i18n="start.recent"></span> <span><button id="open-history" class="link" type="button" data-i18n="start.seeAll"></button> · <button id="clear-history" class="link" type="button" data-i18n="start.clear"></button></span></h3>
             <ul id="recent"></ul>
           </article>
-          <article class="card ask">
+          <article class="card ask" data-block="ask">
             <h3 data-i18n="start.ask"></h3>
             <form id="ask-form"><input id="ask-input" type="text" data-i18n-placeholder="start.askPlaceholder" autocomplete="off" /></form>
             <small class="muted" data-i18n="start.askHint"></small>
           </article>
         </div>
       </div>
+      <p id="start-credit" class="muted"></p>
     </section>
 
     <!-- Settings, history, downloads, passwords, accounts, extensions: covers the page while open. -->
@@ -142,6 +153,7 @@
           </label>
           <label class="check"><input id="s-intro" type="checkbox" /> <span data-i18n="settings.intro"></span></label>
           <label class="check"><input id="s-whats-new" type="checkbox" /> <span data-i18n="settings.whatsNew"></span></label>
+          <p class="muted"><button id="s-show-tour" class="link" type="button" data-i18n="settings.showTour"></button></p>
 
           <h2 data-i18n="settings.browsing"></h2>
           <label><span data-i18n="settings.homepage"></span> <input id="s-homepage" type="text" data-i18n-placeholder="settings.homepagePlaceholder" /></label>
@@ -215,7 +227,8 @@
             <textarea id="s-instructions" rows="3" data-i18n-placeholder="settings.instructionsPlaceholder"></textarea>
           </label>
 
-          <p class="muted"><button id="s-show-tour" class="link" type="button" data-i18n="settings.showTour"></button></p>
+          <h2 data-i18n="settings.about"></h2>
+          <p id="s-made-by"></p>
         </div>
 
         <!-- History -->

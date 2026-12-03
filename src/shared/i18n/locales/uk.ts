@@ -472,5 +472,21 @@ export default {
   'settings.bgImage': 'Власне зображення',
   'settings.bgChoose': 'Вибрати зображення…',
   'settings.bgPickTitle': 'Виберіть фонове зображення',
-  'settings.bgHint': 'Вбудовані фони — це лише кольори. Зображення зменшується під час вибору й завантажується, лише поки відкрита стартова сторінка.'
+  'settings.bgHint': 'Вбудовані фони — це лише кольори. Зображення зменшується під час вибору й завантажується, лише поки відкрита стартова сторінка.',
+  'ai.stepLimit': 'Я зупинився після {count} кроків. Скажіть, чи продовжувати.',
+  'error.noKeychainKey': 'Немає системної в’язки ключів для шифрування ключа API. У Linux установіть gnome-keyring або KWallet.',
+  'error.noKeychainPassword': 'Немає системної в’язки ключів для захисту паролів.',
+  'downloadDialog.unknownSource': 'інтернету',
+  'settings.bgImages': 'Зображення',
+  'start.customize': 'Налаштувати',
+  'start.layoutHint': 'Перетягніть блок на потрібне місце або клацніть його, а потім місце.',
+  'start.layoutReset': 'Скинути',
+  'start.layoutWidth': 'Ширина {n}/3',
+  'start.blockClock': 'Годинник',
+  'start.blockSearch': 'Пошук',
+  'start.blockFavorites': 'Вибране',
+  'settings.about': 'Про програму',
+  'settings.madeBy': 'Автор: {name}',
+  'news.startPage': 'Упорядкуйте початкову сторінку кнопкою «Налаштувати» та швидше знаходьте параметри в новому підменю.',
+  'news.safer': 'Безпечніше: помічник запитує перед ризикованими натисканнями всіма мовами, а банер cookie від Google відхиляється.'
 } satisfies Locale

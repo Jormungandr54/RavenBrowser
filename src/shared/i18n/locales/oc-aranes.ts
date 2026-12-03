@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Eth tòn imatge',
   'settings.bgChoose': 'Chausir imatge…',
   'settings.bgPickTitle': 'Chausís un imatge de hons',
-  'settings.bgHint': 'Es honsi includidi son solament colors. Er imatge se redusís en chausir-lo e solament se carga mentre era pagina d’inici ei daubèrta.'
+  'settings.bgHint': 'Es honsi includidi son solament colors. Er imatge se redusís en chausir-lo e solament se carga mentre era pagina d’inici ei daubèrta.',
+  'ai.stepLimit': 'M’è arturat dempús de {count} passi. Ditz-me se è de contunhar.',
+  'error.noKeychainKey': 'Non i a cap clauèr deth sistèma entà chifrar era clau d’API. En Linux, installa gnome-keyring o KWallet.',
+  'error.noKeychainPassword': 'Non i a cap clauèr deth sistèma entà protegir es senhaus.',
+  'downloadDialog.unknownSource': 'eth web',
+  'settings.bgImages': 'Imatges',
+  'start.customize': 'Personalizar',
+  'start.layoutHint': 'Arrossega un blòc a un lòc, o hè-i clic e dempús clica eth lòc.',
+  'start.layoutReset': 'Restablir',
+  'start.layoutWidth': 'Amplada {n}/3',
+  'start.blockClock': 'Relòtge',
+  'start.blockSearch': 'Recèrca',
+  'start.blockFavorites': 'Favorits',
+  'settings.about': 'Sus',
+  'settings.madeBy': 'Hèt per {name}',
+  'news.startPage': 'Organiza era pagina d’inici damb «Personalizar», e tròba era configuracion mès lèu damb eth sosmenú nau.',
+  'news.safer': 'Mès segur: er assistent demande abans des clics delicadi en totes es lengües, e se refuse er avís de galetes de Google.'
 } satisfies Locale

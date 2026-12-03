@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'تصویر خودتان',
   'settings.bgChoose': 'انتخاب تصویر…',
   'settings.bgPickTitle': 'یک تصویر پس‌زمینه انتخاب کنید',
-  'settings.bgHint': 'پس‌زمینه‌های آماده فقط رنگ‌اند. تصویر هنگام انتخاب کوچک می‌شود و فقط وقتی صفحهٔ آغاز باز است بارگذاری می‌شود.'
+  'settings.bgHint': 'پس‌زمینه‌های آماده فقط رنگ‌اند. تصویر هنگام انتخاب کوچک می‌شود و فقط وقتی صفحهٔ آغاز باز است بارگذاری می‌شود.',
+  'ai.stepLimit': 'پس از {count} مرحله متوقف شدم. بگویید ادامه بدهم یا نه.',
+  'error.noKeychainKey': 'دسته‌کلید سیستمی برای رمزنگاری کلید API در دسترس نیست. در Linux، ‏gnome-keyring یا KWallet را نصب کنید.',
+  'error.noKeychainPassword': 'دسته‌کلید سیستمی برای محافظت از گذرواژه‌ها در دسترس نیست.',
+  'downloadDialog.unknownSource': 'وب',
+  'settings.bgImages': 'تصویرها',
+  'start.customize': 'سفارشی‌سازی',
+  'start.layoutHint': 'یک بخش را به جایی بکشید، یا روی آن و سپس روی آن جا کلیک کنید.',
+  'start.layoutReset': 'بازنشانی',
+  'start.layoutWidth': 'عرض {n}/3',
+  'start.blockClock': 'ساعت',
+  'start.blockSearch': 'جستجو',
+  'start.blockFavorites': 'علاقه‌مندی‌ها',
+  'settings.about': 'درباره',
+  'settings.madeBy': 'ساخته‌شده توسط {name}',
+  'news.startPage': 'صفحهٔ آغازین را با «سفارشی‌سازی» بچینید و با زیرمنوی تازه تنظیمات را سریع‌تر پیدا کنید.',
+  'news.safer': 'امن‌تر: دستیار در همهٔ زبان‌ها پیش از کلیک‌های پرخطر می‌پرسد و اعلان کوکی Google رد می‌شود.'
 } satisfies Locale

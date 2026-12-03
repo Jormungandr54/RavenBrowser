@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Votre image',
   'settings.bgChoose': 'Choisir une image…',
   'settings.bgPickTitle': 'Choisissez une image d’arrière-plan',
-  'settings.bgHint': 'Les arrière-plans inclus ne sont que des couleurs. L’image est réduite quand vous la choisissez et n’est chargée que lorsque la page d’accueil est ouverte.'
+  'settings.bgHint': 'Les arrière-plans inclus ne sont que des couleurs. L’image est réduite quand vous la choisissez et n’est chargée que lorsque la page d’accueil est ouverte.',
+  'ai.stepLimit': 'Je me suis arrêté après {count} étapes. Dites-moi si je dois continuer.',
+  'error.noKeychainKey': 'Aucun trousseau système n’est disponible pour chiffrer la clé API. Sous Linux, installez gnome-keyring ou KWallet.',
+  'error.noKeychainPassword': 'Aucun trousseau système n’est disponible pour protéger les mots de passe.',
+  'downloadDialog.unknownSource': 'le Web',
+  'settings.bgImages': 'Images',
+  'start.customize': 'Personnaliser',
+  'start.layoutHint': 'Faites glisser un bloc à un emplacement, ou cliquez dessus puis sur l’emplacement.',
+  'start.layoutReset': 'Réinitialiser',
+  'start.layoutWidth': 'Largeur {n}/3',
+  'start.blockClock': 'Horloge',
+  'start.blockSearch': 'Recherche',
+  'start.blockFavorites': 'Favoris',
+  'settings.about': 'À propos',
+  'settings.madeBy': 'Créé par {name}',
+  'news.startPage': 'Organisez la page d’accueil avec « Personnaliser » et trouvez les paramètres plus vite grâce au nouveau sous-menu.',
+  'news.safer': 'Plus sûr : l’assistant demande confirmation avant les clics sensibles dans toutes les langues, et le bandeau de cookies de Google est refusé.'
 } satisfies Locale

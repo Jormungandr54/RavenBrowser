@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Eigenes Bild',
   'settings.bgChoose': 'Bild auswählen…',
   'settings.bgPickTitle': 'Hintergrundbild auswählen',
-  'settings.bgHint': 'Die eingebauten Hintergründe sind nur Farben. Ein Bild wird beim Auswählen verkleinert und nur geladen, solange die Startseite offen ist.'
+  'settings.bgHint': 'Die eingebauten Hintergründe sind nur Farben. Ein Bild wird beim Auswählen verkleinert und nur geladen, solange die Startseite offen ist.',
+  'ai.stepLimit': 'Ich habe nach {count} Schritten angehalten. Sag mir, ob ich weitermachen soll.',
+  'error.noKeychainKey': 'Kein System-Schlüsselbund zum Verschlüsseln des API-Schlüssels verfügbar. Installiere unter Linux gnome-keyring oder KWallet.',
+  'error.noKeychainPassword': 'Kein System-Schlüsselbund zum Schützen von Passwörtern verfügbar.',
+  'downloadDialog.unknownSource': 'dem Web',
+  'settings.bgImages': 'Bilder',
+  'start.customize': 'Anpassen',
+  'start.layoutHint': 'Ziehe einen Block an eine Stelle, oder klicke ihn an und dann die Stelle.',
+  'start.layoutReset': 'Zurücksetzen',
+  'start.layoutWidth': 'Breite {n}/3',
+  'start.blockClock': 'Uhr',
+  'start.blockSearch': 'Suche',
+  'start.blockFavorites': 'Favoriten',
+  'settings.about': 'Über',
+  'settings.madeBy': 'Entwickelt von {name}',
+  'news.startPage': 'Ordne die Startseite mit „Anpassen“ an und finde Einstellungen schneller über das neue Untermenü.',
+  'news.safer': 'Sicherer: Der Assistent fragt in jeder Sprache vor riskanten Klicks, und Googles Cookie-Banner wird abgelehnt.'
 } satisfies Locale

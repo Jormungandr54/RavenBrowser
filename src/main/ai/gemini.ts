@@ -102,8 +102,8 @@ export class GeminiProvider implements AIProvider {
         this.contents.push({ role: 'model', parts: text.length ? text : [{ text: '…' }] })
         req.onDelta(
           result.finish === 'MAX_TOKENS'
-            ? '\n\n_(I ran out of space for this reply. Choose a longer reply length in Settings.)_'
-            : "\n\n_I can't help with that one._"
+            ? `\n\n_(${t('ai.outOfSpace')})_`
+            : `\n\n_${t('ai.refusal')}_`
         )
         return { usage }
       }
@@ -139,7 +139,7 @@ export class GeminiProvider implements AIProvider {
       req.onDelta('\n')
     }
 
-    req.onDelta(`\n\n_(I stopped after ${MAX_STEPS} steps. Tell me if I should keep going.)_`)
+    req.onDelta(`\n\n_(${t('ai.stepLimit', { count: MAX_STEPS })})_`)
     return { usage }
   }
 

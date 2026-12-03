@@ -478,5 +478,21 @@ export default {
   'settings.bgImage': 'صورتك الخاصة',
   'settings.bgChoose': 'اختيار صورة…',
   'settings.bgPickTitle': 'اختر صورة للخلفية',
-  'settings.bgHint': 'الخلفيات المضمّنة مجرد ألوان. تُصغَّر الصورة عند اختيارها ولا تُحمَّل إلا أثناء فتح صفحة البداية.'
+  'settings.bgHint': 'الخلفيات المضمّنة مجرد ألوان. تُصغَّر الصورة عند اختيارها ولا تُحمَّل إلا أثناء فتح صفحة البداية.',
+  'ai.stepLimit': 'توقفت بعد {count} خطوة. أخبرني إن كان عليّ المتابعة.',
+  'error.noKeychainKey': 'لا تتوفر سلسلة مفاتيح في النظام لتشفير مفتاح API. على Linux، ثبّت gnome-keyring أو KWallet.',
+  'error.noKeychainPassword': 'لا تتوفر سلسلة مفاتيح في النظام لحماية كلمات المرور.',
+  'downloadDialog.unknownSource': 'الويب',
+  'settings.bgImages': 'الصور',
+  'start.customize': 'تخصيص',
+  'start.layoutHint': 'اسحب قسمًا إلى مكان، أو انقر عليه ثم انقر على المكان.',
+  'start.layoutReset': 'إعادة تعيين',
+  'start.layoutWidth': 'العرض {n}/3',
+  'start.blockClock': 'الساعة',
+  'start.blockSearch': 'البحث',
+  'start.blockFavorites': 'المفضلة',
+  'settings.about': 'حول',
+  'settings.madeBy': 'من صنع {name}',
+  'news.startPage': 'رتّب صفحة البدء عبر «تخصيص»، واعثر على الإعدادات أسرع من القائمة الفرعية الجديدة.',
+  'news.safer': 'أكثر أمانًا: يسألك المساعد قبل النقرات الحساسة بكل اللغات، ويُرفض إشعار ملفات تعريف الارتباط من Google.'
 } satisfies Locale

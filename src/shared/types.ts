@@ -71,6 +71,8 @@ export interface Settings {
     /** One of BACKGROUND_PRESETS. */
     preset: string
   }
+  /** Where the start page's blocks go; empty = the normal look. */
+  home: { blocks: HomeBlock[] }
   /** Page for new windows and the Home shortcut. Empty = the new tab page. */
   homepage: string
   searchEngine: string
@@ -141,6 +143,7 @@ export const DEFAULT_SETTINGS: Settings = {
   whatsNew: true,
   lastSeenVersion: '',
   background: { kind: 'none', preset: 'aurora' },
+  home: { blocks: [] },
   homepage: '',
   searchEngine: 'duckduckgo',
   favorites: [
@@ -169,6 +172,18 @@ export const DEFAULT_SETTINGS: Settings = {
   downloads: { askWhereToSave: true },
   updates: { auto: true },
   passwords: { offerToSave: true, neverSave: [] }
+}
+
+/** The parts of the start page that can be moved (src/renderer/chrome/layout.ts). */
+export const HOME_BLOCKS = ['clock', 'search', 'favorites', 'tasks', 'notes', 'recent', 'ask'] as const
+export type HomeBlockId = (typeof HOME_BLOCKS)[number]
+/** A block's place in the start page grid: column 0-2, row from 0, width 1-3 columns. */
+export interface HomeBlock {
+  id: HomeBlockId
+  col: number
+  row: number
+  w: number
+  hidden: boolean
 }
 
 /** Built-in start page backgrounds (CSS gradients in src/renderer/chrome/styles.css, so they cost no memory). */

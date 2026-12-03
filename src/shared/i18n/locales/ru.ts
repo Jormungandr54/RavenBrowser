@@ -472,5 +472,21 @@ export default {
   'settings.bgImage': 'Своё изображение',
   'settings.bgChoose': 'Выбрать изображение…',
   'settings.bgPickTitle': 'Выберите фоновое изображение',
-  'settings.bgHint': 'Встроенные фоны — это просто цвета. Изображение уменьшается при выборе и загружается, только пока открыта стартовая страница.'
+  'settings.bgHint': 'Встроенные фоны — это просто цвета. Изображение уменьшается при выборе и загружается, только пока открыта стартовая страница.',
+  'ai.stepLimit': 'Я остановился после {count} шагов. Скажите, если нужно продолжить.',
+  'error.noKeychainKey': 'Нет системной связки ключей для шифрования ключа API. В Linux установите gnome-keyring или KWallet.',
+  'error.noKeychainPassword': 'Нет системной связки ключей для защиты паролей.',
+  'downloadDialog.unknownSource': 'интернета',
+  'settings.bgImages': 'Изображения',
+  'start.customize': 'Настроить',
+  'start.layoutHint': 'Перетащите блок на нужное место или щёлкните по нему, а затем по месту.',
+  'start.layoutReset': 'Сбросить',
+  'start.layoutWidth': 'Ширина {n}/3',
+  'start.blockClock': 'Часы',
+  'start.blockSearch': 'Поиск',
+  'start.blockFavorites': 'Избранное',
+  'settings.about': 'О программе',
+  'settings.madeBy': 'Автор: {name}',
+  'news.startPage': 'Настройте расположение стартовой страницы кнопкой «Настроить» и быстрее находите настройки в новом подменю.',
+  'news.safer': 'Безопаснее: помощник спрашивает перед рискованными нажатиями на всех языках, а баннер cookie от Google отклоняется.'
 } satisfies Locale

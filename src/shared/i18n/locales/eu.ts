@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Zure irudia',
   'settings.bgChoose': 'Aukeratu irudia…',
   'settings.bgPickTitle': 'Aukeratu atzealdeko irudi bat',
-  'settings.bgHint': 'Barneko atzealdeak koloreak besterik ez dira. Irudia txikitu egiten da aukeratzean, eta hasierako orria irekita dagoenean bakarrik kargatzen da.'
+  'settings.bgHint': 'Barneko atzealdeak koloreak besterik ez dira. Irudia txikitu egiten da aukeratzean, eta hasierako orria irekita dagoenean bakarrik kargatzen da.',
+  'ai.stepLimit': '{count} urratsen ondoren gelditu naiz. Esan jarraitu behar dudan.',
+  'error.noKeychainKey': 'Ez dago sistemako gako-sortarik API gakoa zifratzeko. Linuxen, instalatu gnome-keyring edo KWallet.',
+  'error.noKeychainPassword': 'Ez dago sistemako gako-sortarik pasahitzak babesteko.',
+  'downloadDialog.unknownSource': 'weba',
+  'settings.bgImages': 'Irudiak',
+  'start.customize': 'Pertsonalizatu',
+  'start.layoutHint': 'Arrastatu bloke bat toki batera, edo egin klik blokean eta gero tokian.',
+  'start.layoutReset': 'Berrezarri',
+  'start.layoutWidth': 'Zabalera {n}/3',
+  'start.blockClock': 'Erlojua',
+  'start.blockSearch': 'Bilaketa',
+  'start.blockFavorites': 'Gogokoak',
+  'settings.about': 'Honi buruz',
+  'settings.madeBy': 'Egilea: {name}',
+  'news.startPage': 'Antolatu hasierako orria «Pertsonalizatu» erabiliz, eta aurkitu ezarpenak azkarrago azpimenu berriarekin.',
+  'news.safer': 'Seguruago: laguntzaileak hizkuntza guztietan galdetzen du klik arriskutsuak egin aurretik, eta Google-ren cookie-oharra baztertzen da.'
 } satisfies Locale

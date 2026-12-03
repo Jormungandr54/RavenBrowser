@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'আপনার নিজের ছবি',
   'settings.bgChoose': 'ছবি বেছে নিন…',
   'settings.bgPickTitle': 'একটি পটভূমির ছবি বেছে নিন',
-  'settings.bgHint': 'অন্তর্ভুক্ত পটভূমিগুলো শুধু রং। ছবিটি বাছার সময় ছোট করা হয় এবং শুধু শুরুর পাতা খোলা থাকলে লোড হয়।'
+  'settings.bgHint': 'অন্তর্ভুক্ত পটভূমিগুলো শুধু রং। ছবিটি বাছার সময় ছোট করা হয় এবং শুধু শুরুর পাতা খোলা থাকলে লোড হয়।',
+  'ai.stepLimit': '{count}টি ধাপের পরে আমি থেমেছি। চালিয়ে যাব কি না বলুন।',
+  'error.noKeychainKey': 'API কী এনক্রিপ্ট করার জন্য কোনো সিস্টেম কীচেইন নেই। Linux-এ gnome-keyring বা KWallet ইনস্টল করুন।',
+  'error.noKeychainPassword': 'পাসওয়ার্ড সুরক্ষিত রাখার জন্য কোনো সিস্টেম কীচেইন নেই।',
+  'downloadDialog.unknownSource': 'ওয়েব',
+  'settings.bgImages': 'ছবি',
+  'start.customize': 'কাস্টমাইজ',
+  'start.layoutHint': 'একটি অংশ টেনে কোনো জায়গায় নিন, বা সেটিতে ক্লিক করে তারপর জায়গাটিতে ক্লিক করুন।',
+  'start.layoutReset': 'রিসেট',
+  'start.layoutWidth': 'প্রস্থ {n}/3',
+  'start.blockClock': 'ঘড়ি',
+  'start.blockSearch': 'অনুসন্ধান',
+  'start.blockFavorites': 'প্রিয়',
+  'settings.about': 'পরিচিতি',
+  'settings.madeBy': 'নির্মাতা: {name}',
+  'news.startPage': '“কাস্টমাইজ” দিয়ে শুরুর পাতা সাজান, আর নতুন সাবমেনু থেকে দ্রুত সেটিংস খুঁজুন।',
+  'news.safer': 'আরও নিরাপদ: সহকারী সব ভাষায় ঝুঁকিপূর্ণ ক্লিকের আগে জিজ্ঞাসা করে, আর Google-এর কুকি ব্যানার প্রত্যাখ্যান করা হয়।'
 } satisfies Locale

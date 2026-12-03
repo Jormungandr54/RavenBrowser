@@ -1,5 +1,5 @@
 import { LANGUAGE_CODES } from '@shared/i18n'
-import { BACKGROUND_PRESETS, SEARCH_ENGINES } from '@shared/types'
+import { BACKGROUND_PRESETS, HOME_BLOCKS, SEARCH_ENGINES } from '@shared/types'
 
 /**
  * Settings come from the UI (and from a file on disk that anything running as the
@@ -65,6 +65,7 @@ const RULES: Record<string, Clean> = {
   'background.kind': oneOf('none', 'preset', 'image'),
   'background.preset': oneOf(...BACKGROUND_PRESETS),
   accentColor: (v) => (typeof v === 'string' && /^[#a-z0-9(),.%\s-]{1,40}$/i.test(v) ? v : BAD),
+  'home.blocks': list(shape({ id: oneOf(...HOME_BLOCKS), col: int(0, 2), row: int(0, 20), w: int(1, 3), hidden: bool }), HOME_BLOCKS.length),
   homepage: (v) => (v === '' ? '' : webUrl(v)),
   searchEngine: oneOf(...SEARCH_ENGINES.map((e) => e.id)),
   favorites: list(shape({ title: text(300), url: webUrl, icon: optional(text(200_000)) }), 500),

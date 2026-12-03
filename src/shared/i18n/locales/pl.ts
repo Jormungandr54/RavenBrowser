@@ -472,5 +472,21 @@ export default {
   'settings.bgImage': 'Własny obraz',
   'settings.bgChoose': 'Wybierz obraz…',
   'settings.bgPickTitle': 'Wybierz obraz tła',
-  'settings.bgHint': 'Wbudowane tła to tylko kolory. Obraz jest zmniejszany przy wyborze i wczytywany tylko wtedy, gdy strona startowa jest otwarta.'
+  'settings.bgHint': 'Wbudowane tła to tylko kolory. Obraz jest zmniejszany przy wyborze i wczytywany tylko wtedy, gdy strona startowa jest otwarta.',
+  'ai.stepLimit': 'Zatrzymałem się po {count} krokach. Powiedz, czy mam kontynuować.',
+  'error.noKeychainKey': 'Brak systemowego pęku kluczy do zaszyfrowania klucza API. W Linuksie zainstaluj gnome-keyring lub KWallet.',
+  'error.noKeychainPassword': 'Brak systemowego pęku kluczy do ochrony haseł.',
+  'downloadDialog.unknownSource': 'sieci',
+  'settings.bgImages': 'Obrazy',
+  'start.customize': 'Dostosuj',
+  'start.layoutHint': 'Przeciągnij blok w wybrane miejsce albo kliknij go, a potem to miejsce.',
+  'start.layoutReset': 'Przywróć',
+  'start.layoutWidth': 'Szerokość {n}/3',
+  'start.blockClock': 'Zegar',
+  'start.blockSearch': 'Wyszukiwanie',
+  'start.blockFavorites': 'Ulubione',
+  'settings.about': 'Informacje',
+  'settings.madeBy': 'Autor: {name}',
+  'news.startPage': 'Ułóż stronę startową przyciskiem „Dostosuj” i szybciej znajduj ustawienia w nowym podmenu.',
+  'news.safer': 'Bezpieczniej: asystent pyta przed ryzykownymi kliknięciami w każdym języku, a baner cookie Google jest odrzucany.'
 } satisfies Locale

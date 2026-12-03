@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Eigen afbeelding',
   'settings.bgChoose': 'Afbeelding kiezen…',
   'settings.bgPickTitle': 'Kies een achtergrondafbeelding',
-  'settings.bgHint': 'De ingebouwde achtergronden zijn alleen kleuren. Een afbeelding wordt verkleind als je hem kiest en alleen geladen terwijl de startpagina open is.'
+  'settings.bgHint': 'De ingebouwde achtergronden zijn alleen kleuren. Een afbeelding wordt verkleind als je hem kiest en alleen geladen terwijl de startpagina open is.',
+  'ai.stepLimit': 'Ik ben na {count} stappen gestopt. Zeg het als ik door moet gaan.',
+  'error.noKeychainKey': 'Er is geen systeemsleutelhanger om de API-sleutel te versleutelen. Installeer op Linux gnome-keyring of KWallet.',
+  'error.noKeychainPassword': 'Er is geen systeemsleutelhanger om wachtwoorden te beschermen.',
+  'downloadDialog.unknownSource': 'het web',
+  'settings.bgImages': 'Afbeeldingen',
+  'start.customize': 'Aanpassen',
+  'start.layoutHint': 'Sleep een blok naar een plek, of klik erop en daarna op de plek.',
+  'start.layoutReset': 'Herstellen',
+  'start.layoutWidth': 'Breedte {n}/3',
+  'start.blockClock': 'Klok',
+  'start.blockSearch': 'Zoeken',
+  'start.blockFavorites': 'Favorieten',
+  'settings.about': 'Over',
+  'settings.madeBy': 'Gemaakt door {name}',
+  'news.startPage': 'Deel de startpagina in met “Aanpassen” en vind instellingen sneller via het nieuwe submenu.',
+  'news.safer': 'Veiliger: de assistent vraagt in elke taal eerst toestemming voor risicovolle klikken, en de cookiebanner van Google wordt geweigerd.'
 } satisfies Locale

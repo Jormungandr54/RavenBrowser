@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'La teva imatge',
   'settings.bgChoose': 'Tria una imatge…',
   'settings.bgPickTitle': 'Tria una imatge de fons',
-  'settings.bgHint': 'Els fons inclosos són només colors. La imatge es redueix en triar-la i només es carrega mentre la pàgina d’inici és oberta.'
+  'settings.bgHint': 'Els fons inclosos són només colors. La imatge es redueix en triar-la i només es carrega mentre la pàgina d’inici és oberta.',
+  'ai.stepLimit': 'M’he aturat després de {count} passos. Digue’m si he de continuar.',
+  'error.noKeychainKey': 'No hi ha cap clauer del sistema per xifrar la clau d’API. A Linux, instal·la gnome-keyring o KWallet.',
+  'error.noKeychainPassword': 'No hi ha cap clauer del sistema per protegir les contrasenyes.',
+  'downloadDialog.unknownSource': 'la xarxa',
+  'settings.bgImages': 'Imatges',
+  'start.customize': 'Personalitza',
+  'start.layoutHint': 'Arrossega un bloc a un lloc, o fes-hi clic i després clica el lloc.',
+  'start.layoutReset': 'Restableix',
+  'start.layoutWidth': 'Amplada {n}/3',
+  'start.blockClock': 'Rellotge',
+  'start.blockSearch': 'Cerca',
+  'start.blockFavorites': 'Preferits',
+  'settings.about': 'Quant a',
+  'settings.madeBy': 'Fet per {name}',
+  'news.startPage': 'Organitza la pàgina d’inici amb «Personalitza», i troba la configuració més de pressa amb el submenú nou.',
+  'news.safer': 'Més segur: l’assistent pregunta abans dels clics delicats en tots els idiomes, i es rebutja l’avís de galetes de Google.'
 } satisfies Locale

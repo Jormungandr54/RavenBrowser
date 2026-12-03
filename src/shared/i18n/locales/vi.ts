@@ -451,5 +451,21 @@ export default {
   'settings.bgImage': 'Ảnh của bạn',
   'settings.bgChoose': 'Chọn ảnh…',
   'settings.bgPickTitle': 'Chọn ảnh nền',
-  'settings.bgHint': 'Hình nền có sẵn chỉ là màu. Ảnh được thu nhỏ khi bạn chọn và chỉ được tải khi trang bắt đầu đang mở.'
+  'settings.bgHint': 'Hình nền có sẵn chỉ là màu. Ảnh được thu nhỏ khi bạn chọn và chỉ được tải khi trang bắt đầu đang mở.',
+  'ai.stepLimit': 'Tôi đã dừng sau {count} bước. Hãy cho tôi biết nếu cần tiếp tục.',
+  'error.noKeychainKey': 'Không có chuỗi khóa hệ thống để mã hóa khóa API. Trên Linux, hãy cài gnome-keyring hoặc KWallet.',
+  'error.noKeychainPassword': 'Không có chuỗi khóa hệ thống để bảo vệ mật khẩu.',
+  'downloadDialog.unknownSource': 'web',
+  'settings.bgImages': 'Hình ảnh',
+  'start.customize': 'Tùy chỉnh',
+  'start.layoutHint': 'Kéo một khối đến một vị trí, hoặc nhấp vào khối rồi nhấp vào vị trí.',
+  'start.layoutReset': 'Đặt lại',
+  'start.layoutWidth': 'Độ rộng {n}/3',
+  'start.blockClock': 'Đồng hồ',
+  'start.blockSearch': 'Tìm kiếm',
+  'start.blockFavorites': 'Mục ưa thích',
+  'settings.about': 'Giới thiệu',
+  'settings.madeBy': 'Được làm bởi {name}',
+  'news.startPage': 'Sắp xếp trang bắt đầu bằng “Tùy chỉnh”, và tìm cài đặt nhanh hơn với menu phụ mới.',
+  'news.safer': 'An toàn hơn: trợ lý hỏi trước các cú nhấp rủi ro ở mọi ngôn ngữ, và biểu ngữ cookie của Google bị từ chối.'
 } satisfies Locale

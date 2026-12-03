@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'Kendi resminiz',
   'settings.bgChoose': 'Resim seç…',
   'settings.bgPickTitle': 'Bir arka plan resmi seçin',
-  'settings.bgHint': 'Hazır arka planlar yalnızca renktir. Resim seçildiğinde küçültülür ve yalnızca başlangıç sayfası açıkken yüklenir.'
+  'settings.bgHint': 'Hazır arka planlar yalnızca renktir. Resim seçildiğinde küçültülür ve yalnızca başlangıç sayfası açıkken yüklenir.',
+  'ai.stepLimit': '{count} adımdan sonra durdum. Devam etmemi istiyorsan söyle.',
+  'error.noKeychainKey': 'API anahtarını şifreleyecek bir sistem anahtarlığı yok. Linux’ta gnome-keyring veya KWallet kur.',
+  'error.noKeychainPassword': 'Parolaları koruyacak bir sistem anahtarlığı yok.',
+  'downloadDialog.unknownSource': 'web',
+  'settings.bgImages': 'Resimler',
+  'start.customize': 'Özelleştir',
+  'start.layoutHint': 'Bir bloğu bir yere sürükle ya da bloğa, ardından yere tıkla.',
+  'start.layoutReset': 'Sıfırla',
+  'start.layoutWidth': 'Genişlik {n}/3',
+  'start.blockClock': 'Saat',
+  'start.blockSearch': 'Arama',
+  'start.blockFavorites': 'Sık kullanılanlar',
+  'settings.about': 'Hakkında',
+  'settings.madeBy': 'Yapımcı: {name}',
+  'news.startPage': 'Başlangıç sayfasını “Özelleştir” ile düzenle, yeni alt menüyle ayarları daha hızlı bul.',
+  'news.safer': 'Daha güvenli: asistan her dilde riskli tıklamalardan önce soruyor ve Google’ın çerez bildirimi reddediliyor.'
 } satisfies Locale

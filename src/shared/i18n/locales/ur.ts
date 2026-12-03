@@ -458,5 +458,21 @@ export default {
   'settings.bgImage': 'آپ کی اپنی تصویر',
   'settings.bgChoose': 'تصویر منتخب کریں…',
   'settings.bgPickTitle': 'پس منظر کی تصویر منتخب کریں',
-  'settings.bgHint': 'شامل پس منظر صرف رنگ ہیں۔ تصویر منتخب کرتے وقت چھوٹی کر دی جاتی ہے اور صرف تب لوڈ ہوتی ہے جب آغاز کا صفحہ کھلا ہو۔'
+  'settings.bgHint': 'شامل پس منظر صرف رنگ ہیں۔ تصویر منتخب کرتے وقت چھوٹی کر دی جاتی ہے اور صرف تب لوڈ ہوتی ہے جب آغاز کا صفحہ کھلا ہو۔',
+  'ai.stepLimit': 'میں {count} مراحل کے بعد رک گیا ہوں۔ بتائیں کہ جاری رکھوں یا نہیں۔',
+  'error.noKeychainKey': 'API کلید کو خفیہ کرنے کے لیے کوئی سسٹم کی چین دستیاب نہیں۔ Linux پر gnome-keyring یا KWallet انسٹال کریں۔',
+  'error.noKeychainPassword': 'پاس ورڈز کی حفاظت کے لیے کوئی سسٹم کی چین دستیاب نہیں۔',
+  'downloadDialog.unknownSource': 'ویب',
+  'settings.bgImages': 'تصاویر',
+  'start.customize': 'حسب منشا بنائیں',
+  'start.layoutHint': 'کسی حصے کو کسی جگہ پر گھسیٹیں، یا اس پر کلک کر کے پھر جگہ پر کلک کریں۔',
+  'start.layoutReset': 'ری سیٹ کریں',
+  'start.layoutWidth': 'چوڑائی {n}/3',
+  'start.blockClock': 'گھڑی',
+  'start.blockSearch': 'تلاش',
+  'start.blockFavorites': 'پسندیدہ',
+  'settings.about': 'تعارف',
+  'settings.madeBy': 'تخلیق کار: {name}',
+  'news.startPage': '“حسب منشا بنائیں” سے ابتدائی صفحہ ترتیب دیں، اور نئے ذیلی مینو سے ترتیبات جلدی تلاش کریں۔',
+  'news.safer': 'زیادہ محفوظ: معاون ہر زبان میں خطرناک کلک سے پہلے پوچھتا ہے، اور Google کا کوکی بینر مسترد کیا جاتا ہے۔'
 } satisfies Locale

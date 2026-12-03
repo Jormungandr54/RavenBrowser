@@ -477,7 +477,23 @@ export const en = {
   'ai.geminiModel': 'Gemini doesn’t know the model you picked. Choose another one in Settings → AI.',
   'ai.geminiQuota': 'Gemini quota or rate limit reached. Try again in a moment, or check your plan in Google AI Studio.',
   'ai.refusal': 'I can’t help with that one.',
-  'ai.outOfSpace': 'I ran out of space for this reply. Choose a longer reply length in Settings.'
+  'ai.outOfSpace': 'I ran out of space for this reply. Choose a longer reply length in Settings.',
+  'ai.stepLimit': 'I stopped after {count} steps. Tell me if I should keep going.',
+  'error.noKeychainKey': 'No system keychain is available to encrypt the API key. On Linux, install gnome-keyring or KWallet.',
+  'error.noKeychainPassword': 'No system keychain is available to protect passwords.',
+  'downloadDialog.unknownSource': 'the web',
+  'settings.bgImages': 'Images',
+  'start.customize': 'Customize',
+  'start.layoutHint': 'Drag a block to a place, or click it and then click the place.',
+  'start.layoutReset': 'Reset',
+  'start.layoutWidth': 'Width {n}/3',
+  'start.blockClock': 'Clock',
+  'start.blockSearch': 'Search',
+  'start.blockFavorites': 'Favorites',
+  'settings.about': 'About',
+  'settings.madeBy': 'Made by {name}',
+  'news.startPage': 'Arrange the start page with “Customize”, and find settings faster with the new submenu.',
+  'news.safer': 'Safer: the assistant asks before risky clicks in every language, and Google’s cookie banner is rejected.'
 }
 
 export type MessageKey = keyof typeof en

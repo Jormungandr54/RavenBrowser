@@ -451,5 +451,21 @@ export default {
   'settings.bgImage': '내 사진',
   'settings.bgChoose': '사진 선택…',
   'settings.bgPickTitle': '배경 사진 선택',
-  'settings.bgHint': '기본 배경은 색상일 뿐이에요. 사진은 선택할 때 작게 줄여 저장하고, 시작 페이지가 열려 있을 때만 불러와요.'
+  'settings.bgHint': '기본 배경은 색상일 뿐이에요. 사진은 선택할 때 작게 줄여 저장하고, 시작 페이지가 열려 있을 때만 불러와요.',
+  'ai.stepLimit': '{count}단계 후에 멈췄습니다. 계속할지 알려 주세요.',
+  'error.noKeychainKey': 'API 키를 암호화할 시스템 키체인이 없습니다. Linux에서는 gnome-keyring 또는 KWallet을 설치하세요.',
+  'error.noKeychainPassword': '비밀번호를 보호할 시스템 키체인이 없습니다.',
+  'downloadDialog.unknownSource': '웹',
+  'settings.bgImages': '이미지',
+  'start.customize': '맞춤설정',
+  'start.layoutHint': '블록을 원하는 자리로 끌거나, 블록을 클릭한 다음 자리를 클릭하세요.',
+  'start.layoutReset': '초기화',
+  'start.layoutWidth': '너비 {n}/3',
+  'start.blockClock': '시계',
+  'start.blockSearch': '검색',
+  'start.blockFavorites': '즐겨찾기',
+  'settings.about': '정보',
+  'settings.madeBy': '만든 사람: {name}',
+  'news.startPage': '“맞춤설정”으로 시작 페이지를 배치하고, 새 하위 메뉴로 설정을 더 빨리 찾으세요.',
+  'news.safer': '더 안전하게: 어시스턴트가 모든 언어에서 위험한 클릭 전에 묻고, Google 쿠키 배너는 거부됩니다.'
 } satisfies Locale
