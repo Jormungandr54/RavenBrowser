@@ -31,7 +31,7 @@ the GitHub account and release process alone, and Windows/macOS will show
    updater also checks the publisher. Don't set it earlier: unsigned builds could
    no longer update.
 2. **macOS**: an Apple Developer ID certificate in the same two secrets, notarization
-   settings, and remove `identity: null` from `electron-builder.yml`.
+   settings, and replace the ad-hoc `identity: '-'` in `electron-builder.yml` with the Developer ID (and turn `hardenedRuntime` back on).
 
 ## Repository settings that matter (outside the code)
 
