@@ -42,7 +42,23 @@ function renderTabs(): void {
     if (group?.collapsed && tab.id !== app.state.activeId) continue
     nodes.push(tabItem(tab, group))
   }
+  const key = (node: HTMLElement): string => node.dataset.id ?? `group-${node.dataset.group}`
+  const before = new Map([...$('tabs').children].map((n) => [key(n as HTMLElement), (n as HTMLElement).offsetLeft]))
   $('tabs').replaceChildren(...nodes)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (const node of nodes) {
+      const from = before.get(key(node))
+      const delta = from === undefined ? 0 : from - node.offsetLeft
+      if (delta) node.animate([{ transform: `translateX(${delta}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' })
+    }
+  // One line over each group: mark where it begins and ends.
+  const grouped = nodes.filter((n) => n.dataset.id && n.classList.contains('grouped'))
+  for (const node of grouped) {
+    const previous = node.previousElementSibling as HTMLElement | null
+    const next = node.nextElementSibling as HTMLElement | null
+    node.classList.toggle('group-first', !previous?.classList.contains('grouped') || previous.dataset.in !== node.dataset.in)
+    node.classList.toggle('group-last', !next?.classList.contains('grouped') || next.dataset.in !== node.dataset.in)
+  }
 
   function tabItem(tab: TabInfo, group: TabGroup | undefined): HTMLElement {
       const classes = ['tab', tab.id === app.state.activeId && 'active', tab.loading && 'loading', tab.asleep && 'asleep']
@@ -52,6 +68,7 @@ function renderTabs(): void {
       if (app.state.split && (app.state.split.left === tab.id || app.state.split.right === tab.id)) item.classList.add('split')
       if (group) {
         item.classList.add('grouped')
+        item.dataset.in = String(group.id)
         item.style.setProperty('--group', group.color)
       }
       item.addEventListener('contextmenu', (e) => {
@@ -95,7 +112,9 @@ function groupChip(group: TabGroup): HTMLElement {
   chip.style.setProperty('--group', group.color)
   chip.title = group.name || t('tabMenu.group')
   chip.setAttribute('aria-expanded', String(!group.collapsed))
-  chip.addEventListener('click', () => void raven.tabs.updateGroup(group.id, { collapsed: !group.collapsed }))
+  chip.addEventListener('click', () => {
+    if (!draggedGroup) void raven.tabs.updateGroup(group.id, { collapsed: !group.collapsed })
+  })
   chip.addEventListener('contextmenu', (e) => {
     e.preventDefault()
     void raven.tabs.groupMenu(group.id)
@@ -138,11 +157,51 @@ raven.tabs.onRenameGroup((id) => setTimeout(() => askGroupName(id), 50))
 // Pointer events rather than HTML drag and drop: pressing a tab activates it, which redraws
 // the strip, and a native drag can't survive its element being replaced.
 
+/** The horizontal middle of something in the strip, where it will be once it stops sliding. */
+const middleOf = (from: HTMLElement, to = from): number =>
+  $('tabs').getBoundingClientRect().left + (from.offsetLeft + from.offsetWidth / 2 + to.offsetLeft + to.offsetWidth / 2) / 2
+const passedBy = (x: number, middle: number): boolean => (document.documentElement.dir === 'rtl' ? x < middle : x > middle)
+
+// Dragging a group's label moves the whole group.
+let draggedGroup = false
+$('tabs').addEventListener('pointerdown', (down) => {
+  draggedGroup = false
+  const chip = (down.target as HTMLElement).closest<HTMLElement>('.group-chip')
+  if (down.button !== 0 || !chip) return
+  const id = Number(chip.dataset.group)
+  const move = (e: PointerEvent): void => {
+    if (!draggedGroup && Math.abs(e.clientX - down.clientX) < 6) return
+    if (!draggedGroup) $('tabs').setPointerCapture(down.pointerId)
+    draggedGroup = true
+    // The rest of the strip as blocks: each other tab, or each other group as a whole.
+    const blocks: { group: number | undefined; tabs: number; nodes: HTMLElement[] }[] = []
+    for (const node of $('tabs').children as HTMLCollectionOf<HTMLElement>) {
+      const group = Number(node.dataset.group ?? node.dataset.in) || undefined
+      if (group === id) continue
+      let block = blocks.at(-1)
+      if (!block || group === undefined || block.group !== group) {
+        block = { group, tabs: group === undefined ? 1 : app.state.tabs.filter((t) => t.group === group).length, nodes: [] }
+        blocks.push(block)
+      }
+      block.nodes.push(node)
+    }
+    const index = blocks.filter((b) => passedBy(e.clientX, middleOf(b.nodes[0], b.nodes.at(-1)))).reduce((n, b) => n + b.tabs, 0)
+    void raven.tabs.moveGroup(id, index)
+  }
+  const stop = (): void => {
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', stop)
+    window.removeEventListener('pointercancel', stop)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', stop)
+  window.addEventListener('pointercancel', stop)
+})
+
 $('tabs').addEventListener('pointerdown', (down) => {
   const pressed = (down.target as HTMLElement).closest<HTMLElement>('.tab')
   if (down.button !== 0 || !pressed || (down.target as HTMLElement).closest('.close')) return
   const id = Number(pressed.dataset.id)
-  const rtl = document.documentElement.dir === 'rtl'
   let dragging = false
   /** Dragged clear of the tab strip: releasing there moves the tab to another window. */
   const outside = (e: PointerEvent): boolean => e.clientY < -30 || e.clientY > 90 || e.clientX < 0 || e.clientX > window.innerWidth
@@ -163,11 +222,7 @@ $('tabs').addEventListener('pointerdown', (down) => {
     setOut(outside(e))
     if (outside(e)) return
     // The new position is just after the last visible tab whose middle the pointer has passed.
-    const passed = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => {
-      const r = tab.getBoundingClientRect()
-      const middle = r.left + r.width / 2
-      return Number(tab.dataset.id) !== id && (rtl ? e.clientX < middle : e.clientX > middle)
-    })
+    const passed = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => Number(tab.dataset.id) !== id && passedBy(e.clientX, middleOf(tab)))
     const others = app.state.tabs.map((tab) => tab.id).filter((other) => other !== id)
     const last = passed.at(-1)
     const index = last ? others.indexOf(Number(last.dataset.id)) + 1 : 0

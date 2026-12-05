@@ -486,6 +486,21 @@ export class TabManager {
     this.broadcast()
   }
 
+  /** Moves a whole group; `index` counts the tabs outside it that come before. */
+  moveGroup(groupId: number, index: number): void {
+    const members = this.members(groupId)
+    if (!members.length || !Number.isInteger(index)) return
+    const others = this.order.filter((id) => !members.includes(id))
+    let to = Math.max(0, Math.min(index, others.length))
+    // Never inside another group.
+    const groupAt = (i: number): number | undefined => this.tabs.get(others[i])?.group
+    while (to > 0 && to < others.length && groupAt(to) !== undefined && groupAt(to - 1) === groupAt(to)) to++
+    others.splice(to, 0, ...members)
+    if (others.join() === this.order.join()) return
+    this.order = others
+    this.broadcast()
+  }
+
   /** Keeps the tabs, drops the group. */
   ungroup(groupId: number): void {
     for (const id of this.members(groupId)) this.tabs.get(id)!.group = undefined

@@ -44,6 +44,7 @@ const api = {
     detach: (id: number, x: number, y: number): Promise<void> => ipcRenderer.invoke(IPC.tabsDetach, id, x, y),
     dragOut: (id: number | null): Promise<void> => ipcRenderer.invoke(IPC.tabsDragOut, id),
     splitRatio: (ratio: number): Promise<void> => ipcRenderer.invoke(IPC.tabsSplitRatio, ratio),
+    moveGroup: (groupId: number, index: number): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupMove, groupId, index),
     menu: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMenu, id),
     groupMenu: (groupId: number): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupMenu, groupId),
     updateGroup: (groupId: number, patch: Partial<TabGroup>): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupUpdate, groupId, patch),
