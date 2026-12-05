@@ -2,7 +2,7 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
-## Next version (in progress)
+## 1.3.0 (December 5, 2026)
 
 - **Workspace window.** Your notes as cards or as a graph, with a formatted preview. Markdown files in a folder you choose, with search and [[links]] between them; Obsidian can open the same folder.
 - **Remember this site.** Save a site with topics and the start page suggests it when your search matches.
