@@ -470,5 +470,13 @@ export default {
   'news.safer': '더 안전하게: 어시스턴트가 모든 언어에서 위험한 클릭 전에 묻고, Google 쿠키 배너는 거부됩니다.',
   'context.saveImage': '이미지를 다른 이름으로 저장…',
   'menu.newWindow': '새 창',
-  'ai.busy': 'Raven이 다른 창에서 아직 답변 중입니다.'
+  'ai.busy': 'Raven이 다른 창에서 아직 답변 중입니다.',
+  'tabMenu.newGroup': '새 그룹에 추가',
+  'tabMenu.addTo': '그룹에 추가',
+  'tabMenu.remove': '그룹에서 제거',
+  'tabMenu.group': '그룹',
+  'tabMenu.rename': '그룹 이름 바꾸기',
+  'tabMenu.color': '색상 변경',
+  'tabMenu.ungroup': '그룹 해제',
+  'tabMenu.closeGroup': '그룹 닫기'
 } satisfies Locale

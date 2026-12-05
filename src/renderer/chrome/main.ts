@@ -1,6 +1,6 @@
 // Raven's window UI: tab strip, toolbar, bars under it, find in page, and start-up.
 // The start page lives in startPage.ts, the ⋮ hub (settings and panels) in panels.ts and settings.ts.
-import type { UpdateInfo } from '@shared/types'
+import type { TabGroup, TabInfo, UpdateInfo } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 import { localize, t } from '../i18n'
 import { hydrateIcons, icon } from '../icons'
@@ -32,12 +32,31 @@ function renderTabs(): void {
     .sort((a, b) => b.leftAt! - a.leftAt!)
     .slice(0, RECENT_STRENGTH.length)
     .map((t) => t.id)
-  $('tabs').replaceChildren(
-    ...app.state.tabs.map((tab) => {
+  const nodes: HTMLElement[] = []
+  let lastGroup: number | undefined
+  for (const tab of app.state.tabs) {
+    const group = app.state.groups.find((g) => g.id === tab.group)
+    if (group && group.id !== lastGroup) nodes.push(groupChip(group))
+    lastGroup = group?.id
+    // A collapsed group shows only its label (and the tab in front, if it's one of them).
+    if (group?.collapsed && tab.id !== app.state.activeId) continue
+    nodes.push(tabItem(tab, group))
+  }
+  $('tabs').replaceChildren(...nodes)
+
+  function tabItem(tab: TabInfo, group: TabGroup | undefined): HTMLElement {
       const classes = ['tab', tab.id === app.state.activeId && 'active', tab.loading && 'loading', tab.asleep && 'asleep']
       const item = el('div', classes.filter(Boolean).join(' '))
       item.setAttribute('role', 'tab')
       item.dataset.id = String(tab.id)
+      if (group) {
+        item.classList.add('grouped')
+        item.style.setProperty('--group', group.color)
+      }
+      item.addEventListener('contextmenu', (e) => {
+        e.preventDefault()
+        void raven.tabs.menu(tab.id)
+      })
       const rank = recent.indexOf(tab.id)
       if (rank >= 0) {
         item.classList.add('recent')
@@ -64,9 +83,55 @@ function renderTabs(): void {
       })
       item.append(favicon, el('span', 'title', tab.title), close)
       return item
-    })
-  )
+  }
 }
+
+/** A group's label: click to collapse or expand, right-click for its menu. */
+function groupChip(group: TabGroup): HTMLElement {
+  const chip = el('button', `group-chip${group.collapsed ? ' collapsed' : ''}`, group.name)
+  chip.type = 'button'
+  chip.dataset.group = String(group.id)
+  chip.style.setProperty('--group', group.color)
+  chip.title = group.name || t('tabMenu.group')
+  chip.setAttribute('aria-expanded', String(!group.collapsed))
+  chip.addEventListener('click', () => void raven.tabs.updateGroup(group.id, { collapsed: !group.collapsed }))
+  chip.addEventListener('contextmenu', (e) => {
+    e.preventDefault()
+    void raven.tabs.groupMenu(group.id)
+  })
+  return chip
+}
+
+// The name box sits over the group's label, outside the strip, which is redrawn all the time.
+let nameBox: HTMLInputElement | undefined
+function askGroupName(groupId: number): void {
+  nameBox?.remove()
+  const chip = $('tabs').querySelector<HTMLElement>(`[data-group="${groupId}"]`)
+  const group = app.state.groups.find((g) => g.id === groupId)
+  if (!chip || !group) return
+  const input = el('input', 'group-name')
+  nameBox = input
+  input.value = group.name
+  input.maxLength = 40
+  input.placeholder = t('tabMenu.group')
+  input.style.left = `${Math.min(chip.getBoundingClientRect().left, window.innerWidth - 180)}px`
+  const done = (save: boolean): void => {
+    if (nameBox !== input) return
+    nameBox = undefined
+    input.remove()
+    if (save) void raven.tabs.updateGroup(groupId, { name: input.value })
+  }
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') done(true)
+    if (e.key === 'Escape') done(false)
+  })
+  input.addEventListener('blur', () => done(true))
+  $('chrome').append(input)
+  input.focus()
+  input.select()
+}
+// The group may have just been made: wait for the strip to show it.
+raven.tabs.onRenameGroup((id) => setTimeout(() => askGroupName(id), 50))
 
 // ---------- drag a tab along the strip to reorder it, or out of the toolbar to move it to another window
 // Pointer events rather than HTML drag and drop: pressing a tab activates it, which redraws
@@ -88,12 +153,15 @@ $('tabs').addEventListener('pointerdown', (down) => {
     dragging = true
     document.body.classList.toggle('tab-out', outside(e))
     if (outside(e)) return
-    // The new position is the number of other tabs whose middle the pointer has passed.
-    const index = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => {
+    // The new position is just after the last visible tab whose middle the pointer has passed.
+    const passed = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => {
       const r = tab.getBoundingClientRect()
       const middle = r.left + r.width / 2
       return Number(tab.dataset.id) !== id && (rtl ? e.clientX < middle : e.clientX > middle)
-    }).length
+    })
+    const others = app.state.tabs.map((tab) => tab.id).filter((other) => other !== id)
+    const last = passed.at(-1)
+    const index = last ? others.indexOf(Number(last.dataset.id)) + 1 : 0
     if (app.state.tabs.findIndex((tab) => tab.id === id) !== index) void raven.tabs.move(id, index)
   }
   const stop = (e: PointerEvent): void => {

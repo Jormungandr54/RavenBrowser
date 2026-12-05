@@ -491,5 +491,13 @@ export default {
   'news.safer': 'Безпечніше: помічник запитує перед ризикованими натисканнями всіма мовами, а банер cookie від Google відхиляється.',
   'context.saveImage': 'Зберегти зображення як…',
   'menu.newWindow': 'Нове вікно',
-  'ai.busy': 'Raven ще відповідає в іншому вікні.'
+  'ai.busy': 'Raven ще відповідає в іншому вікні.',
+  'tabMenu.newGroup': 'Додати до нової групи',
+  'tabMenu.addTo': 'Додати до групи',
+  'tabMenu.remove': 'Вилучити з групи',
+  'tabMenu.group': 'Група',
+  'tabMenu.rename': 'Перейменувати групу',
+  'tabMenu.color': 'Змінити колір',
+  'tabMenu.ungroup': 'Розгрупувати',
+  'tabMenu.closeGroup': 'Закрити групу'
 } satisfies Locale

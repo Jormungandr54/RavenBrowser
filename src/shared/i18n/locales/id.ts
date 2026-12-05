@@ -470,5 +470,13 @@ export default {
   'news.safer': 'Lebih aman: asisten bertanya sebelum klik berisiko dalam semua bahasa, dan spanduk cookie Google ditolak.',
   'context.saveImage': 'Simpan gambar sebagai…',
   'menu.newWindow': 'Jendela baru',
-  'ai.busy': 'Raven masih menjawab di jendela lain.'
+  'ai.busy': 'Raven masih menjawab di jendela lain.',
+  'tabMenu.newGroup': 'Tambahkan ke grup baru',
+  'tabMenu.addTo': 'Tambahkan ke grup',
+  'tabMenu.remove': 'Keluarkan dari grup',
+  'tabMenu.group': 'Grup',
+  'tabMenu.rename': 'Ganti nama grup',
+  'tabMenu.color': 'Ganti warna',
+  'tabMenu.ungroup': 'Pisahkan grup',
+  'tabMenu.closeGroup': 'Tutup grup'
 } satisfies Locale

@@ -470,5 +470,13 @@ export default {
   'news.safer': 'より安全に：アシスタントはどの言語でも重要なクリックの前に確認し、GoogleのCookieバナーは拒否されます。',
   'context.saveImage': '名前を付けて画像を保存…',
   'menu.newWindow': '新しいウィンドウ',
-  'ai.busy': 'Ravenは別のウィンドウでまだ回答中です。'
+  'ai.busy': 'Ravenは別のウィンドウでまだ回答中です。',
+  'tabMenu.newGroup': '新しいグループに追加',
+  'tabMenu.addTo': 'グループに追加',
+  'tabMenu.remove': 'グループから削除',
+  'tabMenu.group': 'グループ',
+  'tabMenu.rename': 'グループ名を変更',
+  'tabMenu.color': '色を変更',
+  'tabMenu.ungroup': 'グループを解除',
+  'tabMenu.closeGroup': 'グループを閉じる'
 } satisfies Locale

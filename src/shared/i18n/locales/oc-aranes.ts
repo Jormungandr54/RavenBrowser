@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Mès segur: er assistent demande abans des clics delicadi en totes es lengües, e se refuse er avís de galetes de Google.',
   'context.saveImage': 'Sauvar era imatge coma…',
   'menu.newWindow': 'Hièstra naua',
-  'ai.busy': 'Raven encara ei responent en ua auta hièstra.'
+  'ai.busy': 'Raven encara ei responent en ua auta hièstra.',
+  'tabMenu.newGroup': 'Ajustar a un grop nau',
+  'tabMenu.addTo': 'Ajustar ath grop',
+  'tabMenu.remove': 'Trèir deth grop',
+  'tabMenu.group': 'Grop',
+  'tabMenu.rename': 'Cambiar eth nòm deth grop',
+  'tabMenu.color': 'Cambiar era color',
+  'tabMenu.ungroup': 'Desagropar',
+  'tabMenu.closeGroup': 'Barrar eth grop'
 } satisfies Locale

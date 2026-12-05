@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Sicherer: Der Assistent fragt in jeder Sprache vor riskanten Klicks, und Googles Cookie-Banner wird abgelehnt.',
   'context.saveImage': 'Bild speichern unter…',
   'menu.newWindow': 'Neues Fenster',
-  'ai.busy': 'Raven antwortet noch in einem anderen Fenster.'
+  'ai.busy': 'Raven antwortet noch in einem anderen Fenster.',
+  'tabMenu.newGroup': 'Zu neuer Gruppe hinzufügen',
+  'tabMenu.addTo': 'Zu Gruppe hinzufügen',
+  'tabMenu.remove': 'Aus Gruppe entfernen',
+  'tabMenu.group': 'Gruppe',
+  'tabMenu.rename': 'Gruppe umbenennen',
+  'tabMenu.color': 'Farbe ändern',
+  'tabMenu.ungroup': 'Gruppierung aufheben',
+  'tabMenu.closeGroup': 'Gruppe schließen'
 } satisfies Locale

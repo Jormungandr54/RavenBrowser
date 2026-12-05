@@ -5,7 +5,7 @@ export const { raven } = window
 
 /** Latest tab list and settings from the main process. Updated by main.ts, read everywhere. */
 export const app: { state: TabsState; settings: Settings | undefined } = {
-  state: { tabs: [], activeId: null },
+  state: { tabs: [], groups: [], activeId: null },
   settings: undefined
 }
 

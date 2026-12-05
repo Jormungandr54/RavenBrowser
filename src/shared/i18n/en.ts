@@ -496,7 +496,15 @@ export const en = {
   'news.safer': 'Safer: the assistant asks before risky clicks in every language, and Google’s cookie banner is rejected.',
   'context.saveImage': 'Save image as…',
   'menu.newWindow': 'New window',
-  'ai.busy': 'Raven is still answering in another window.'
+  'ai.busy': 'Raven is still answering in another window.',
+  'tabMenu.newGroup': 'Add to new group',
+  'tabMenu.addTo': 'Add to group',
+  'tabMenu.remove': 'Remove from group',
+  'tabMenu.group': 'Group',
+  'tabMenu.rename': 'Rename group',
+  'tabMenu.color': 'Change color',
+  'tabMenu.ungroup': 'Ungroup',
+  'tabMenu.closeGroup': 'Close group'
 }
 
 export type MessageKey = keyof typeof en

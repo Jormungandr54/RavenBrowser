@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Seguruago: laguntzaileak hizkuntza guztietan galdetzen du klik arriskutsuak egin aurretik, eta Google-ren cookie-oharra baztertzen da.',
   'context.saveImage': 'Gorde irudia honela…',
   'menu.newWindow': 'Leiho berria',
-  'ai.busy': 'Raven beste leiho batean erantzuten ari da oraindik.'
+  'ai.busy': 'Raven beste leiho batean erantzuten ari da oraindik.',
+  'tabMenu.newGroup': 'Gehitu talde berri batera',
+  'tabMenu.addTo': 'Gehitu taldera',
+  'tabMenu.remove': 'Kendu taldetik',
+  'tabMenu.group': 'Taldea',
+  'tabMenu.rename': 'Aldatu taldearen izena',
+  'tabMenu.color': 'Aldatu kolorea',
+  'tabMenu.ungroup': 'Desegin taldea',
+  'tabMenu.closeGroup': 'Itxi taldea'
 } satisfies Locale

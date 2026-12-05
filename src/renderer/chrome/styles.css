@@ -407,3 +407,17 @@ body.dragging #tabstrip, body.dragging #tabstrip * { -webkit-app-region: no-drag
 
 /* A tab dragged out of the strip (main.ts). */
 body.tab-out, body.tab-out * { cursor: move !important; }
+
+/* ---------- tab groups (main.ts) */
+.group-chip {
+  -webkit-app-region: no-drag; flex: none; align-self: center; min-width: 14px; max-width: 120px; height: 20px; padding: 0 8px;
+  border: 0; border-radius: 6px; background: var(--group); color: #fff; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.group-chip:empty { padding: 0; width: 14px; }
+.group-chip.collapsed { outline: 2px solid color-mix(in srgb, var(--group) 45%, transparent); }
+.tab.grouped { box-shadow: inset 0 2px 0 var(--group); }
+.group-name {
+  -webkit-app-region: no-drag; position: fixed; top: 5px; z-index: 5; width: 170px; height: 28px; padding: 0 8px;
+  border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--text);
+}

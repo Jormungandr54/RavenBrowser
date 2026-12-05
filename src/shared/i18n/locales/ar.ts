@@ -497,5 +497,13 @@ export default {
   'news.safer': 'أكثر أمانًا: يسألك المساعد قبل النقرات الحساسة بكل اللغات، ويُرفض إشعار ملفات تعريف الارتباط من Google.',
   'context.saveImage': 'حفظ الصورة باسم…',
   'menu.newWindow': 'نافذة جديدة',
-  'ai.busy': 'لا يزال Raven يجيب في نافذة أخرى.'
+  'ai.busy': 'لا يزال Raven يجيب في نافذة أخرى.',
+  'tabMenu.newGroup': 'إضافة إلى مجموعة جديدة',
+  'tabMenu.addTo': 'إضافة إلى مجموعة',
+  'tabMenu.remove': 'إزالة من المجموعة',
+  'tabMenu.group': 'مجموعة',
+  'tabMenu.rename': 'إعادة تسمية المجموعة',
+  'tabMenu.color': 'تغيير اللون',
+  'tabMenu.ungroup': 'فك المجموعة',
+  'tabMenu.closeGroup': 'إغلاق المجموعة'
 } satisfies Locale

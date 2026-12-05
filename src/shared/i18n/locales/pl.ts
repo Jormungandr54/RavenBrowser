@@ -491,5 +491,13 @@ export default {
   'news.safer': 'Bezpieczniej: asystent pyta przed ryzykownymi kliknięciami w każdym języku, a baner cookie Google jest odrzucany.',
   'context.saveImage': 'Zapisz obraz jako…',
   'menu.newWindow': 'Nowe okno',
-  'ai.busy': 'Raven wciąż odpowiada w innym oknie.'
+  'ai.busy': 'Raven wciąż odpowiada w innym oknie.',
+  'tabMenu.newGroup': 'Dodaj do nowej grupy',
+  'tabMenu.addTo': 'Dodaj do grupy',
+  'tabMenu.remove': 'Usuń z grupy',
+  'tabMenu.group': 'Grupa',
+  'tabMenu.rename': 'Zmień nazwę grupy',
+  'tabMenu.color': 'Zmień kolor',
+  'tabMenu.ungroup': 'Rozgrupuj',
+  'tabMenu.closeGroup': 'Zamknij grupę'
 } satisfies Locale

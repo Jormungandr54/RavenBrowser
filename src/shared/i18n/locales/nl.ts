@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Veiliger: de assistent vraagt in elke taal eerst toestemming voor risicovolle klikken, en de cookiebanner van Google wordt geweigerd.',
   'context.saveImage': 'Afbeelding opslaan als…',
   'menu.newWindow': 'Nieuw venster',
-  'ai.busy': 'Raven is nog aan het antwoorden in een ander venster.'
+  'ai.busy': 'Raven is nog aan het antwoorden in een ander venster.',
+  'tabMenu.newGroup': 'Toevoegen aan nieuwe groep',
+  'tabMenu.addTo': 'Toevoegen aan groep',
+  'tabMenu.remove': 'Uit groep verwijderen',
+  'tabMenu.group': 'Groep',
+  'tabMenu.rename': 'Groep hernoemen',
+  'tabMenu.color': 'Kleur wijzigen',
+  'tabMenu.ungroup': 'Groep opheffen',
+  'tabMenu.closeGroup': 'Groep sluiten'
 } satisfies Locale

@@ -491,5 +491,13 @@ export default {
   'news.safer': 'Безопаснее: помощник спрашивает перед рискованными нажатиями на всех языках, а баннер cookie от Google отклоняется.',
   'context.saveImage': 'Сохранить картинку как…',
   'menu.newWindow': 'Новое окно',
-  'ai.busy': 'Raven всё ещё отвечает в другом окне.'
+  'ai.busy': 'Raven всё ещё отвечает в другом окне.',
+  'tabMenu.newGroup': 'Добавить в новую группу',
+  'tabMenu.addTo': 'Добавить в группу',
+  'tabMenu.remove': 'Убрать из группы',
+  'tabMenu.group': 'Группа',
+  'tabMenu.rename': 'Переименовать группу',
+  'tabMenu.color': 'Изменить цвет',
+  'tabMenu.ungroup': 'Разгруппировать',
+  'tabMenu.closeGroup': 'Закрыть группу'
 } satisfies Locale

@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Plus sûr : l’assistant demande confirmation avant les clics sensibles dans toutes les langues, et le bandeau de cookies de Google est refusé.',
   'context.saveImage': 'Enregistrer l’image sous…',
   'menu.newWindow': 'Nouvelle fenêtre',
-  'ai.busy': 'Raven répond encore dans une autre fenêtre.'
+  'ai.busy': 'Raven répond encore dans une autre fenêtre.',
+  'tabMenu.newGroup': 'Ajouter à un nouveau groupe',
+  'tabMenu.addTo': 'Ajouter au groupe',
+  'tabMenu.remove': 'Retirer du groupe',
+  'tabMenu.group': 'Groupe',
+  'tabMenu.rename': 'Renommer le groupe',
+  'tabMenu.color': 'Changer de couleur',
+  'tabMenu.ungroup': 'Dissocier',
+  'tabMenu.closeGroup': 'Fermer le groupe'
 } satisfies Locale

@@ -470,5 +470,13 @@ export default {
   'news.safer': 'ปลอดภัยขึ้น: ผู้ช่วยจะถามก่อนคลิกที่เสี่ยงในทุกภาษา และแบนเนอร์คุกกี้ของ Google จะถูกปฏิเสธ',
   'context.saveImage': 'บันทึกรูปภาพเป็น…',
   'menu.newWindow': 'หน้าต่างใหม่',
-  'ai.busy': 'Raven ยังตอบอยู่ในอีกหน้าต่างหนึ่ง'
+  'ai.busy': 'Raven ยังตอบอยู่ในอีกหน้าต่างหนึ่ง',
+  'tabMenu.newGroup': 'เพิ่มในกลุ่มใหม่',
+  'tabMenu.addTo': 'เพิ่มในกลุ่ม',
+  'tabMenu.remove': 'นำออกจากกลุ่ม',
+  'tabMenu.group': 'กลุ่ม',
+  'tabMenu.rename': 'เปลี่ยนชื่อกลุ่ม',
+  'tabMenu.color': 'เปลี่ยนสี',
+  'tabMenu.ungroup': 'ยกเลิกการจัดกลุ่ม',
+  'tabMenu.closeGroup': 'ปิดกลุ่ม'
 } satisfies Locale

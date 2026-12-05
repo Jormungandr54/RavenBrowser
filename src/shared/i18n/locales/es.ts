@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Más seguro: el asistente pregunta antes de los clics delicados en todos los idiomas, y se rechaza el aviso de cookies de Google.',
   'context.saveImage': 'Guardar imagen como…',
   'menu.newWindow': 'Ventana nueva',
-  'ai.busy': 'Raven todavía está respondiendo en otra ventana.'
+  'ai.busy': 'Raven todavía está respondiendo en otra ventana.',
+  'tabMenu.newGroup': 'Añadir a un grupo nuevo',
+  'tabMenu.addTo': 'Añadir al grupo',
+  'tabMenu.remove': 'Quitar del grupo',
+  'tabMenu.group': 'Grupo',
+  'tabMenu.rename': 'Cambiar nombre del grupo',
+  'tabMenu.color': 'Cambiar color',
+  'tabMenu.ungroup': 'Desagrupar',
+  'tabMenu.closeGroup': 'Cerrar grupo'
 } satisfies Locale

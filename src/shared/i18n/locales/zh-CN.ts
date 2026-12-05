@@ -463,5 +463,13 @@ export default {
   'news.safer': '更安全：助手在任何语言下进行有风险的点击前都会询问，Google 的 Cookie 提示也会被拒绝。',
   'context.saveImage': '图片另存为…',
   'menu.newWindow': '新建窗口',
-  'ai.busy': 'Raven 仍在另一个窗口中回答。'
+  'ai.busy': 'Raven 仍在另一个窗口中回答。',
+  'tabMenu.newGroup': '添加到新分组',
+  'tabMenu.addTo': '添加到分组',
+  'tabMenu.remove': '从分组中移除',
+  'tabMenu.group': '分组',
+  'tabMenu.rename': '重命名分组',
+  'tabMenu.color': '更换颜色',
+  'tabMenu.ungroup': '取消分组',
+  'tabMenu.closeGroup': '关闭分组'
 } satisfies Locale

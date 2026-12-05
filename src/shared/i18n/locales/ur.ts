@@ -477,5 +477,13 @@ export default {
   'news.safer': 'زیادہ محفوظ: معاون ہر زبان میں خطرناک کلک سے پہلے پوچھتا ہے، اور Google کا کوکی بینر مسترد کیا جاتا ہے۔',
   'context.saveImage': 'تصویر اس نام سے محفوظ کریں…',
   'menu.newWindow': 'نئی ونڈو',
-  'ai.busy': 'Raven ابھی دوسری ونڈو میں جواب دے رہا ہے۔'
+  'ai.busy': 'Raven ابھی دوسری ونڈو میں جواب دے رہا ہے۔',
+  'tabMenu.newGroup': 'نئے گروپ میں شامل کریں',
+  'tabMenu.addTo': 'گروپ میں شامل کریں',
+  'tabMenu.remove': 'گروپ سے نکالیں',
+  'tabMenu.group': 'گروپ',
+  'tabMenu.rename': 'گروپ کا نام بدلیں',
+  'tabMenu.color': 'رنگ بدلیں',
+  'tabMenu.ungroup': 'گروپ ختم کریں',
+  'tabMenu.closeGroup': 'گروپ بند کریں'
 } satisfies Locale

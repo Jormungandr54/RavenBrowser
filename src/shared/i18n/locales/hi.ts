@@ -477,5 +477,13 @@ export default {
   'news.safer': 'ज़्यादा सुरक्षित: सहायक हर भाषा में जोखिम वाले क्लिक से पहले पूछता है, और Google का कुकी बैनर अस्वीकार किया जाता है।',
   'context.saveImage': 'चित्र इस रूप में सहेजें…',
   'menu.newWindow': 'नई विंडो',
-  'ai.busy': 'Raven अभी दूसरी विंडो में जवाब दे रहा है।'
+  'ai.busy': 'Raven अभी दूसरी विंडो में जवाब दे रहा है।',
+  'tabMenu.newGroup': 'नए समूह में जोड़ें',
+  'tabMenu.addTo': 'समूह में जोड़ें',
+  'tabMenu.remove': 'समूह से हटाएँ',
+  'tabMenu.group': 'समूह',
+  'tabMenu.rename': 'समूह का नाम बदलें',
+  'tabMenu.color': 'रंग बदलें',
+  'tabMenu.ungroup': 'समूह तोड़ें',
+  'tabMenu.closeGroup': 'समूह बंद करें'
 } satisfies Locale

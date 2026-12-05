@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Più sicuro: l’assistente chiede prima dei clic rischiosi in tutte le lingue, e il banner dei cookie di Google viene rifiutato.',
   'context.saveImage': 'Salva immagine con nome…',
   'menu.newWindow': 'Nuova finestra',
-  'ai.busy': 'Raven sta ancora rispondendo in un’altra finestra.'
+  'ai.busy': 'Raven sta ancora rispondendo in un’altra finestra.',
+  'tabMenu.newGroup': 'Aggiungi a un nuovo gruppo',
+  'tabMenu.addTo': 'Aggiungi al gruppo',
+  'tabMenu.remove': 'Rimuovi dal gruppo',
+  'tabMenu.group': 'Gruppo',
+  'tabMenu.rename': 'Rinomina gruppo',
+  'tabMenu.color': 'Cambia colore',
+  'tabMenu.ungroup': 'Separa',
+  'tabMenu.closeGroup': 'Chiudi gruppo'
 } satisfies Locale

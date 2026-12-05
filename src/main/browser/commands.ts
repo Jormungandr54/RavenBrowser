@@ -1,7 +1,7 @@
 import { type BrowserWindow, clipboard, Menu, MenuItem, type MenuItemConstructorOptions, type WebContents } from 'electron'
 import { ElectronChromeExtensions } from 'electron-chrome-extensions'
 import { intlLocale } from '@shared/i18n'
-import { type ChromeCommand, IPC } from '@shared/types'
+import { type ChromeCommand, GROUP_COLORS, IPC } from '@shared/types'
 import type { AssistantOverlay } from '../assistant'
 import { currentLanguage, t } from '../i18n'
 import { settingsStore } from '../settings/store'
@@ -106,6 +106,49 @@ export function attachShortcuts(wc: WebContents, where: () => Ctx): void {
     if (mod && key === 'p') return run(() => page?.print())
     if (key === 'F11') return run(() => ctx.win.setFullScreen(!ctx.win.isFullScreen()))
   })
+}
+
+/** Asks the toolbar UI to show a box for the group's name. */
+function renameGroup(ctx: Ctx, groupId: number): void {
+  ctx.win.webContents.focus()
+  ctx.win.webContents.send(IPC.tabsGroupRename, groupId)
+}
+
+/** Right-click on a tab. */
+export function showTabMenu(ctx: Ctx, id: number): void {
+  const current = ctx.tabs.groupOf(id)
+  const others = ctx.tabs.groupList().filter((g) => g.id !== current)
+  const items: MenuItemConstructorOptions[] = [
+    {
+      label: t('tabMenu.newGroup'),
+      click: () => {
+        const group = ctx.tabs.addToGroup(id)
+        if (group !== undefined) renameGroup(ctx, group)
+      }
+    }
+  ]
+  if (others.length)
+    items.push({
+      label: t('tabMenu.addTo'),
+      submenu: others.map((g, i) => ({ label: g.name || `${t('tabMenu.group')} ${i + 1}`, click: () => ctx.tabs.addToGroup(id, g.id) }))
+    })
+  if (current !== undefined) items.push({ label: t('tabMenu.remove'), click: () => ctx.tabs.removeFromGroup(id) })
+  items.push({ type: 'separator' }, { label: t('tab.close'), click: () => ctx.tabs.close(id) })
+  Menu.buildFromTemplate(items).popup({ window: ctx.win })
+}
+
+/** Right-click on a group's label. */
+export function showGroupMenu(ctx: Ctx, groupId: number): void {
+  const group = ctx.tabs.groupList().find((g) => g.id === groupId)
+  if (!group) return
+  const colors: readonly string[] = GROUP_COLORS
+  Menu.buildFromTemplate([
+    { label: t('tabMenu.rename'), click: () => renameGroup(ctx, groupId) },
+    { label: t('tabMenu.color'), click: () => ctx.tabs.updateGroup(groupId, { color: colors[(colors.indexOf(group.color) + 1) % colors.length] }) },
+    { type: 'separator' },
+    { label: t('tabMenu.ungroup'), click: () => ctx.tabs.ungroup(groupId) },
+    { label: t('tabMenu.closeGroup'), click: () => ctx.tabs.closeGroup(groupId) }
+  ]).popup({ window: ctx.win })
 }
 
 /** The ⋮ menu in the toolbar. */

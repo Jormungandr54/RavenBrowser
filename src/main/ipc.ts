@@ -7,14 +7,15 @@ import {
   type DownloadAction,
   type Favorite,
   IPC,
-  type Settings
+  type Settings,
+  type TabGroup
 } from '@shared/types'
 import { chat, listProviders, resetConversations } from './ai'
 import { browserToolset } from './ai/browserTools'
 import { PAGE_TEXT_LIMIT, type PageContext, withPage } from './ai/conversation'
 import { VISIBLE_TEXT_JS, WORLD } from './ai/untrusted'
 import { listAccounts, signOut } from './browser/accounts'
-import { showMainMenu, showShieldMenu, toggleFavorite } from './browser/commands'
+import { showGroupMenu, showMainMenu, showShieldMenu, showTabMenu, toggleFavorite } from './browser/commands'
 import { downloads } from './browser/downloads'
 import { history } from './browser/history'
 import type { ExtensionManager } from './extensions/manager'
@@ -87,6 +88,9 @@ export function registerIpc(extensions: ExtensionManager): void {
   handle(IPC.tabsActivate, (id: number) => here().tabs.activate(id))
   handle(IPC.tabsMove, (id: number, index: number) => here().tabs.move(id, index))
   handle(IPC.tabsDetach, (id: number, x: number, y: number) => detachTab(here(), Number(id), Number(x), Number(y)))
+  handle(IPC.tabsMenu, (id: number) => showTabMenu(here(), Number(id)))
+  handle(IPC.tabsGroupMenu, (id: number) => showGroupMenu(here(), Number(id)))
+  handle(IPC.tabsGroupUpdate, (id: number, patch: Partial<TabGroup>) => here().tabs.updateGroup(Number(id), patch))
   handle(IPC.tabsNavigate, (id: number, input: string) => here().tabs.navigate(id, input))
   handle(IPC.tabsBack, (id: number) => here().tabs.get(id)?.webContents.navigationHistory.goBack())
   handle(IPC.tabsForward, (id: number) => here().tabs.get(id)?.webContents.navigationHistory.goForward())

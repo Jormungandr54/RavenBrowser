@@ -477,5 +477,13 @@ export default {
   'news.safer': 'امن‌تر: دستیار در همهٔ زبان‌ها پیش از کلیک‌های پرخطر می‌پرسد و اعلان کوکی Google رد می‌شود.',
   'context.saveImage': 'ذخیرهٔ تصویر با نام…',
   'menu.newWindow': 'پنجرهٔ جدید',
-  'ai.busy': 'Raven هنوز در پنجره‌ای دیگر در حال پاسخ دادن است.'
+  'ai.busy': 'Raven هنوز در پنجره‌ای دیگر در حال پاسخ دادن است.',
+  'tabMenu.newGroup': 'افزودن به گروه جدید',
+  'tabMenu.addTo': 'افزودن به گروه',
+  'tabMenu.remove': 'حذف از گروه',
+  'tabMenu.group': 'گروه',
+  'tabMenu.rename': 'تغییر نام گروه',
+  'tabMenu.color': 'تغییر رنگ',
+  'tabMenu.ungroup': 'برداشتن گروه‌بندی',
+  'tabMenu.closeGroup': 'بستن گروه'
 } satisfies Locale

@@ -189,8 +189,21 @@ export interface HomeBlock {
 /** Built-in start page backgrounds (CSS gradients in src/renderer/chrome/styles.css, so they cost no memory). */
 export const BACKGROUND_PRESETS = ['aurora', 'sunset', 'ocean', 'forest', 'night'] as const
 
+/** Tabs kept together in the strip, with a name and a color; it can be collapsed. */
+export interface TabGroup {
+  id: number
+  name: string
+  /** One of GROUP_COLORS. */
+  color: string
+  collapsed: boolean
+}
+
+export const GROUP_COLORS = ['#7c5cff', '#2f9e44', '#e8590c', '#1c7ed6', '#d6336c', '#f08c00'] as const
+
 export interface TabInfo {
   id: number
+  /** The TabGroup it belongs to. */
+  group?: number
   title: string
   url: string
   /** Showing Raven's new tab page instead of a website. */
@@ -216,6 +229,7 @@ export interface TabInfo {
 
 export interface TabsState {
   tabs: TabInfo[]
+  groups: TabGroup[]
   activeId: number | null
 }
 
@@ -415,6 +429,11 @@ export const IPC = {
   tabsActivate: 'tabs:activate',
   tabsMove: 'tabs:move',
   tabsDetach: 'tabs:detach',
+  tabsMenu: 'tabs:menu',
+  tabsGroupMenu: 'tabs:group-menu',
+  tabsGroupUpdate: 'tabs:group-update',
+  /** main -> chrome: let the user type this group's name. */
+  tabsGroupRename: 'tabs:group-rename',
   tabsNavigate: 'tabs:navigate',
   tabsBack: 'tabs:back',
   tabsForward: 'tabs:forward',

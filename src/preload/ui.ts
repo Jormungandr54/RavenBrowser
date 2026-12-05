@@ -18,6 +18,7 @@ import {
   type PasswordsInfo,
   type PrivacyReport,
   type Settings,
+  type TabGroup,
   type TabsState,
   type UiLanguage,
   type UpdateInfo
@@ -41,6 +42,10 @@ const api = {
     move: (id: number, index: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMove, id, index),
     /** The tab was dragged out of the strip and released at this screen position. */
     detach: (id: number, x: number, y: number): Promise<void> => ipcRenderer.invoke(IPC.tabsDetach, id, x, y),
+    menu: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMenu, id),
+    groupMenu: (groupId: number): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupMenu, groupId),
+    updateGroup: (groupId: number, patch: Partial<TabGroup>): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupUpdate, groupId, patch),
+    onRenameGroup: (fn: (groupId: number) => void) => subscribe(IPC.tabsGroupRename, fn),
     navigate: (id: number, input: string): Promise<void> => ipcRenderer.invoke(IPC.tabsNavigate, id, input),
     back: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsBack, id),
     forward: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsForward, id),

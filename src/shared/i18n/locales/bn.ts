@@ -477,5 +477,13 @@ export default {
   'news.safer': 'আরও নিরাপদ: সহকারী সব ভাষায় ঝুঁকিপূর্ণ ক্লিকের আগে জিজ্ঞাসা করে, আর Google-এর কুকি ব্যানার প্রত্যাখ্যান করা হয়।',
   'context.saveImage': 'ছবি এই নামে সংরক্ষণ করুন…',
   'menu.newWindow': 'নতুন উইন্ডো',
-  'ai.busy': 'Raven এখনও অন্য উইন্ডোতে উত্তর দিচ্ছে।'
+  'ai.busy': 'Raven এখনও অন্য উইন্ডোতে উত্তর দিচ্ছে।',
+  'tabMenu.newGroup': 'নতুন গ্রুপে যোগ করুন',
+  'tabMenu.addTo': 'গ্রুপে যোগ করুন',
+  'tabMenu.remove': 'গ্রুপ থেকে সরান',
+  'tabMenu.group': 'গ্রুপ',
+  'tabMenu.rename': 'গ্রুপের নাম বদলান',
+  'tabMenu.color': 'রং বদলান',
+  'tabMenu.ungroup': 'গ্রুপ ভেঙে দিন',
+  'tabMenu.closeGroup': 'গ্রুপ বন্ধ করুন'
 } satisfies Locale

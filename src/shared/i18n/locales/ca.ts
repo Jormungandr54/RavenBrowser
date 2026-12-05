@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Més segur: l’assistent pregunta abans dels clics delicats en tots els idiomes, i es rebutja l’avís de galetes de Google.',
   'context.saveImage': 'Desa la imatge com a…',
   'menu.newWindow': 'Finestra nova',
-  'ai.busy': 'Raven encara està responent en una altra finestra.'
+  'ai.busy': 'Raven encara està responent en una altra finestra.',
+  'tabMenu.newGroup': 'Afegeix a un grup nou',
+  'tabMenu.addTo': 'Afegeix al grup',
+  'tabMenu.remove': 'Treu del grup',
+  'tabMenu.group': 'Grup',
+  'tabMenu.rename': 'Canvia el nom del grup',
+  'tabMenu.color': 'Canvia el color',
+  'tabMenu.ungroup': 'Desagrupa',
+  'tabMenu.closeGroup': 'Tanca el grup'
 } satisfies Locale

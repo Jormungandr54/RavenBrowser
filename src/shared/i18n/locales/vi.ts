@@ -470,5 +470,13 @@ export default {
   'news.safer': 'An toàn hơn: trợ lý hỏi trước các cú nhấp rủi ro ở mọi ngôn ngữ, và biểu ngữ cookie của Google bị từ chối.',
   'context.saveImage': 'Lưu hình ảnh thành…',
   'menu.newWindow': 'Cửa sổ mới',
-  'ai.busy': 'Raven vẫn đang trả lời ở một cửa sổ khác.'
+  'ai.busy': 'Raven vẫn đang trả lời ở một cửa sổ khác.',
+  'tabMenu.newGroup': 'Thêm vào nhóm mới',
+  'tabMenu.addTo': 'Thêm vào nhóm',
+  'tabMenu.remove': 'Xóa khỏi nhóm',
+  'tabMenu.group': 'Nhóm',
+  'tabMenu.rename': 'Đổi tên nhóm',
+  'tabMenu.color': 'Đổi màu',
+  'tabMenu.ungroup': 'Bỏ nhóm',
+  'tabMenu.closeGroup': 'Đóng nhóm'
 } satisfies Locale

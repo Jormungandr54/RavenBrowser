@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Salama zaidi: msaidizi huuliza kabla ya mibofyo hatari katika kila lugha, na bango la vidakuzi la Google hukataliwa.',
   'context.saveImage': 'Hifadhi picha kama…',
   'menu.newWindow': 'Dirisha jipya',
-  'ai.busy': 'Raven bado anajibu katika dirisha lingine.'
+  'ai.busy': 'Raven bado anajibu katika dirisha lingine.',
+  'tabMenu.newGroup': 'Ongeza kwenye kikundi kipya',
+  'tabMenu.addTo': 'Ongeza kwenye kikundi',
+  'tabMenu.remove': 'Ondoa kwenye kikundi',
+  'tabMenu.group': 'Kikundi',
+  'tabMenu.rename': 'Badilisha jina la kikundi',
+  'tabMenu.color': 'Badilisha rangi',
+  'tabMenu.ungroup': 'Vunja kikundi',
+  'tabMenu.closeGroup': 'Funga kikundi'
 } satisfies Locale

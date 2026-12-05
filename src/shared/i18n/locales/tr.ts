@@ -477,5 +477,13 @@ export default {
   'news.safer': 'Daha güvenli: asistan her dilde riskli tıklamalardan önce soruyor ve Google’ın çerez bildirimi reddediliyor.',
   'context.saveImage': 'Resmi farklı kaydet…',
   'menu.newWindow': 'Yeni pencere',
-  'ai.busy': 'Raven hâlâ başka bir pencerede yanıt veriyor.'
+  'ai.busy': 'Raven hâlâ başka bir pencerede yanıt veriyor.',
+  'tabMenu.newGroup': 'Yeni gruba ekle',
+  'tabMenu.addTo': 'Gruba ekle',
+  'tabMenu.remove': 'Gruptan çıkar',
+  'tabMenu.group': 'Grup',
+  'tabMenu.rename': 'Grubu yeniden adlandır',
+  'tabMenu.color': 'Rengi değiştir',
+  'tabMenu.ungroup': 'Grubu dağıt',
+  'tabMenu.closeGroup': 'Grubu kapat'
 } satisfies Locale

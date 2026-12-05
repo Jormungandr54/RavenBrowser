@@ -1,8 +1,10 @@
 import { type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
 import {
   CHROME_HEIGHT,
+  GROUP_COLORS,
   IPC,
   SEARCH_ENGINES,
+  type TabGroup,
   type TabInfo,
   type TabsState
 } from '@shared/types'
@@ -31,6 +33,8 @@ export interface Tab {
   /** Showing Raven's new tab page (drawn by the chrome UI) instead of a site. */
   isNewTab: boolean
   favicon?: string
+  /** Id of its TabGroup in the owner window. */
+  group?: number
   /** When the tab was last in front (ms since epoch). */
   lastActive: number
   /** When you last switched away from it; unset for tabs never used (opened in the background). */
@@ -79,6 +83,7 @@ const hasRecentInput = (wc: WebContents): boolean => Date.now() - (lastInput.get
 
 /** Tab ids are unique across windows, so a tab keeps its id when it moves. */
 let nextId = 1
+let nextGroupId = 1
 
 /**
  * Each tab is a WebContentsView placed under the chrome UI (tab strip + toolbar).
@@ -88,6 +93,8 @@ let nextId = 1
 export class TabManager {
   private tabs = new Map<number, Tab>()
   private order: number[] = []
+  /** Groups of this window. Their tabs are always next to each other in `order`. */
+  private groups = new Map<number, TabGroup>()
   private activeId: number | null = null
   private panelOpen = false
   /** Recently closed tabs' URLs, newest last (for Ctrl+Shift+T). */
@@ -140,6 +147,12 @@ export class TabManager {
    */
   restore(saved: SavedSession): void {
     const ids = saved.urls.map((url, i) => this.create(url, { background: true, lazy: i !== saved.active }))
+    const groupIds = (saved.groups ?? []).map((g) => {
+      const id = nextGroupId++
+      this.groups.set(id, { ...g, id })
+      return id
+    })
+    ids.forEach((id, i) => (this.tabs.get(id)!.group = groupIds[saved.tabGroups?.[i] ?? -1]))
     this.activate(ids[saved.active] ?? ids[0])
   }
 
@@ -159,8 +172,11 @@ export class TabManager {
     this.tabs.set(id, tab)
     const activeIdx = this.activeId === null ? -1 : this.order.indexOf(this.activeId)
     // Like Chrome: tabs opened from a page go right after the current one.
-    if (url && activeIdx >= 0) this.order.splice(activeIdx + 1, 0, id)
-    else this.order.push(id)
+    if (url && activeIdx >= 0) {
+      this.order.splice(activeIdx + 1, 0, id)
+      // Opened from a grouped tab: it joins that group.
+      tab.group = this.tabs.get(this.activeId!)?.group
+    } else this.order.push(id)
 
     this.attachView(tab)
     if (url && !tab.sleep) void tab.view.webContents.loadURL(url)
@@ -291,6 +307,7 @@ export class TabManager {
     this.tabs.delete(id)
     const idx = this.order.indexOf(id)
     if (idx >= 0) this.order.splice(idx, 1)
+    this.pruneGroups()
 
     const url = this.tabUrl(tab)
     if (!tab.isNewTab && url) this.closed.push(url)
@@ -318,6 +335,9 @@ export class TabManager {
     this.tabs.delete(id)
     const idx = this.order.indexOf(id)
     this.order.splice(idx, 1)
+    // Groups belong to a window: a tab that leaves is no longer in one.
+    tab.group = undefined
+    this.pruneGroups()
     const wc = tab.view.webContents
     this.byContents.delete(wc.id)
     this.win.contentView.removeChildView(tab.view)
@@ -362,6 +382,8 @@ export class TabManager {
     }
     this.activeId = id
     tab.lastActive = Date.now()
+    const group = this.groups.get(tab.group ?? -1)
+    if (group) group.collapsed = false
     if (tab.sleep) this.wake(tab)
     // (Re)adding moves the view to the top; overlays are re-raised after.
     this.win.contentView.addChildView(tab.view)
@@ -378,8 +400,91 @@ export class TabManager {
     const from = this.order.indexOf(id)
     if (from < 0 || !Number.isInteger(index)) return
     this.order.splice(from, 1)
-    this.order.splice(Math.max(0, Math.min(index, this.order.length)), 0, id)
+    const to = Math.max(0, Math.min(index, this.order.length))
+    this.order.splice(to, 0, id)
+    // Dropped between two tabs of a group: it joins. Dragged away from its group: it leaves.
+    const tab = this.tabs.get(id)!
+    const before = this.tabs.get(this.order[to - 1])?.group
+    const after = this.tabs.get(this.order[to + 1])?.group
+    if (before !== undefined && before === after) tab.group = before
+    else if (tab.group !== before && tab.group !== after && this.members(tab.group).length > 1) tab.group = undefined
+    this.pruneGroups()
     this.broadcast()
+  }
+
+  // ---------- groups
+
+  private members(group: number | undefined): number[] {
+    return group === undefined ? [] : this.order.filter((id) => this.tabs.get(id)!.group === group)
+  }
+
+  private pruneGroups(): void {
+    for (const id of this.groups.keys()) if (!this.members(id).length) this.groups.delete(id)
+  }
+
+  groupList(): TabGroup[] {
+    return [...this.groups.values()].map((g) => ({ ...g }))
+  }
+
+  groupOf(id: number): number | undefined {
+    return this.tabs.get(id)?.group
+  }
+
+  /** Puts a tab in a group, or in a new one. Returns the group's id. */
+  addToGroup(id: number, groupId?: number): number | undefined {
+    const tab = this.tabs.get(id)
+    if (!tab) return
+    let target = groupId
+    if (target === undefined) {
+      target = nextGroupId++
+      this.groups.set(target, { id: target, name: '', color: GROUP_COLORS[(target - 1) % GROUP_COLORS.length], collapsed: false })
+    } else if (!this.groups.has(target) || tab.group === target) return
+    // Leave the old group first, so its other tabs stay together.
+    this.removeFromGroup(id)
+    const last = this.members(target).at(-1)
+    if (last !== undefined) {
+      this.order.splice(this.order.indexOf(id), 1)
+      this.order.splice(this.order.indexOf(last) + 1, 0, id)
+    }
+    tab.group = target
+    this.pruneGroups()
+    this.broadcast()
+    return target
+  }
+
+  /** Takes a tab out of its group and puts it right after the group. */
+  removeFromGroup(id: number): void {
+    const tab = this.tabs.get(id)
+    if (!tab || tab.group === undefined) return
+    const last = this.members(tab.group).at(-1)!
+    if (last !== id) {
+      this.order.splice(this.order.indexOf(id), 1)
+      this.order.splice(this.order.indexOf(last) + 1, 0, id)
+    }
+    tab.group = undefined
+    this.pruneGroups()
+    this.broadcast()
+  }
+
+  /** Rename, recolor or collapse a group. */
+  updateGroup(groupId: number, patch: Partial<Pick<TabGroup, 'name' | 'color' | 'collapsed'>>): void {
+    const group = this.groups.get(groupId)
+    if (!group || !patch) return
+    if (typeof patch.name === 'string') group.name = patch.name.trim().slice(0, 40)
+    if ((GROUP_COLORS as readonly string[]).includes(patch.color ?? '')) group.color = patch.color!
+    if (typeof patch.collapsed === 'boolean') group.collapsed = patch.collapsed
+    this.broadcast()
+  }
+
+  /** Keeps the tabs, drops the group. */
+  ungroup(groupId: number): void {
+    for (const id of this.members(groupId)) this.tabs.get(id)!.group = undefined
+    this.pruneGroups()
+    this.broadcast()
+  }
+
+  closeGroup(groupId: number): void {
+    for (const id of this.members(groupId)) this.close(id)
   }
 
   /** Ctrl+Tab / Ctrl+Shift+Tab. */
@@ -580,6 +685,7 @@ export class TabManager {
           : wc.getTitle() || url || t('common.loading')
       return {
         id,
+        group: tab.group,
         title: tab.isNewTab ? t('toolbar.newTab') : title,
         url: tab.isNewTab ? '' : url,
         isNewTab: tab.isNewTab,
@@ -598,7 +704,7 @@ export class TabManager {
         zoom: Math.round(wc.getZoomFactor() * 100)
       }
     })
-    return { tabs, activeId: this.activeId }
+    return { tabs, groups: this.groupList(), activeId: this.activeId }
   }
 
   private setNewTab(tab: Tab, isNewTab: boolean): void {
@@ -641,6 +747,8 @@ export class TabManager {
   /** This window's tabs, as saved for "continue where you left off". */
   snapshot(): SavedSession {
     const urls: string[] = []
+    const tabGroups: (number | null)[] = []
+    const groups = this.groupList()
     let active = 0
     for (const id of this.order) {
       const tab = this.tabs.get(id)!
@@ -648,8 +756,10 @@ export class TabManager {
       if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
       if (id === this.activeId) active = urls.length
       urls.push(url)
+      const group = groups.findIndex((g) => g.id === tab.group)
+      tabGroups.push(group < 0 ? null : group)
     }
-    return { urls, active }
+    return { urls, active, groups: groups.map(({ name, color, collapsed }) => ({ name, color, collapsed })), tabGroups }
   }
 }
 
