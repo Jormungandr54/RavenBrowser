@@ -9,6 +9,7 @@ import { attachContextMenu, attachShortcuts, onNewWindow } from './browser/comma
 import { writeSession } from './browser/session'
 import { TabManager } from './browser/tabs'
 import { loadUiPage, preloadPath } from './paths'
+import { closeWorkspace } from './workspaceWindow'
 
 export interface RavenWindow {
   win: BrowserWindow
@@ -169,8 +170,11 @@ export function createWindow(start: (tabs: TabManager) => void, at?: { x: number
   win.on('closed', () => {
     windows.splice(windows.indexOf(ctx), 1)
     // macOS keeps running with no windows; the next one starts saving again.
-    if (!windows.length) quitting = false
-    else saveSession()
+    if (!windows.length) {
+      quitting = false
+      // The workspace doesn't keep Raven running on its own.
+      closeWorkspace()
+    } else saveSession()
   })
 
   // Don't let Raven's own UI navigate away from itself.

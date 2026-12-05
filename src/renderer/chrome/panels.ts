@@ -4,11 +4,10 @@ import type { DownloadInfo, HistoryEntry, PrivacyReport, SavedPassword } from '@
 import { locale, t, tNodes } from '../i18n'
 import { icon } from '../icons'
 import { $, app, avatar, el, hostname, openUrl, raven } from './dom'
-import { renderNotes } from './notes'
 import { fillSettings } from './settings'
 import { renderSites } from './sites'
 
-export type Section = 'notes' | 'settings' | 'history' | 'privacy' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
+export type Section = 'settings' | 'history' | 'privacy' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
 
 const panelOpen = (section: Section): boolean =>
   !$('hub').hidden && !document.querySelector<HTMLElement>(`[data-panel="${section}"]`)!.hidden
@@ -55,7 +54,6 @@ function showSection(section: Section): void {
     void fillSettings()
     renderSites()
   }
-  if (section === 'notes') void renderNotes()
   if (section === 'history') void renderHistory()
   if (section === 'privacy') void renderPrivacy()
   if (section === 'accounts') void renderAccounts()
@@ -87,7 +85,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-sec
   b.addEventListener('click', () => showSection(b.dataset.section as Section))
 $('hub-close').addEventListener('click', closeHub)
 $('settings-btn').addEventListener('click', () => toggleHub('settings'))
-$('open-notes').addEventListener('click', () => openHub('notes'))
+$('open-notes').addEventListener('click', () => void raven.workspace.open())
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('hub').hidden) closeHub()
 })

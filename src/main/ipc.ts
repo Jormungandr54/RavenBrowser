@@ -1,4 +1,4 @@
-import { dialog, ipcMain, type WebContents } from 'electron'
+import { BrowserWindow, dialog, ipcMain, type WebContents } from 'electron'
 import Anthropic from '@anthropic-ai/sdk'
 import {
   type AssistantMode,
@@ -27,6 +27,7 @@ import { backgroundImage, pickBackground, removeBackground } from './background'
 import { currentLanguage, t, uiLanguage } from './i18n'
 import { consentLog } from './privacy/consentLog'
 import { registerNotesIpc } from './notes'
+import { openWorkspace, workspaceContents } from './workspaceWindow'
 import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
@@ -59,7 +60,21 @@ export function registerIpc(extensions: ExtensionManager): void {
     IPC.assistantLeave
   ])
   const isAssistant = (sender: WebContents): boolean => allWindows().some((w) => w.assistant.view.webContents.id === sender.id)
-  const isTrusted = (sender: WebContents): boolean => uiContents().some((wc) => wc.id === sender.id)
+  /** The workspace window only handles notes and reads the look. */
+  const WORKSPACE_CHANNELS = new Set<string>([
+    IPC.notesList,
+    IPC.notesRead,
+    IPC.notesWrite,
+    IPC.notesRename,
+    IPC.notesDelete,
+    IPC.notesFolder,
+    IPC.notesChooseFolder,
+    IPC.settingsGet
+  ])
+  const isWorkspace = (sender: WebContents): boolean => workspaceContents()?.id === sender.id
+  /** Every page of Raven's own that is told about settings and language changes. */
+  const pages = (): WebContents[] => [...uiContents(), ...[workspaceContents()].filter((wc): wc is WebContents => !!wc)]
+  const isTrusted = (sender: WebContents): boolean => pages().some((wc) => wc.id === sender.id)
   /** Who is making the call being handled right now (read at the start of a handler). */
   let caller: WebContents | undefined
   const handle = <A extends unknown[], R>(channel: string, fn: (...args: A) => R): void => {
@@ -68,6 +83,7 @@ export function registerIpc(extensions: ExtensionManager): void {
       // Only the top page of the view, never a frame inside it.
       if (event.senderFrame !== event.sender.mainFrame) throw new Error('Untrusted frame')
       if (isAssistant(event.sender) && !ASSISTANT_CHANNELS.has(channel)) throw new Error('Not available to the assistant')
+      if (isWorkspace(event.sender) && !WORKSPACE_CHANNELS.has(channel)) throw new Error('Not available to the workspace')
       caller = event.sender
       try {
         return fn(...(args as A))
@@ -113,7 +129,8 @@ export function registerIpc(extensions: ExtensionManager): void {
   handle(IPC.tabsStopFind, (id: number) => here().tabs.stopFind(id))
   handle(IPC.tabsZoom, (id: number, direction: 1 | -1 | 0) => here().tabs.zoom(id, direction))
 
-  registerNotesIpc(handle, () => here().win)
+  handle(IPC.workspaceOpen, () => openWorkspace())
+  registerNotesIpc(handle, () => BrowserWindow.fromWebContents(caller!)!)
 
   // ---- history
   handle(IPC.historyList, (limit?: number) => history().list(limit))
@@ -190,10 +207,10 @@ export function registerIpc(extensions: ExtensionManager): void {
   // A new language: Raven's UI pages reload to pick up the new texts.
   let language = currentLanguage()
   store.onChange((s) => {
-    for (const wc of uiContents()) wc.send(IPC.settingsChanged, s)
+    for (const wc of pages()) wc.send(IPC.settingsChanged, s)
     if (currentLanguage() === language) return
     language = currentLanguage()
-    for (const wc of uiContents()) wc.reload()
+    for (const wc of pages()) wc.reload()
   })
 
   // ---- language (sync, from the UI pages' preloads at start-up)

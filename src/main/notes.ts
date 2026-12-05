@@ -1,7 +1,7 @@
 // The workspace's notes: plain Markdown files in one folder, so Obsidian or any editor can
 // open them too. Only .md files directly inside that folder are read or written, and the
 // folder can only be changed with the system's folder dialog.
-import { app, type BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, type BrowserWindow, dialog, shell } from 'electron'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { IPC, type NoteSummary } from '@shared/types'
@@ -96,7 +96,6 @@ export function registerNotesIpc(
   handle: <A extends unknown[], R>(channel: string, fn: (...args: A) => R) => void,
   window: () => BrowserWindow
 ): void {
-  ipcMain.removeHandler(IPC.notesList)
   handle(IPC.notesList, (query: string) => list(query))
   handle(IPC.notesRead, (name: string) => read(name))
   handle(IPC.notesWrite, (name: string, text: string, since: number) => write(name, text, since))

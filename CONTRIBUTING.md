@@ -38,6 +38,7 @@ src/
     updater.ts            automatic updates from GitHub Releases
     background.ts         the start page's own background picture
     notes.ts              the workspace's Markdown notes
+    workspaceWindow.ts    the workspace window (renderer/workspace/)
     browser/
       tabs.ts             one window's tabs (one WebContentsView each)
       session.ts          the saved tabs of every window

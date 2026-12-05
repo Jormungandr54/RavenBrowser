@@ -4,7 +4,6 @@ import {
   type AccountsInfo,
   type ExtensionInfo,
   type HistoryEntry,
-  type NoteSummary,
   type AIProviderInfo,
   type AssistantMode,
   type ChatEvent,
@@ -100,14 +99,8 @@ const api = {
     setEnabled: (id: string, enabled: boolean): Promise<void> => ipcRenderer.invoke(IPC.extensionsSetEnabled, id, enabled),
     remove: (id: string): Promise<void> => ipcRenderer.invoke(IPC.extensionsRemove, id)
   },
-  notes: {
-    list: (query: string): Promise<NoteSummary[]> => ipcRenderer.invoke(IPC.notesList, query),
-    read: (name: string): Promise<{ text: string; modified: number }> => ipcRenderer.invoke(IPC.notesRead, name),
-    write: (name: string, text: string, since: number): Promise<number | null> => ipcRenderer.invoke(IPC.notesWrite, name, text, since),
-    rename: (from: string, to: string): Promise<boolean> => ipcRenderer.invoke(IPC.notesRename, from, to),
-    remove: (name: string): Promise<void> => ipcRenderer.invoke(IPC.notesDelete, name),
-    folder: (): Promise<string> => ipcRenderer.invoke(IPC.notesFolder),
-    chooseFolder: (): Promise<string> => ipcRenderer.invoke(IPC.notesChooseFolder)
+  workspace: {
+    open: (): Promise<void> => ipcRenderer.invoke(IPC.workspaceOpen)
   },
   background: {
     pick: (): Promise<boolean> => ipcRenderer.invoke(IPC.backgroundPick),

@@ -504,5 +504,10 @@ export default {
   'sites.topics': 'Temes separats per comes (buit per oblidar-lo)',
   'settings.sites': 'Llocs recordats',
   'sites.hint': 'Quan una cerca a la pàgina d’inici coincideix amb un tema, Raven suggereix el lloc. Es desa només en aquest ordinador.',
-  'sites.none': 'No hi ha llocs recordats.'
+  'sites.none': 'No hi ha llocs recordats.',
+  'workspace.title': 'Espai de treball',
+  'workspace.cards': 'Targetes',
+  'workspace.graph': 'Graf',
+  'workspace.edit': 'Edita',
+  'workspace.preview': 'Vista prèvia'
 } satisfies Locale

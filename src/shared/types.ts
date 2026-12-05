@@ -545,7 +545,8 @@ export const IPC = {
   backgroundPick: 'background:pick',
   backgroundGet: 'background:get',
   backgroundRemove: 'background:remove',
-  // notes
+  // the workspace window, and its notes
+  workspaceOpen: 'workspace:open',
   notesList: 'notes:list',
   notesRead: 'notes:read',
   notesWrite: 'notes:write',

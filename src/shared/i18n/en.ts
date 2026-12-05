@@ -523,7 +523,12 @@ export const en = {
   'sites.topics': 'Topics, separated by commas (empty to forget)',
   'settings.sites': 'Remembered sites',
   'sites.hint': 'When a search on the start page matches a topic, Raven suggests the site. Stored only on this computer.',
-  'sites.none': 'No remembered sites.'
+  'sites.none': 'No remembered sites.',
+  'workspace.title': 'Workspace',
+  'workspace.cards': 'Cards',
+  'workspace.graph': 'Graph',
+  'workspace.edit': 'Edit',
+  'workspace.preview': 'Preview'
 }
 
 export type MessageKey = keyof typeof en

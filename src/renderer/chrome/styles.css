@@ -437,18 +437,6 @@ body.tab-out, body.tab-out * { cursor: move !important; }
 #tabs .held { position: relative; z-index: 2; }
 #tabs .tab.held { background: var(--surface); color: var(--text); }
 
-/* ---------- notes panel (notes.ts) */
-.panel.notes-panel { max-width: 1000px; }
-.notes { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
-.notes aside { display: flex; flex-direction: column; gap: 8px; }
-.notes ul { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow: auto; }
-.notes ul button { width: 100%; text-align: start; padding: 7px 10px; border: 0 !important; border-radius: 8px; background: transparent !important; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.notes ul button.active { background: color-mix(in srgb, var(--accent) 16%, transparent) !important; color: var(--accent); }
-#note-editor { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-#note-editor[hidden] { display: none; }
-#note-editor .row input { flex: 1; font-weight: 600; }
-#note-text { height: 55vh; resize: vertical; line-height: 1.55; }
-.note-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
 .note-link { padding: 3px 10px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--accent); cursor: pointer; font-size: 12px; }
 
 /* ---------- remembered sites (sites.ts) */

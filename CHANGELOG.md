@@ -4,7 +4,7 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 
 ## Next version (in progress)
 
-- **Notes.** Markdown files in a folder you choose, with search and [[links]] between them; Obsidian can open the same folder.
+- **Workspace window.** Your notes as cards or as a graph, with a formatted preview. Markdown files in a folder you choose, with search and [[links]] between them; Obsidian can open the same folder.
 - **Remember this site.** Save a site with topics and the start page suggests it when your search matches.
 - **Split view.** Right-click a tab and choose **Show beside current tab**; drag the divider to resize.
 - **Tab groups.** Right-click a tab to group it; click the group label to collapse it or drag it to move the whole group, right-click it to rename, recolor or close it.

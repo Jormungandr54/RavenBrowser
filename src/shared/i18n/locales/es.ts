@@ -504,5 +504,10 @@ export default {
   'sites.topics': 'Temas separados por comas (vacío para olvidarlo)',
   'settings.sites': 'Sitios recordados',
   'sites.hint': 'Cuando una búsqueda en la página de inicio coincide con un tema, Raven sugiere el sitio. Se guarda solo en este equipo.',
-  'sites.none': 'No hay sitios recordados.'
+  'sites.none': 'No hay sitios recordados.',
+  'workspace.title': 'Espacio de trabajo',
+  'workspace.cards': 'Tarjetas',
+  'workspace.graph': 'Grafo',
+  'workspace.edit': 'Editar',
+  'workspace.preview': 'Vista previa'
 } satisfies Locale
