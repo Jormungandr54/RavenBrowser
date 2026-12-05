@@ -418,6 +418,8 @@ body.tab-out, body.tab-out * { cursor: move !important; }
 .group-chip.collapsed { outline: 2px solid color-mix(in srgb, var(--group) 45%, transparent); }
 .tab.grouped { box-shadow: inset 0 2px 0 var(--group); }
 .group-name {
-  -webkit-app-region: no-drag; position: fixed; top: 5px; z-index: 5; width: 170px; height: 28px; padding: 0 8px;
+  /* Just under the tab strip, over the toolbar (a lower box would be hidden behind the page). */
+  -webkit-app-region: no-drag; position: fixed; top: 42px; z-index: 5; width: 170px; height: 32px; padding: 0 10px;
   border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--text);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
