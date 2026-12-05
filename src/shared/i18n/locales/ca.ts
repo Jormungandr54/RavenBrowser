@@ -487,5 +487,22 @@ export default {
   'tabMenu.ungroup': 'Desagrupa',
   'tabMenu.closeGroup': 'Tanca el grup',
   'tabMenu.split': 'Mostra al costat de la pestanya actual',
-  'tabMenu.unsplit': 'Surt de la vista dividida'
+  'tabMenu.unsplit': 'Surt de la vista dividida',
+  'nav.notes': 'Notes',
+  'notes.new': 'Nota nova',
+  'notes.search': 'Cerca a les notes',
+  'notes.empty': 'Encara no hi ha notes.',
+  'notes.untitled': 'Sense títol',
+  'notes.placeholder': 'Escriu aquí. Enllaça una altra nota amb [[el seu nom]].',
+  'notes.choose': 'Tria una carpeta…',
+  'notes.links': 'Enllaços:',
+  'notes.backlinks': 'Enllaçada des de:',
+  'notes.confirmDelete': 'Vols moure «{name}» a la paperera?',
+  'notes.conflict': 'La nota ha canviat fora de Raven, així que el teu text s’ha desat en una còpia.',
+  'notes.copy': 'còpia',
+  'sites.remember': 'Recorda aquest lloc',
+  'sites.topics': 'Temes separats per comes (buit per oblidar-lo)',
+  'settings.sites': 'Llocs recordats',
+  'sites.hint': 'Quan una cerca a la pàgina d’inici coincideix amb un tema, Raven suggereix el lloc. Es desa només en aquest ordinador.',
+  'sites.none': 'No hi ha llocs recordats.'
 } satisfies Locale

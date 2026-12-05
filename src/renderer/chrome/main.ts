@@ -326,6 +326,7 @@ function render(): void {
   const active = activeTab()
   $<HTMLButtonElement>('back').disabled = !active?.canGoBack
   $<HTMLButtonElement>('forward').disabled = !active?.canGoForward
+  $<HTMLButtonElement>('remember').disabled = !active || !/^https?:/i.test(active.url)
   if (document.activeElement !== address) address.value = active?.url ?? ''
   document.title = active ? `${active.title} - RavenBrowser` : 'RavenBrowser'
 
@@ -423,6 +424,7 @@ raven.tabs.onState((s) => {
   app.state = s
   if (switched) {
     closeFind()
+    $('site-box').hidden = true
     // A different tab: forget what was being typed for the previous one.
     if (document.activeElement === address) address.blur()
     $<HTMLInputElement>('newtab-input').value = ''

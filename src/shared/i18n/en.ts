@@ -506,7 +506,24 @@ export const en = {
   'tabMenu.ungroup': 'Ungroup',
   'tabMenu.closeGroup': 'Close group',
   'tabMenu.split': 'Show beside current tab',
-  'tabMenu.unsplit': 'Exit split view'
+  'tabMenu.unsplit': 'Exit split view',
+  'nav.notes': 'Notes',
+  'notes.new': 'New note',
+  'notes.search': 'Search notes',
+  'notes.empty': 'No notes yet.',
+  'notes.untitled': 'Untitled',
+  'notes.placeholder': 'Write here. Link another note with [[its name]].',
+  'notes.choose': 'Choose folder…',
+  'notes.links': 'Links:',
+  'notes.backlinks': 'Linked from:',
+  'notes.confirmDelete': 'Move “{name}” to the trash?',
+  'notes.conflict': 'This note changed outside Raven, so your text was saved as a copy.',
+  'notes.copy': 'copy',
+  'sites.remember': 'Remember this site',
+  'sites.topics': 'Topics, separated by commas (empty to forget)',
+  'settings.sites': 'Remembered sites',
+  'sites.hint': 'When a search on the start page matches a topic, Raven suggests the site. Stored only on this computer.',
+  'sites.none': 'No remembered sites.'
 }
 
 export type MessageKey = keyof typeof en

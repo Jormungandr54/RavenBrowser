@@ -26,6 +26,7 @@ import { blockLog } from './privacy/blockLog'
 import { backgroundImage, pickBackground, removeBackground } from './background'
 import { currentLanguage, t, uiLanguage } from './i18n'
 import { consentLog } from './privacy/consentLog'
+import { registerNotesIpc } from './notes'
 import { browsingSession } from './privacy/session'
 import type { TabManager } from './browser/tabs'
 import { settingsStore } from './settings/store'
@@ -111,6 +112,8 @@ export function registerIpc(extensions: ExtensionManager): void {
   )
   handle(IPC.tabsStopFind, (id: number) => here().tabs.stopFind(id))
   handle(IPC.tabsZoom, (id: number, direction: 1 | -1 | 0) => here().tabs.zoom(id, direction))
+
+  registerNotesIpc(handle, () => here().win)
 
   // ---- history
   handle(IPC.historyList, (limit?: number) => history().list(limit))

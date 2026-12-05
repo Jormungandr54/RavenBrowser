@@ -4,9 +4,11 @@ import type { DownloadInfo, HistoryEntry, PrivacyReport, SavedPassword } from '@
 import { locale, t, tNodes } from '../i18n'
 import { icon } from '../icons'
 import { $, app, avatar, el, hostname, openUrl, raven } from './dom'
+import { renderNotes } from './notes'
 import { fillSettings } from './settings'
+import { renderSites } from './sites'
 
-export type Section = 'settings' | 'history' | 'privacy' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
+export type Section = 'notes' | 'settings' | 'history' | 'privacy' | 'downloads' | 'passwords' | 'accounts' | 'extensions'
 
 const panelOpen = (section: Section): boolean =>
   !$('hub').hidden && !document.querySelector<HTMLElement>(`[data-panel="${section}"]`)!.hidden
@@ -49,7 +51,11 @@ function showSection(section: Section): void {
     b.classList.toggle('active', b.dataset.section === section)
   for (const p of document.querySelectorAll<HTMLElement>('.panel[data-panel]')) p.hidden = p.dataset.panel !== section
   $('settings-btn').classList.toggle('on', section === 'settings')
-  if (section === 'settings') void fillSettings()
+  if (section === 'settings') {
+    void fillSettings()
+    renderSites()
+  }
+  if (section === 'notes') void renderNotes()
   if (section === 'history') void renderHistory()
   if (section === 'privacy') void renderPrivacy()
   if (section === 'accounts') void renderAccounts()
@@ -81,13 +87,17 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('.hub-nav [data-sec
   b.addEventListener('click', () => showSection(b.dataset.section as Section))
 $('hub-close').addEventListener('click', closeHub)
 $('settings-btn').addEventListener('click', () => toggleHub('settings'))
+$('open-notes').addEventListener('click', () => openHub('notes'))
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !$('hub').hidden) closeHub()
 })
 
 /** Settings changed: redraw the panel that shows them, if it's open. */
 export function refreshPanels(): void {
-  if (panelOpen('settings')) void fillSettings()
+  if (panelOpen('settings')) {
+    void fillSettings()
+    renderSites()
+  }
   if (panelOpen('passwords')) void renderPasswords()
 }
 

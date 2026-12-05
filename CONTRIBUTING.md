@@ -37,6 +37,7 @@ src/
     assistant.ts          the transparent overlay the assistant lives in
     updater.ts            automatic updates from GitHub Releases
     background.ts         the start page's own background picture
+    notes.ts              the workspace's Markdown notes
     browser/
       tabs.ts             one window's tabs (one WebContentsView each)
       session.ts          the saved tabs of every window

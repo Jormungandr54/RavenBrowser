@@ -487,5 +487,22 @@ export default {
   'tabMenu.ungroup': 'Desagrupar',
   'tabMenu.closeGroup': 'Cerrar grupo',
   'tabMenu.split': 'Mostrar junto a la pestaña actual',
-  'tabMenu.unsplit': 'Salir de la vista dividida'
+  'tabMenu.unsplit': 'Salir de la vista dividida',
+  'nav.notes': 'Notas',
+  'notes.new': 'Nota nueva',
+  'notes.search': 'Buscar en las notas',
+  'notes.empty': 'Todavía no hay notas.',
+  'notes.untitled': 'Sin título',
+  'notes.placeholder': 'Escribe aquí. Enlaza otra nota con [[su nombre]].',
+  'notes.choose': 'Elegir carpeta…',
+  'notes.links': 'Enlaces:',
+  'notes.backlinks': 'Enlazada desde:',
+  'notes.confirmDelete': '¿Mover «{name}» a la papelera?',
+  'notes.conflict': 'La nota cambió fuera de Raven, así que tu texto se guardó en una copia.',
+  'notes.copy': 'copia',
+  'sites.remember': 'Recordar este sitio',
+  'sites.topics': 'Temas separados por comas (vacío para olvidarlo)',
+  'settings.sites': 'Sitios recordados',
+  'sites.hint': 'Cuando una búsqueda en la página de inicio coincide con un tema, Raven sugiere el sitio. Se guarda solo en este equipo.',
+  'sites.none': 'No hay sitios recordados.'
 } satisfies Locale

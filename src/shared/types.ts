@@ -73,6 +73,8 @@ export interface Settings {
   }
   /** Where the start page's blocks go; empty = the normal look. */
   home: { blocks: HomeBlock[] }
+  /** Sites saved with topics, suggested when a search matches (renderer/chrome/sites.ts). */
+  sites: RememberedSite[]
   /** Page for new windows and the Home shortcut. Empty = the new tab page. */
   homepage: string
   searchEngine: string
@@ -144,6 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastSeenVersion: '',
   background: { kind: 'none', preset: 'aurora' },
   home: { blocks: [] },
+  sites: [],
   homepage: '',
   searchEngine: 'duckduckgo',
   favorites: [
@@ -184,6 +187,21 @@ export interface HomeBlock {
   row: number
   w: number
   hidden: boolean
+}
+
+export interface RememberedSite {
+  url: string
+  title: string
+  topics: string[]
+}
+
+/** A Markdown note in the notes folder. `found` = it matches the current search. */
+export interface NoteSummary {
+  name: string
+  /** Names in its [[links]]. */
+  links: string[]
+  modified: number
+  found: boolean
 }
 
 /** Built-in start page backgrounds (CSS gradients in src/renderer/chrome/styles.css, so they cost no memory). */
@@ -527,6 +545,14 @@ export const IPC = {
   backgroundPick: 'background:pick',
   backgroundGet: 'background:get',
   backgroundRemove: 'background:remove',
+  // notes
+  notesList: 'notes:list',
+  notesRead: 'notes:read',
+  notesWrite: 'notes:write',
+  notesRename: 'notes:rename',
+  notesDelete: 'notes:delete',
+  notesFolder: 'notes:folder',
+  notesChooseFolder: 'notes:choose-folder',
   // cookie rejection (page preload -> main)
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'
