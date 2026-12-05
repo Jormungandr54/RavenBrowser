@@ -509,5 +509,19 @@ export default {
   'workspace.cards': 'Targetes',
   'workspace.graph': 'Graf',
   'workspace.edit': 'Edita',
-  'workspace.preview': 'Vista prèvia'
+  'workspace.preview': 'Vista prèvia',
+  'tour.tabsTitle': 'Les pestanyes',
+  'tour.tabsText': 'Arrossega-les per ordenar-les, o fora de la barra per obrir una finestra nova (Ctrl+N). Amb el botó dret pots fer grups o veure dues pàgines costat a costat.',
+  'tour.rememberTitle': 'Recorda un lloc',
+  'tour.rememberText': 'Desa un lloc amb uns quants temes, i la pàgina d’inici te’l suggereix quan la cerca hi coincideix.',
+  'tour.startTitle': 'Fes teva la pàgina d’inici',
+  'tour.startText': '«Personalitza» mou, eixampla o amaga cada bloc. Els fons són a Configuració → Aparença.',
+  'tour.workspaceTitle': 'Espai de treball',
+  'tour.workspaceText': 'Les teves notes en una finestra pròpia, com a targetes o com a graf. Enllaça-les amb [[nom]].',
+  'tour.settingsMenuTitle': 'Troba la configuració de pressa',
+  'tour.settingsMenuText': 'Cada grup d’opcions té la seva entrada aquí.',
+  'news.tabs': 'Pestanyes: ordena-les, obre diverses finestres, agrupa-les i mostra dues pàgines costat a costat.',
+  'news.workspace': 'Espai de treball: notes en una finestra pròpia, amb targetes, graf i vista prèvia.',
+  'news.sites': 'Recorda aquest lloc: els teus llocs se suggereixen quan una cerca coincideix amb els seus temes. Les imatges es poden desar amb el botó dret.',
+  'news.password': 'En iniciar sessió a Google es demana la contrasenya en lloc d’una clau de seguretat.'
 } satisfies Locale

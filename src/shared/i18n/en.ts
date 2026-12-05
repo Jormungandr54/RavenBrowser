@@ -528,7 +528,21 @@ export const en = {
   'workspace.cards': 'Cards',
   'workspace.graph': 'Graph',
   'workspace.edit': 'Edit',
-  'workspace.preview': 'Preview'
+  'workspace.preview': 'Preview',
+  'tour.tabsTitle': 'Your tabs',
+  'tour.tabsText': 'Drag them to reorder, or out of the bar for a new window (Ctrl+N). Right-click one to make a group or show two pages side by side.',
+  'tour.rememberTitle': 'Remember a site',
+  'tour.rememberText': 'Save a site with a few topics, and the start page suggests it when your search matches.',
+  'tour.startTitle': 'Make the start page yours',
+  'tour.startText': 'Customize moves, resizes or hides each block. Backgrounds are in Settings → Appearance.',
+  'tour.workspaceTitle': 'Workspace',
+  'tour.workspaceText': 'Your notes in their own window, as cards or as a graph. Link them with [[name]].',
+  'tour.settingsMenuTitle': 'Find settings fast',
+  'tour.settingsMenuText': 'Each group of settings has its own entry here.',
+  'news.tabs': 'Tabs: reorder them, open several windows, group them and show two pages side by side.',
+  'news.workspace': 'Workspace: notes in their own window, with cards, a graph and a preview.',
+  'news.sites': 'Remember this site: your sites are suggested when a search matches their topics. Images can be saved from the right-click menu.',
+  'news.password': 'Google sign-in asks for your password instead of a security key.'
 }
 
 export type MessageKey = keyof typeof en

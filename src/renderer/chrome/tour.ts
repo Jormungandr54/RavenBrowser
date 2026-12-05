@@ -18,11 +18,19 @@ interface Step {
   corner?: boolean
 }
 
+/** The element, or nothing when it isn't on screen (the card then goes in the middle). */
+const visible = (node: HTMLElement | null): HTMLElement | null => (node?.getClientRects().length ? node : null)
+
 const STEPS: Step[] = [
   { key: 'welcome', before: () => closeHub() },
   { key: 'address', target: () => $('address') },
+  { key: 'tabs', target: () => $('tabs') },
   { key: 'shield', target: () => $('shield') },
   { key: 'star', target: () => $('star') },
+  { key: 'remember', target: () => $('remember') },
+  // Only highlighted when the start page is the one showing.
+  { key: 'start', before: () => closeHub(), target: () => visible($('layout-edit').parentElement) },
+  { key: 'workspace', target: () => visible($('open-notes')) },
   { key: 'settings', target: () => $('settings-btn'), before: () => closeHub() },
   {
     key: 'language',
@@ -32,6 +40,7 @@ const STEPS: Step[] = [
     },
     target: () => $('s-language').closest('label')
   },
+  { key: 'settingsMenu', before: () => openHub('settings'), target: () => document.querySelector<HTMLElement>('.hub-sub') },
   { key: 'menu', target: () => $('menu'), before: () => closeHub() },
   // The assistant lives in its own overlay view, so the card just sits in its corner.
   { key: 'assistant', corner: true },

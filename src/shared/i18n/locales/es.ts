@@ -509,5 +509,19 @@ export default {
   'workspace.cards': 'Tarjetas',
   'workspace.graph': 'Grafo',
   'workspace.edit': 'Editar',
-  'workspace.preview': 'Vista previa'
+  'workspace.preview': 'Vista previa',
+  'tour.tabsTitle': 'Las pestañas',
+  'tour.tabsText': 'Arrástralas para ordenarlas, o fuera de la barra para abrir una ventana nueva (Ctrl+N). Con el botón derecho puedes hacer grupos o ver dos páginas lado a lado.',
+  'tour.rememberTitle': 'Recuerda un sitio',
+  'tour.rememberText': 'Guarda un sitio con unos temas, y la página de inicio te lo sugiere cuando la búsqueda coincide.',
+  'tour.startTitle': 'Haz tuya la página de inicio',
+  'tour.startText': '«Personalizar» mueve, ensancha u oculta cada bloque. Los fondos están en Configuración → Apariencia.',
+  'tour.workspaceTitle': 'Espacio de trabajo',
+  'tour.workspaceText': 'Tus notas en su propia ventana, como tarjetas o como grafo. Enlázalas con [[nombre]].',
+  'tour.settingsMenuTitle': 'Encuentra la configuración rápido',
+  'tour.settingsMenuText': 'Cada grupo de opciones tiene su entrada aquí.',
+  'news.tabs': 'Pestañas: ordénalas, abre varias ventanas, agrúpalas y muestra dos páginas lado a lado.',
+  'news.workspace': 'Espacio de trabajo: notas en su propia ventana, con tarjetas, grafo y vista previa.',
+  'news.sites': 'Recordar este sitio: tus sitios se sugieren cuando una búsqueda coincide con sus temas. Las imágenes se pueden guardar con el botón derecho.',
+  'news.password': 'Al iniciar sesión en Google se pide la contraseña en lugar de una llave de seguridad.'
 } satisfies Locale
