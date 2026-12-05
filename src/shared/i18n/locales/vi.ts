@@ -478,5 +478,7 @@ export default {
   'tabMenu.rename': 'Đổi tên nhóm',
   'tabMenu.color': 'Đổi màu',
   'tabMenu.ungroup': 'Bỏ nhóm',
-  'tabMenu.closeGroup': 'Đóng nhóm'
+  'tabMenu.closeGroup': 'Đóng nhóm',
+  'tabMenu.split': 'Hiển thị cạnh thẻ hiện tại',
+  'tabMenu.unsplit': 'Thoát chế độ chia đôi'
 } satisfies Locale

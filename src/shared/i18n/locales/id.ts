@@ -478,5 +478,7 @@ export default {
   'tabMenu.rename': 'Ganti nama grup',
   'tabMenu.color': 'Ganti warna',
   'tabMenu.ungroup': 'Pisahkan grup',
-  'tabMenu.closeGroup': 'Tutup grup'
+  'tabMenu.closeGroup': 'Tutup grup',
+  'tabMenu.split': 'Tampilkan di samping tab ini',
+  'tabMenu.unsplit': 'Keluar dari tampilan terpisah'
 } satisfies Locale

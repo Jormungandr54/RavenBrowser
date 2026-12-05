@@ -478,5 +478,7 @@ export default {
   'tabMenu.rename': 'グループ名を変更',
   'tabMenu.color': '色を変更',
   'tabMenu.ungroup': 'グループを解除',
-  'tabMenu.closeGroup': 'グループを閉じる'
+  'tabMenu.closeGroup': 'グループを閉じる',
+  'tabMenu.split': '現在のタブと並べて表示',
+  'tabMenu.unsplit': '分割表示を終了'
 } satisfies Locale

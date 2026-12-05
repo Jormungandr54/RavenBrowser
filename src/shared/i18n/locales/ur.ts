@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'گروپ کا نام بدلیں',
   'tabMenu.color': 'رنگ بدلیں',
   'tabMenu.ungroup': 'گروپ ختم کریں',
-  'tabMenu.closeGroup': 'گروپ بند کریں'
+  'tabMenu.closeGroup': 'گروپ بند کریں',
+  'tabMenu.split': 'موجودہ ٹیب کے ساتھ دکھائیں',
+  'tabMenu.unsplit': 'منقسم منظر سے باہر نکلیں'
 } satisfies Locale

@@ -49,6 +49,7 @@ function renderTabs(): void {
       const item = el('div', classes.filter(Boolean).join(' '))
       item.setAttribute('role', 'tab')
       item.dataset.id = String(tab.id)
+      if (app.state.split && (app.state.split.left === tab.id || app.state.split.right === tab.id)) item.classList.add('split')
       if (group) {
         item.classList.add('grouped')
         item.style.setProperty('--group', group.color)
@@ -184,8 +185,31 @@ $('tabs').addEventListener('pointerdown', (down) => {
   window.addEventListener('pointercancel', stop)
 })
 
+function renderDivider(): void {
+  const { split, activeId } = app.state
+  const shown = !!split && (activeId === split.left || activeId === split.right)
+  $('split-divider').hidden = !shown
+  if (shown) $('split-divider').style.left = `calc(${split.ratio * 100}% - 4px)`
+}
+
+$('split-divider').addEventListener('pointerdown', (down) => {
+  if (down.button !== 0) return
+  const divider = $('split-divider')
+  // Keep getting events while the pointer is over the pages.
+  divider.setPointerCapture(down.pointerId)
+  const move = (e: PointerEvent): void => void raven.tabs.splitRatio(e.clientX / window.innerWidth)
+  const stop = (): void => {
+    divider.removeEventListener('pointermove', move)
+    divider.removeEventListener('lostpointercapture', stop)
+  }
+  divider.addEventListener('pointermove', move)
+  divider.addEventListener('lostpointercapture', stop)
+})
+$('split-divider').addEventListener('dblclick', () => void raven.tabs.splitRatio(0.5))
+
 function render(): void {
   renderTabs()
+  renderDivider()
   const active = activeTab()
   $<HTMLButtonElement>('back').disabled = !active?.canGoBack
   $<HTMLButtonElement>('forward').disabled = !active?.canGoForward

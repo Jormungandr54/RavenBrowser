@@ -499,5 +499,7 @@ export default {
   'tabMenu.rename': 'Перейменувати групу',
   'tabMenu.color': 'Змінити колір',
   'tabMenu.ungroup': 'Розгрупувати',
-  'tabMenu.closeGroup': 'Закрити групу'
+  'tabMenu.closeGroup': 'Закрити групу',
+  'tabMenu.split': 'Показати поруч із поточною вкладкою',
+  'tabMenu.unsplit': 'Вийти з розділеного екрана'
 } satisfies Locale

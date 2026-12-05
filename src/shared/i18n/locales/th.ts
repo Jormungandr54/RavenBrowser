@@ -478,5 +478,7 @@ export default {
   'tabMenu.rename': 'เปลี่ยนชื่อกลุ่ม',
   'tabMenu.color': 'เปลี่ยนสี',
   'tabMenu.ungroup': 'ยกเลิกการจัดกลุ่ม',
-  'tabMenu.closeGroup': 'ปิดกลุ่ม'
+  'tabMenu.closeGroup': 'ปิดกลุ่ม',
+  'tabMenu.split': 'แสดงข้างแท็บปัจจุบัน',
+  'tabMenu.unsplit': 'ออกจากมุมมองแยก'
 } satisfies Locale

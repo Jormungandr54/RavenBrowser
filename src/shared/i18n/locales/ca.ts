@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Canvia el nom del grup',
   'tabMenu.color': 'Canvia el color',
   'tabMenu.ungroup': 'Desagrupa',
-  'tabMenu.closeGroup': 'Tanca el grup'
+  'tabMenu.closeGroup': 'Tanca el grup',
+  'tabMenu.split': 'Mostra al costat de la pestanya actual',
+  'tabMenu.unsplit': 'Surt de la vista dividida'
 } satisfies Locale

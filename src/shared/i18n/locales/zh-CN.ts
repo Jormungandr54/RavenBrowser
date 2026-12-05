@@ -471,5 +471,7 @@ export default {
   'tabMenu.rename': '重命名分组',
   'tabMenu.color': '更换颜色',
   'tabMenu.ungroup': '取消分组',
-  'tabMenu.closeGroup': '关闭分组'
+  'tabMenu.closeGroup': '关闭分组',
+  'tabMenu.split': '与当前标签页并排显示',
+  'tabMenu.unsplit': '退出分屏视图'
 } satisfies Locale

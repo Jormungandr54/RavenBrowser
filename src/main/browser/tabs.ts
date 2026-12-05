@@ -4,6 +4,7 @@ import {
   GROUP_COLORS,
   IPC,
   SEARCH_ENGINES,
+  SPLIT_GAP,
   type TabGroup,
   type TabInfo,
   type TabsState
@@ -97,6 +98,8 @@ export class TabManager {
   private groups = new Map<number, TabGroup>()
   private activeId: number | null = null
   private panelOpen = false
+  /** The pair shown side by side, if any. */
+  private split: TabsState['split']
   /** Recently closed tabs' URLs, newest last (for Ctrl+Shift+T). */
   private closed: string[] = []
   /** Height of the chrome UI above the page (grows with the bookmarks bar, info bars). */
@@ -196,6 +199,8 @@ export class TabManager {
     wc.once('destroyed', () => tab.owner.byContents.delete(wcId))
 
     const push = (): void => tab.owner.broadcast()
+    // In a split view, clicking into the other page makes it the current tab.
+    wc.on('focus', () => tab.owner.focused(tab.id))
     wc.on('page-title-updated', (_e, title) => {
       history().update(wc.getURL(), { title })
       push()
@@ -302,6 +307,7 @@ export class TabManager {
   close(id: number): void {
     const tab = this.tabs.get(id)
     if (!tab) return
+    this.endSplit(id)
     // Forget the tab before telling anyone: the extension system reacts by
     // asking us to close it again, and that second call must be a no-op.
     this.tabs.delete(id)
@@ -332,6 +338,7 @@ export class TabManager {
   release(id: number): Tab | undefined {
     const tab = this.tabs.get(id)
     if (!tab) return
+    this.endSplit(id)
     this.tabs.delete(id)
     const idx = this.order.indexOf(id)
     this.order.splice(idx, 1)
@@ -376,7 +383,6 @@ export class TabManager {
       if (previous) {
         previous.lastActive = Date.now()
         previous.leftAt = previous.lastActive
-        previous.view.setVisible(false)
         previous.view.webContents.stopFindInPage('clearSelection')
       }
     }
@@ -386,7 +392,11 @@ export class TabManager {
     if (group) group.collapsed = false
     if (tab.sleep) this.wake(tab)
     // (Re)adding moves the view to the top; overlays are re-raised after.
-    this.win.contentView.addChildView(tab.view)
+    for (const shown of this.shownIds()) {
+      const other = this.tabs.get(shown)!
+      if (other.sleep) this.wake(other)
+      this.win.contentView.addChildView(other.view)
+    }
     this.updateVisibility()
     this.layout()
     this.onTopViews()
@@ -485,6 +495,66 @@ export class TabManager {
 
   closeGroup(groupId: number): void {
     for (const id of this.members(groupId)) this.close(id)
+  }
+
+  // ---------- split view
+
+  /** The tabs on screen: the one in front, plus its partner in a split view. */
+  private shownIds(): number[] {
+    if (this.activeId === null) return []
+    const { left, right } = this.split ?? {}
+    return this.activeId === left || this.activeId === right ? [left!, right!] : [this.activeId]
+  }
+
+  /** Whether a tab can be put beside the current one (both need to be showing a website). */
+  canSplitWith(id: number): boolean {
+    const tab = this.tabs.get(id)
+    const active = this.tabs.get(this.activeId ?? -1)
+    return !!tab && !!active && tab !== active && !tab.isNewTab && !active.isNewTab
+  }
+
+  isSplit(id: number): boolean {
+    return this.split?.left === id || this.split?.right === id
+  }
+
+  /** Shows a tab to the right of the current one. */
+  splitWith(id: number): void {
+    if (!this.canSplitWith(id)) return
+    const left = this.activeId!
+    this.endSplit()
+    // Keep the pair next to each other in the strip.
+    const at = this.order.filter((x) => x !== id).indexOf(left) + 1
+    this.move(id, at)
+    this.split = { left, right: id, ratio: 0.5 }
+    this.activate(left)
+  }
+
+  /** Back to one page (when `id` is given, only if it is part of the pair). */
+  endSplit(id?: number): void {
+    if (!this.split || (id !== undefined && !this.isSplit(id))) return
+    this.split = undefined
+    this.updateVisibility()
+    this.layout()
+    this.broadcast()
+  }
+
+  setSplitRatio(ratio: number): void {
+    if (!this.split || !Number.isFinite(ratio)) return
+    this.split.ratio = Math.min(0.8, Math.max(0.2, ratio))
+    this.layout()
+    this.broadcast()
+  }
+
+  /** A page got the keyboard: if it is the other half of a split view, it becomes the current tab. */
+  focused(id: number): void {
+    if (id === this.activeId || !this.shownIds().includes(id)) return
+    const previous = this.tabs.get(this.activeId!)!
+    previous.lastActive = previous.leftAt = Date.now()
+    this.activeId = id
+    const tab = this.tabs.get(id)!
+    tab.lastActive = Date.now()
+    this.ignoringSelect(() => this.tabEvents.activated?.(tab.view.webContents))
+    this.broadcast()
   }
 
   /** Ctrl+Tab / Ctrl+Shift+Tab. */
@@ -634,7 +704,7 @@ export class TabManager {
     if (!sleepTabs || this.closing) return
     const cutoff = Date.now() - Math.max(1, sleepAfterMinutes) * 60_000
     for (const [id, tab] of this.tabs) {
-      if (id === this.activeId || tab.sleep || tab.isNewTab || tab.lastActive > cutoff) continue
+      if (id === this.activeId || this.isSplit(id) || tab.sleep || tab.isNewTab || tab.lastActive > cutoff) continue
       if (canSleep(tab.view.webContents)) void this.putToSleep(id, tab)
     }
   }
@@ -643,7 +713,7 @@ export class TabManager {
     const wc = tab.view.webContents
     const saved = await saveForSleep(wc, wc.getTitle() || hostOf(wc.getURL()), tab.favicon)
     // The user may have switched to this tab meanwhile.
-    if (id === this.activeId || tab.sleep || wc.isDestroyed() || this.closing) return
+    if (id === this.activeId || this.isSplit(id) || tab.sleep || wc.isDestroyed() || this.closing) return
     tab.sleep = saved
     // Swap in a fresh, empty view and close the old one: its renderer process
     // and all the page's memory go away. History is restored into the new one on wake.
@@ -704,12 +774,14 @@ export class TabManager {
         zoom: Math.round(wc.getZoomFactor() * 100)
       }
     })
-    return { tabs, groups: this.groupList(), activeId: this.activeId }
+    return { tabs, groups: this.groupList(), split: this.split && { ...this.split }, activeId: this.activeId }
   }
 
   private setNewTab(tab: Tab, isNewTab: boolean): void {
     if (tab.isNewTab === isNewTab) return
     tab.isNewTab = isNewTab
+    // The start page is drawn across the whole window, so it can't be half of a split view.
+    if (isNewTab) this.endSplit(tab.id)
     if (isNewTab) tab.favicon = undefined
     this.updateVisibility()
     if (isNewTab && this.tabs.get(this.activeId ?? -1) === tab) this.focusActive()
@@ -728,15 +800,20 @@ export class TabManager {
   }
 
   private updateVisibility(): void {
-    const tab = this.activeId === null ? undefined : this.tabs.get(this.activeId)
-    if (tab) tab.view.setVisible(!this.panelOpen && !tab.isNewTab)
+    const shown = this.shownIds()
+    for (const [id, tab] of this.tabs) tab.view.setVisible(shown.includes(id) && !this.panelOpen && !tab.isNewTab)
   }
 
   private layout(): void {
-    const view = this.active()
-    if (!view) return
+    const shown = this.shownIds()
+    if (!shown.length) return
     const [width, height] = this.win.getContentSize()
-    view.setBounds({ x: 0, y: this.chromeH, width, height: Math.max(0, height - this.chromeH) })
+    const page = { y: this.chromeH, height: Math.max(0, height - this.chromeH) }
+    if (shown.length === 1) return this.tabs.get(shown[0])!.view.setBounds({ x: 0, width, ...page })
+    // The gap between the two is the divider, drawn by the toolbar UI underneath.
+    const left = Math.round(width * this.split!.ratio - SPLIT_GAP / 2)
+    this.tabs.get(shown[0])!.view.setBounds({ x: 0, width: left, ...page })
+    this.tabs.get(shown[1])!.view.setBounds({ x: left + SPLIT_GAP, width: Math.max(0, width - left - SPLIT_GAP), ...page })
   }
 
   private broadcast(): void {

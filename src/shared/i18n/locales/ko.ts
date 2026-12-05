@@ -478,5 +478,7 @@ export default {
   'tabMenu.rename': '그룹 이름 바꾸기',
   'tabMenu.color': '색상 변경',
   'tabMenu.ungroup': '그룹 해제',
-  'tabMenu.closeGroup': '그룹 닫기'
+  'tabMenu.closeGroup': '그룹 닫기',
+  'tabMenu.split': '현재 탭 옆에 표시',
+  'tabMenu.unsplit': '분할 보기 종료'
 } satisfies Locale

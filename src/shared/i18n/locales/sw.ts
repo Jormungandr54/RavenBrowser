@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Badilisha jina la kikundi',
   'tabMenu.color': 'Badilisha rangi',
   'tabMenu.ungroup': 'Vunja kikundi',
-  'tabMenu.closeGroup': 'Funga kikundi'
+  'tabMenu.closeGroup': 'Funga kikundi',
+  'tabMenu.split': 'Onyesha kando ya kichupo cha sasa',
+  'tabMenu.unsplit': 'Ondoka kwenye mwonekano uliogawanywa'
 } satisfies Locale

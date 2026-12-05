@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Cambiar eth nòm deth grop',
   'tabMenu.color': 'Cambiar era color',
   'tabMenu.ungroup': 'Desagropar',
-  'tabMenu.closeGroup': 'Barrar eth grop'
+  'tabMenu.closeGroup': 'Barrar eth grop',
+  'tabMenu.split': 'Mostrar ath costat dera pestanha actuau',
+  'tabMenu.unsplit': 'Gésser dera vista dividida'
 } satisfies Locale

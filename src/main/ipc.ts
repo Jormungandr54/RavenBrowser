@@ -96,6 +96,7 @@ export function registerIpc(extensions: ExtensionManager): void {
     showDragGhost(tab.title, store.get().accentColor)
     win.once('closed', hideDragGhost)
   })
+  handle(IPC.tabsSplitRatio, (ratio: number) => here().tabs.setSplitRatio(Number(ratio)))
   handle(IPC.tabsMenu, (id: number) => showTabMenu(here(), Number(id)))
   handle(IPC.tabsGroupMenu, (id: number) => showGroupMenu(here(), Number(id)))
   handle(IPC.tabsGroupUpdate, (id: number, patch: Partial<TabGroup>) => here().tabs.updateGroup(Number(id), patch))

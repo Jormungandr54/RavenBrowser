@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'تغییر نام گروه',
   'tabMenu.color': 'تغییر رنگ',
   'tabMenu.ungroup': 'برداشتن گروه‌بندی',
-  'tabMenu.closeGroup': 'بستن گروه'
+  'tabMenu.closeGroup': 'بستن گروه',
+  'tabMenu.split': 'نمایش کنار زبانهٔ فعلی',
+  'tabMenu.unsplit': 'خروج از نمای دوبخشی'
 } satisfies Locale

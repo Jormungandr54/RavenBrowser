@@ -499,5 +499,7 @@ export default {
   'tabMenu.rename': 'Zmień nazwę grupy',
   'tabMenu.color': 'Zmień kolor',
   'tabMenu.ungroup': 'Rozgrupuj',
-  'tabMenu.closeGroup': 'Zamknij grupę'
+  'tabMenu.closeGroup': 'Zamknij grupę',
+  'tabMenu.split': 'Pokaż obok bieżącej karty',
+  'tabMenu.unsplit': 'Zakończ widok podzielony'
 } satisfies Locale

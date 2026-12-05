@@ -504,7 +504,9 @@ export const en = {
   'tabMenu.rename': 'Rename group',
   'tabMenu.color': 'Change color',
   'tabMenu.ungroup': 'Ungroup',
-  'tabMenu.closeGroup': 'Close group'
+  'tabMenu.closeGroup': 'Close group',
+  'tabMenu.split': 'Show beside current tab',
+  'tabMenu.unsplit': 'Exit split view'
 }
 
 export type MessageKey = keyof typeof en

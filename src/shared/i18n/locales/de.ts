@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Gruppe umbenennen',
   'tabMenu.color': 'Farbe ändern',
   'tabMenu.ungroup': 'Gruppierung aufheben',
-  'tabMenu.closeGroup': 'Gruppe schließen'
+  'tabMenu.closeGroup': 'Gruppe schließen',
+  'tabMenu.split': 'Neben aktuellem Tab anzeigen',
+  'tabMenu.unsplit': 'Geteilte Ansicht beenden'
 } satisfies Locale

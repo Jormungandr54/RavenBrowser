@@ -230,6 +230,8 @@ export interface TabInfo {
 export interface TabsState {
   tabs: TabInfo[]
   groups: TabGroup[]
+  /** Two tabs shown side by side (when either is in front), and the left one's share of the width. */
+  split?: { left: number; right: number; ratio: number }
   activeId: number | null
 }
 
@@ -431,6 +433,7 @@ export const IPC = {
   tabsDetach: 'tabs:detach',
   /** chrome -> main: a tab is being dragged outside its strip (its id), or no longer (null). */
   tabsDragOut: 'tabs:drag-out',
+  tabsSplitRatio: 'tabs:split-ratio',
   tabsMenu: 'tabs:menu',
   tabsGroupMenu: 'tabs:group-menu',
   tabsGroupUpdate: 'tabs:group-update',
@@ -540,6 +543,9 @@ export type AssistantMode = 'collapsed' | 'bubble' | 'expanded'
  * measures itself and reports the real height (IPC.chromeHeight).
  */
 export const CHROME_HEIGHT = 84
+
+/** Width in px of the divider between the two pages of a split view. */
+export const SPLIT_GAP = 8
 
 export type DownloadAction = 'open' | 'show' | 'pause' | 'resume' | 'cancel' | 'remove' | 'clear'
 

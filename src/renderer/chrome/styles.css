@@ -423,3 +423,9 @@ body.tab-out, body.tab-out * { cursor: move !important; }
   border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); color: var(--text);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
+
+/* ---------- split view: the divider in the gap between the two pages, and the pair in the strip */
+#split-divider { position: fixed; top: var(--chrome-h); bottom: 0; width: 8px; background: var(--surface-2); cursor: col-resize; touch-action: none; }
+#split-divider:hover, #split-divider:active { background: var(--accent); }
+.tab.split { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tab.split.active { background: var(--surface); }

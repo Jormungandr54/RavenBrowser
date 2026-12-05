@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Renomear grupo',
   'tabMenu.color': 'Mudar a cor',
   'tabMenu.ungroup': 'Desagrupar',
-  'tabMenu.closeGroup': 'Fechar grupo'
+  'tabMenu.closeGroup': 'Fechar grupo',
+  'tabMenu.split': 'Mostrar ao lado da guia atual',
+  'tabMenu.unsplit': 'Sair da tela dividida'
 } satisfies Locale

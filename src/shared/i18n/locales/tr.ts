@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Grubu yeniden adlandır',
   'tabMenu.color': 'Rengi değiştir',
   'tabMenu.ungroup': 'Grubu dağıt',
-  'tabMenu.closeGroup': 'Grubu kapat'
+  'tabMenu.closeGroup': 'Grubu kapat',
+  'tabMenu.split': 'Geçerli sekmenin yanında göster',
+  'tabMenu.unsplit': 'Bölünmüş görünümden çık'
 } satisfies Locale

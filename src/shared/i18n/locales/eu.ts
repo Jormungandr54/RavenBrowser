@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Aldatu taldearen izena',
   'tabMenu.color': 'Aldatu kolorea',
   'tabMenu.ungroup': 'Desegin taldea',
-  'tabMenu.closeGroup': 'Itxi taldea'
+  'tabMenu.closeGroup': 'Itxi taldea',
+  'tabMenu.split': 'Erakutsi uneko fitxaren ondoan',
+  'tabMenu.unsplit': 'Irten ikuspegi zatitutik'
 } satisfies Locale

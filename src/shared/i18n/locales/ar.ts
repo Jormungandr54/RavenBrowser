@@ -505,5 +505,7 @@ export default {
   'tabMenu.rename': 'إعادة تسمية المجموعة',
   'tabMenu.color': 'تغيير اللون',
   'tabMenu.ungroup': 'فك المجموعة',
-  'tabMenu.closeGroup': 'إغلاق المجموعة'
+  'tabMenu.closeGroup': 'إغلاق المجموعة',
+  'tabMenu.split': 'عرض بجانب علامة التبويب الحالية',
+  'tabMenu.unsplit': 'إنهاء العرض المقسوم'
 } satisfies Locale

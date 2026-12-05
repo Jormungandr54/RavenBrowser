@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'Groep hernoemen',
   'tabMenu.color': 'Kleur wijzigen',
   'tabMenu.ungroup': 'Groep opheffen',
-  'tabMenu.closeGroup': 'Groep sluiten'
+  'tabMenu.closeGroup': 'Groep sluiten',
+  'tabMenu.split': 'Naast huidig tabblad tonen',
+  'tabMenu.unsplit': 'Gesplitste weergave sluiten'
 } satisfies Locale

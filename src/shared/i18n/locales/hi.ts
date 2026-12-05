@@ -485,5 +485,7 @@ export default {
   'tabMenu.rename': 'समूह का नाम बदलें',
   'tabMenu.color': 'रंग बदलें',
   'tabMenu.ungroup': 'समूह तोड़ें',
-  'tabMenu.closeGroup': 'समूह बंद करें'
+  'tabMenu.closeGroup': 'समूह बंद करें',
+  'tabMenu.split': 'मौजूदा टैब के बगल में दिखाएँ',
+  'tabMenu.unsplit': 'स्प्लिट व्यू से बाहर निकलें'
 } satisfies Locale

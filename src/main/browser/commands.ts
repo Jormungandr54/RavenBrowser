@@ -133,6 +133,8 @@ export function showTabMenu(ctx: Ctx, id: number): void {
       submenu: others.map((g, i) => ({ label: g.name || `${t('tabMenu.group')} ${i + 1}`, click: () => ctx.tabs.addToGroup(id, g.id) }))
     })
   if (current !== undefined) items.push({ label: t('tabMenu.remove'), click: () => ctx.tabs.removeFromGroup(id) })
+  if (ctx.tabs.isSplit(id)) items.push({ label: t('tabMenu.unsplit'), click: () => ctx.tabs.endSplit() })
+  else items.push({ label: t('tabMenu.split'), enabled: ctx.tabs.canSplitWith(id), click: () => ctx.tabs.splitWith(id) })
   items.push({ type: 'separator' }, { label: t('tab.close'), click: () => ctx.tabs.close(id) })
   Menu.buildFromTemplate(items).popup({ window: ctx.win })
 }
