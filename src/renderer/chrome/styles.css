@@ -432,3 +432,7 @@ body.tab-out, body.tab-out * { cursor: move !important; }
 #split-divider:hover, #split-divider:active { background: var(--accent); }
 .tab.split { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .tab.split.active { background: var(--surface); }
+
+/* Being dragged along the strip (main.ts): above the others, and solid so they don't show through. */
+#tabs .held { position: relative; z-index: 2; }
+#tabs .tab.held { background: var(--surface); color: var(--text); }

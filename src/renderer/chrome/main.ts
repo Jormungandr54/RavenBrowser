@@ -26,6 +26,58 @@ const storeId = (url: string): string | undefined =>
 /** The 4 tabs you used last (not the one in front), newest first: they get a fading underline. */
 const RECENT_STRENGTH = [1, 0.7, 0.45, 0.25]
 
+// ---------- what is being dragged along the strip follows the cursor; the rest slides out of its way
+
+interface Held {
+  /** The strip's elements that are being dragged (one tab, or a group's label and tabs). */
+  is: (node: HTMLElement) => boolean
+  /** Where on them they were grabbed, from their left edge. */
+  grab: number
+  /** The pointer now. */
+  x: number
+}
+let held: Held | undefined
+const heldNodes = (): HTMLElement[] => (held ? ([...$('tabs').children] as HTMLElement[]).filter(held.is) : [])
+
+/** Puts the held elements under the cursor, without leaving the strip. */
+function placeHeld(): void {
+  const nodes = heldNodes()
+  if (!held || !nodes.length) return
+  const strip = $('tabs').getBoundingClientRect()
+  const first = nodes[0]
+  const last = nodes.at(-1)!
+  const width = Math.abs(last.offsetLeft - first.offsetLeft) + (last.offsetLeft < first.offsetLeft ? first : last).offsetWidth
+  const slot = strip.left + Math.min(first.offsetLeft, last.offsetLeft)
+  const left = Math.max(strip.left, Math.min(held.x - held.grab, strip.right - width))
+  for (const node of nodes) {
+    node.classList.add('held')
+    node.style.transform = `translateX(${left - slot}px)`
+  }
+}
+
+/** Starts (or keeps) dragging the elements matching `is`; `down` is where they were pressed. */
+function hold(is: Held['is'], down: PointerEvent, e: PointerEvent): void {
+  if (!held) {
+    const nodes = ([...$('tabs').children] as HTMLElement[]).filter(is)
+    if (!nodes.length) return
+    held = { is, grab: down.clientX - Math.min(...nodes.map((n) => n.getBoundingClientRect().left)), x: e.clientX }
+  }
+  held.x = e.clientX
+  placeHeld()
+}
+
+/** Let go: whatever was held settles into its place. */
+function release(): void {
+  const nodes = heldNodes()
+  held = undefined
+  for (const node of nodes) {
+    const from = node.style.transform
+    node.style.transform = ''
+    node.classList.remove('held')
+    if (from) node.animate([{ transform: from }, { transform: 'none' }], { duration: 140, easing: 'ease-out' })
+  }
+}
+
 function renderTabs(): void {
   const recent = app.state.tabs
     .filter((t) => t.id !== app.state.activeId && t.leftAt)
@@ -48,9 +100,10 @@ function renderTabs(): void {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     for (const node of nodes) {
       const from = before.get(key(node))
-      const delta = from === undefined ? 0 : from - node.offsetLeft
+      const delta = from === undefined || held?.is(node) ? 0 : from - node.offsetLeft
       if (delta) node.animate([{ transform: `translateX(${delta}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' })
     }
+  placeHeld()
   // One line over each group: mark where it begins and ends.
   const grouped = nodes.filter((n) => n.dataset.id && n.classList.contains('grouped'))
   for (const node of grouped) {
@@ -173,6 +226,7 @@ $('tabs').addEventListener('pointerdown', (down) => {
     if (!draggedGroup && Math.abs(e.clientX - down.clientX) < 6) return
     if (!draggedGroup) $('tabs').setPointerCapture(down.pointerId)
     draggedGroup = true
+    hold((node) => node.dataset.group === String(id) || node.dataset.in === String(id), down, e)
     // The rest of the strip as blocks: each other tab, or each other group as a whole.
     const blocks: { group: number | undefined; tabs: number; nodes: HTMLElement[] }[] = []
     for (const node of $('tabs').children as HTMLCollectionOf<HTMLElement>) {
@@ -189,6 +243,7 @@ $('tabs').addEventListener('pointerdown', (down) => {
     void raven.tabs.moveGroup(id, index)
   }
   const stop = (): void => {
+    release()
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', stop)
     window.removeEventListener('pointercancel', stop)
@@ -220,7 +275,9 @@ $('tabs').addEventListener('pointerdown', (down) => {
     if (!dragging) $('tabs').setPointerCapture(down.pointerId)
     dragging = true
     setOut(outside(e))
-    if (outside(e)) return
+    // Outside the strip the floating card takes over.
+    if (outside(e)) return release()
+    hold((node) => node.dataset.id === String(id), down, e)
     // The new position is just after the last visible tab whose middle the pointer has passed.
     const passed = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => Number(tab.dataset.id) !== id && passedBy(e.clientX, middleOf(tab)))
     const others = app.state.tabs.map((tab) => tab.id).filter((other) => other !== id)
@@ -230,6 +287,7 @@ $('tabs').addEventListener('pointerdown', (down) => {
   }
   const stop = (e: PointerEvent): void => {
     setOut(false)
+    release()
     if (dragging && e.type === 'pointerup' && outside(e)) void raven.tabs.detach(id, e.screenX, e.screenY)
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', stop)
