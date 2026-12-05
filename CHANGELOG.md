@@ -2,6 +2,16 @@
 
 Downloads for every version are on the [Releases page](https://github.com/Jormungandr54/RavenBrowser/releases).
 
+## 1.3.0 (December 5, 2026)
+
+- **Workspace window.** Your notes as cards or as a graph, with a formatted preview. Markdown files in a folder you choose, with search and [[links]] between them; Obsidian can open the same folder.
+- **Remember this site.** Save a site with topics and the start page suggests it when your search matches.
+- **Split view.** Right-click a tab and choose **Show beside current tab**; drag the divider to resize.
+- **Tab groups.** Right-click a tab to group it; click the group label to collapse it or drag it to move the whole group, right-click it to rename, recolor or close it.
+- **Several windows.** Ctrl+N opens one; drag a tab out of the tab bar to give it its own window, or onto another window to move it there. A card follows the cursor while you drag it out.
+- Drag tabs along the strip to reorder them.
+- Google sign-in asks for your password instead of a passkey or security key.
+
 ## 1.2.1 (December 3, 2026)
 
 - Fixed: images can be saved from the right-click menu (**Save image as…**).

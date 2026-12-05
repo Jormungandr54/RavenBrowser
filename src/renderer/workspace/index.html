@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" />
+    <title>Raven</title>
+    <link rel="icon" href="../logo.svg" />
+    <link rel="stylesheet" href="../theme.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <aside>
+      <h1 data-i18n="workspace.title"></h1>
+      <button id="note-new" type="button" class="primary" data-i18n="notes.new"></button>
+      <input id="notes-search" type="search" data-i18n-placeholder="notes.search" autocomplete="off" />
+      <nav>
+        <button id="view-cards" type="button" data-i18n="workspace.cards"></button>
+        <button id="view-graph" type="button" data-i18n="workspace.graph"></button>
+      </nav>
+      <ul id="notes-list"></ul>
+      <small id="notes-folder"></small>
+      <button id="notes-choose" type="button" class="link" data-i18n="notes.choose"></button>
+    </aside>
+    <main>
+      <section id="cards"></section>
+      <canvas id="graph" hidden></canvas>
+      <section id="editor" hidden>
+        <div class="bar">
+          <input id="note-title" type="text" maxlength="120" />
+          <button id="note-mode" type="button"></button>
+          <button id="note-delete" type="button" data-i18n="common.delete"></button>
+        </div>
+        <textarea id="note-text" data-i18n-placeholder="notes.placeholder"></textarea>
+        <article id="note-preview" hidden></article>
+        <small id="note-status"></small>
+        <div id="note-linked"></div>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

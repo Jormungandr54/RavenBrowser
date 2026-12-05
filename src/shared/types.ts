@@ -73,6 +73,8 @@ export interface Settings {
   }
   /** Where the start page's blocks go; empty = the normal look. */
   home: { blocks: HomeBlock[] }
+  /** Sites saved with topics, suggested when a search matches (renderer/chrome/sites.ts). */
+  sites: RememberedSite[]
   /** Page for new windows and the Home shortcut. Empty = the new tab page. */
   homepage: string
   searchEngine: string
@@ -144,6 +146,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastSeenVersion: '',
   background: { kind: 'none', preset: 'aurora' },
   home: { blocks: [] },
+  sites: [],
   homepage: '',
   searchEngine: 'duckduckgo',
   favorites: [
@@ -186,11 +189,39 @@ export interface HomeBlock {
   hidden: boolean
 }
 
+export interface RememberedSite {
+  url: string
+  title: string
+  topics: string[]
+}
+
+/** A Markdown note in the notes folder. `found` = it matches the current search. */
+export interface NoteSummary {
+  name: string
+  /** Names in its [[links]]. */
+  links: string[]
+  modified: number
+  found: boolean
+}
+
 /** Built-in start page backgrounds (CSS gradients in src/renderer/chrome/styles.css, so they cost no memory). */
 export const BACKGROUND_PRESETS = ['aurora', 'sunset', 'ocean', 'forest', 'night'] as const
 
+/** Tabs kept together in the strip, with a name and a color; it can be collapsed. */
+export interface TabGroup {
+  id: number
+  name: string
+  /** One of GROUP_COLORS. */
+  color: string
+  collapsed: boolean
+}
+
+export const GROUP_COLORS = ['#7c5cff', '#2f9e44', '#e8590c', '#1c7ed6', '#d6336c', '#f08c00'] as const
+
 export interface TabInfo {
   id: number
+  /** The TabGroup it belongs to. */
+  group?: number
   title: string
   url: string
   /** Showing Raven's new tab page instead of a website. */
@@ -216,6 +247,9 @@ export interface TabInfo {
 
 export interface TabsState {
   tabs: TabInfo[]
+  groups: TabGroup[]
+  /** Two tabs shown side by side (when either is in front), and the left one's share of the width. */
+  split?: { left: number; right: number; ratio: number }
   activeId: number | null
 }
 
@@ -413,6 +447,17 @@ export const IPC = {
   tabsNew: 'tabs:new',
   tabsClose: 'tabs:close',
   tabsActivate: 'tabs:activate',
+  tabsMove: 'tabs:move',
+  tabsDetach: 'tabs:detach',
+  /** chrome -> main: a tab is being dragged outside its strip (its id), or no longer (null). */
+  tabsDragOut: 'tabs:drag-out',
+  tabsSplitRatio: 'tabs:split-ratio',
+  tabsGroupMove: 'tabs:group-move',
+  tabsMenu: 'tabs:menu',
+  tabsGroupMenu: 'tabs:group-menu',
+  tabsGroupUpdate: 'tabs:group-update',
+  /** main -> chrome: let the user type this group's name. */
+  tabsGroupRename: 'tabs:group-rename',
   tabsNavigate: 'tabs:navigate',
   tabsBack: 'tabs:back',
   tabsForward: 'tabs:forward',
@@ -500,6 +545,15 @@ export const IPC = {
   backgroundPick: 'background:pick',
   backgroundGet: 'background:get',
   backgroundRemove: 'background:remove',
+  // the workspace window, and its notes
+  workspaceOpen: 'workspace:open',
+  notesList: 'notes:list',
+  notesRead: 'notes:read',
+  notesWrite: 'notes:write',
+  notesRename: 'notes:rename',
+  notesDelete: 'notes:delete',
+  notesFolder: 'notes:folder',
+  notesChooseFolder: 'notes:choose-folder',
   // cookie rejection (page preload -> main)
   consentConfig: 'consent:config',
   consentRejected: 'consent:rejected'
@@ -517,6 +571,9 @@ export type AssistantMode = 'collapsed' | 'bubble' | 'expanded'
  * measures itself and reports the real height (IPC.chromeHeight).
  */
 export const CHROME_HEIGHT = 84
+
+/** Width in px of the divider between the two pages of a split view. */
+export const SPLIT_GAP = 8
 
 export type DownloadAction = 'open' | 'show' | 'pause' | 'resume' | 'cancel' | 'remove' | 'clear'
 

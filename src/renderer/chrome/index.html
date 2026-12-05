@@ -28,6 +28,7 @@
         </form>
         <button id="add-extension" class="pill accent" data-icon="extension" data-icon-size="13" hidden><span data-i18n="toolbar.addToRaven"></span></button>
         <button id="zoom" class="pill" data-i18n-title="toolbar.resetZoom" data-keys="Ctrl+0" hidden></button>
+        <button id="remember" class="icon" data-icon="link" data-i18n-title="sites.remember"></button>
         <button id="star" class="icon" data-icon="star" data-i18n-title="toolbar.addFavorite" data-keys="Ctrl+D"></button>
         <button id="downloads-btn" class="icon" data-i18n-title="nav.downloads" data-keys="Ctrl+J" hidden><span class="ring"></span><span class="arrow" data-icon="download"></span></button>
         <browser-action-list id="ext-actions" partition="persist:browsing" alignment="bottom left"></browser-action-list>
@@ -55,6 +56,10 @@
         <button id="pw-never" type="button" data-i18n="passwordBar.never"></button>
         <button id="pw-dismiss" type="button" class="icon" data-icon="close" data-i18n-title="passwordBar.notNow"></button>
       </div>
+      <form id="site-box" hidden>
+        <input id="site-topics" type="text" spellcheck="false" data-i18n-placeholder="sites.topics" />
+        <button type="submit" class="primary" data-i18n="common.save"></button>
+      </form>
       <form id="findbar" hidden>
         <input id="find-input" type="text" spellcheck="false" data-i18n-placeholder="find.placeholder" />
         <span id="find-count"></span>
@@ -64,10 +69,14 @@
       </form>
     </header>
 
+    <!-- Between the two pages of a split view: drag to resize, double-click for halves. -->
+    <div id="split-divider" hidden></div>
+
     <!-- Start page / work center: drawn here while the tab's web view is hidden. -->
     <section id="newtab" hidden>
       <div class="layout-tools">
-        <button id="layout-edit" type="button" class="link" data-i18n="start.customize"></button>
+        <button id="open-notes" type="button" class="start-tool" data-icon="page"><span data-i18n="workspace.title"></span></button>
+        <button id="layout-edit" type="button" class="start-tool" data-icon="settings"><span data-i18n="start.customize"></span></button>
         <div id="layout-bar" hidden>
           <span class="muted" data-i18n="start.layoutHint"></span>
           <button id="layout-reset" type="button" data-i18n="start.layoutReset"></button>
@@ -82,6 +91,7 @@
         <form id="newtab-search" data-block="search">
           <input id="newtab-input" type="text" spellcheck="false" autocomplete="off" />
         </form>
+        <div id="site-suggestions"></div>
         <div class="fav-block" data-block="favorites">
         <div id="favorites"></div>
         <form id="fav-form" hidden>
@@ -226,6 +236,10 @@
           <label><span data-i18n="settings.instructions"></span>
             <textarea id="s-instructions" rows="3" data-i18n-placeholder="settings.instructionsPlaceholder"></textarea>
           </label>
+
+          <h2 data-i18n="settings.sites"></h2>
+          <p class="muted" data-i18n="sites.hint"></p>
+          <ul id="site-list" class="list compact"></ul>
 
           <h2 data-i18n="settings.about"></h2>
           <p id="s-made-by"></p>

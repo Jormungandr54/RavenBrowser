@@ -1,7 +1,7 @@
 import { type BrowserWindow, clipboard, Menu, MenuItem, type MenuItemConstructorOptions, type WebContents } from 'electron'
 import { ElectronChromeExtensions } from 'electron-chrome-extensions'
 import { intlLocale } from '@shared/i18n'
-import { type ChromeCommand, IPC } from '@shared/types'
+import { type ChromeCommand, GROUP_COLORS, IPC } from '@shared/types'
 import type { AssistantOverlay } from '../assistant'
 import { currentLanguage, t } from '../i18n'
 import { settingsStore } from '../settings/store'
@@ -11,6 +11,12 @@ interface Ctx {
   win: BrowserWindow
   tabs: TabManager
   assistant: AssistantOverlay
+}
+
+/** Set by windows.ts, which imports this file (so it can't be imported here). */
+let openNewWindow: () => void = () => {}
+export function onNewWindow(fn: () => void): void {
+  openNewWindow = fn
 }
 
 export function sendChromeCommand(ctx: Ctx, command: ChromeCommand): void {
@@ -41,10 +47,11 @@ export function toggleBookmarksBar(): void {
  * Browser keyboard shortcuts, handled in the main process so they work
  * wherever focus is: in a page, the toolbar or the assistant.
  */
-export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
+export function attachShortcuts(wc: WebContents, where: () => Ctx): void {
   const mac = process.platform === 'darwin'
   wc.on('before-input-event', (event, input) => {
     if (input.type !== 'keyDown') return
+    const ctx = where()
     const mod = mac ? input.meta : input.control
     const key = input.key.length === 1 ? input.key.toLowerCase() : input.key
     const id = ctx.tabs.activeTabId()
@@ -61,6 +68,7 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
     if (mod && input.shift && !input.alt && key === 'a' && !input.isAutoRepeat) return run(() => ctx.assistant.toggle())
 
     if (mod && !input.shift && key === 't') return run(() => ctx.tabs.create())
+    if (mod && !input.shift && key === 'n') return run(() => openNewWindow())
     if (mod && input.shift && key === 't') return run(() => ctx.tabs.reopenClosed())
     if (mod && !input.shift && (key === 'w' || key === 'F4')) return run(() => id !== null && ctx.tabs.close(id))
     if (mod && key === 'Tab') return run(() => ctx.tabs.cycle(input.shift ? -1 : 1))
@@ -100,12 +108,58 @@ export function attachShortcuts(wc: WebContents, ctx: Ctx): void {
   })
 }
 
+/** Asks the toolbar UI to show a box for the group's name. */
+function renameGroup(ctx: Ctx, groupId: number): void {
+  ctx.win.webContents.focus()
+  ctx.win.webContents.send(IPC.tabsGroupRename, groupId)
+}
+
+/** Right-click on a tab. */
+export function showTabMenu(ctx: Ctx, id: number): void {
+  const current = ctx.tabs.groupOf(id)
+  const others = ctx.tabs.groupList().filter((g) => g.id !== current)
+  const items: MenuItemConstructorOptions[] = [
+    {
+      label: t('tabMenu.newGroup'),
+      click: () => {
+        const group = ctx.tabs.addToGroup(id)
+        if (group !== undefined) renameGroup(ctx, group)
+      }
+    }
+  ]
+  if (others.length)
+    items.push({
+      label: t('tabMenu.addTo'),
+      submenu: others.map((g, i) => ({ label: g.name || `${t('tabMenu.group')} ${i + 1}`, click: () => ctx.tabs.addToGroup(id, g.id) }))
+    })
+  if (current !== undefined) items.push({ label: t('tabMenu.remove'), click: () => ctx.tabs.removeFromGroup(id) })
+  if (ctx.tabs.isSplit(id)) items.push({ label: t('tabMenu.unsplit'), click: () => ctx.tabs.endSplit() })
+  else items.push({ label: t('tabMenu.split'), enabled: ctx.tabs.canSplitWith(id), click: () => ctx.tabs.splitWith(id) })
+  items.push({ type: 'separator' }, { label: t('tab.close'), click: () => ctx.tabs.close(id) })
+  Menu.buildFromTemplate(items).popup({ window: ctx.win })
+}
+
+/** Right-click on a group's label. */
+export function showGroupMenu(ctx: Ctx, groupId: number): void {
+  const group = ctx.tabs.groupList().find((g) => g.id === groupId)
+  if (!group) return
+  const colors: readonly string[] = GROUP_COLORS
+  Menu.buildFromTemplate([
+    { label: t('tabMenu.rename'), click: () => renameGroup(ctx, groupId) },
+    { label: t('tabMenu.color'), click: () => ctx.tabs.updateGroup(groupId, { color: colors[(colors.indexOf(group.color) + 1) % colors.length] }) },
+    { type: 'separator' },
+    { label: t('tabMenu.ungroup'), click: () => ctx.tabs.ungroup(groupId) },
+    { label: t('tabMenu.closeGroup'), click: () => ctx.tabs.closeGroup(groupId) }
+  ]).popup({ window: ctx.win })
+}
+
 /** The ⋮ menu in the toolbar. */
 export function showMainMenu(ctx: Ctx): void {
   const id = ctx.tabs.activeTabId()
   const mod = process.platform === 'darwin' ? 'Cmd' : 'Ctrl'
   Menu.buildFromTemplate([
     { label: t('toolbar.newTab'), accelerator: `${mod}+T`, click: () => ctx.tabs.create() },
+    { label: t('menu.newWindow'), accelerator: `${mod}+N`, click: () => openNewWindow() },
     { label: t('menu.reopenTab'), accelerator: `${mod}+Shift+T`, click: () => ctx.tabs.reopenClosed() },
     { type: 'separator' },
     { label: t('nav.privacy'), click: () => sendChromeCommand(ctx, 'privacy') },
@@ -212,8 +266,9 @@ export function showShieldMenu(ctx: Ctx, x: number, y: number): void {
 }
 
 /** Right-click menu for web pages, like Chrome/Firefox. */
-export function attachContextMenu(wc: WebContents, ctx: Ctx): void {
+export function attachContextMenu(wc: WebContents, where: () => Ctx): void {
   wc.on('context-menu', (_e, params) => {
+    const ctx = where()
     const items: MenuItemConstructorOptions[] = []
     const sep = (): void => {
       if (items.length && items[items.length - 1].type !== 'separator') items.push({ type: 'separator' })

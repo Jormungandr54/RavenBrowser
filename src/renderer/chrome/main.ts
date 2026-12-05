@@ -1,6 +1,6 @@
 // Raven's window UI: tab strip, toolbar, bars under it, find in page, and start-up.
 // The start page lives in startPage.ts, the ⋮ hub (settings and panels) in panels.ts and settings.ts.
-import type { UpdateInfo } from '@shared/types'
+import type { TabGroup, TabInfo, UpdateInfo } from '@shared/types'
 import { applyTheme } from '../applyTheme'
 import { localize, t } from '../i18n'
 import { hydrateIcons, icon } from '../icons'
@@ -26,17 +26,108 @@ const storeId = (url: string): string | undefined =>
 /** The 4 tabs you used last (not the one in front), newest first: they get a fading underline. */
 const RECENT_STRENGTH = [1, 0.7, 0.45, 0.25]
 
+// ---------- what is being dragged along the strip follows the cursor; the rest slides out of its way
+
+interface Held {
+  /** The strip's elements that are being dragged (one tab, or a group's label and tabs). */
+  is: (node: HTMLElement) => boolean
+  /** Where on them they were grabbed, from their left edge. */
+  grab: number
+  /** The pointer now. */
+  x: number
+}
+let held: Held | undefined
+const heldNodes = (): HTMLElement[] => (held ? ([...$('tabs').children] as HTMLElement[]).filter(held.is) : [])
+
+/** Puts the held elements under the cursor, without leaving the strip. */
+function placeHeld(): void {
+  const nodes = heldNodes()
+  if (!held || !nodes.length) return
+  const strip = $('tabs').getBoundingClientRect()
+  const first = nodes[0]
+  const last = nodes.at(-1)!
+  const width = Math.abs(last.offsetLeft - first.offsetLeft) + (last.offsetLeft < first.offsetLeft ? first : last).offsetWidth
+  const slot = strip.left + Math.min(first.offsetLeft, last.offsetLeft)
+  const left = Math.max(strip.left, Math.min(held.x - held.grab, strip.right - width))
+  for (const node of nodes) {
+    node.classList.add('held')
+    node.style.transform = `translateX(${left - slot}px)`
+  }
+}
+
+/** Starts (or keeps) dragging the elements matching `is`; `down` is where they were pressed. */
+function hold(is: Held['is'], down: PointerEvent, e: PointerEvent): void {
+  if (!held) {
+    const nodes = ([...$('tabs').children] as HTMLElement[]).filter(is)
+    if (!nodes.length) return
+    held = { is, grab: down.clientX - Math.min(...nodes.map((n) => n.getBoundingClientRect().left)), x: e.clientX }
+  }
+  held.x = e.clientX
+  placeHeld()
+}
+
+/** Let go: whatever was held settles into its place. */
+function release(): void {
+  const nodes = heldNodes()
+  held = undefined
+  for (const node of nodes) {
+    const from = node.style.transform
+    node.style.transform = ''
+    node.classList.remove('held')
+    if (from) node.animate([{ transform: from }, { transform: 'none' }], { duration: 140, easing: 'ease-out' })
+  }
+}
+
 function renderTabs(): void {
   const recent = app.state.tabs
     .filter((t) => t.id !== app.state.activeId && t.leftAt)
     .sort((a, b) => b.leftAt! - a.leftAt!)
     .slice(0, RECENT_STRENGTH.length)
     .map((t) => t.id)
-  $('tabs').replaceChildren(
-    ...app.state.tabs.map((tab) => {
+  const nodes: HTMLElement[] = []
+  let lastGroup: number | undefined
+  for (const tab of app.state.tabs) {
+    const group = app.state.groups.find((g) => g.id === tab.group)
+    if (group && group.id !== lastGroup) nodes.push(groupChip(group))
+    lastGroup = group?.id
+    // A collapsed group shows only its label (and the tab in front, if it's one of them).
+    if (group?.collapsed && tab.id !== app.state.activeId) continue
+    nodes.push(tabItem(tab, group))
+  }
+  const key = (node: HTMLElement): string => node.dataset.id ?? `group-${node.dataset.group}`
+  const before = new Map([...$('tabs').children].map((n) => [key(n as HTMLElement), (n as HTMLElement).offsetLeft]))
+  $('tabs').replaceChildren(...nodes)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (const node of nodes) {
+      const from = before.get(key(node))
+      const delta = from === undefined || held?.is(node) ? 0 : from - node.offsetLeft
+      if (delta) node.animate([{ transform: `translateX(${delta}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' })
+    }
+  placeHeld()
+  // One line over each group: mark where it begins and ends.
+  const grouped = nodes.filter((n) => n.dataset.id && n.classList.contains('grouped'))
+  for (const node of grouped) {
+    const previous = node.previousElementSibling as HTMLElement | null
+    const next = node.nextElementSibling as HTMLElement | null
+    node.classList.toggle('group-first', !previous?.classList.contains('grouped') || previous.dataset.in !== node.dataset.in)
+    node.classList.toggle('group-last', !next?.classList.contains('grouped') || next.dataset.in !== node.dataset.in)
+  }
+
+  function tabItem(tab: TabInfo, group: TabGroup | undefined): HTMLElement {
       const classes = ['tab', tab.id === app.state.activeId && 'active', tab.loading && 'loading', tab.asleep && 'asleep']
       const item = el('div', classes.filter(Boolean).join(' '))
       item.setAttribute('role', 'tab')
+      item.dataset.id = String(tab.id)
+      if (app.state.split && (app.state.split.left === tab.id || app.state.split.right === tab.id)) item.classList.add('split')
+      if (group) {
+        item.classList.add('grouped')
+        item.dataset.in = String(group.id)
+        item.style.setProperty('--group', group.color)
+      }
+      item.addEventListener('contextmenu', (e) => {
+        e.preventDefault()
+        void raven.tabs.menu(tab.id)
+      })
       const rank = recent.indexOf(tab.id)
       if (rank >= 0) {
         item.classList.add('recent')
@@ -63,15 +154,179 @@ function renderTabs(): void {
       })
       item.append(favicon, el('span', 'title', tab.title), close)
       return item
-    })
-  )
+  }
 }
+
+/** A group's label: click to collapse or expand, right-click for its menu. */
+function groupChip(group: TabGroup): HTMLElement {
+  const chip = el('button', `group-chip${group.collapsed ? ' collapsed' : ''}`, group.name)
+  chip.type = 'button'
+  chip.dataset.group = String(group.id)
+  chip.style.setProperty('--group', group.color)
+  chip.title = group.name || t('tabMenu.group')
+  chip.setAttribute('aria-expanded', String(!group.collapsed))
+  chip.addEventListener('click', () => {
+    if (!draggedGroup) void raven.tabs.updateGroup(group.id, { collapsed: !group.collapsed })
+  })
+  chip.addEventListener('contextmenu', (e) => {
+    e.preventDefault()
+    void raven.tabs.groupMenu(group.id)
+  })
+  return chip
+}
+
+// The name box sits over the group's label, outside the strip, which is redrawn all the time.
+let nameBox: HTMLInputElement | undefined
+function askGroupName(groupId: number): void {
+  nameBox?.remove()
+  const chip = $('tabs').querySelector<HTMLElement>(`[data-group="${groupId}"]`)
+  const group = app.state.groups.find((g) => g.id === groupId)
+  if (!chip || !group) return
+  const input = el('input', 'group-name')
+  nameBox = input
+  input.value = group.name
+  input.maxLength = 40
+  input.placeholder = t('tabMenu.group')
+  input.style.left = `${Math.min(chip.getBoundingClientRect().left, window.innerWidth - 180)}px`
+  const done = (save: boolean): void => {
+    if (nameBox !== input) return
+    nameBox = undefined
+    input.remove()
+    if (save) void raven.tabs.updateGroup(groupId, { name: input.value })
+  }
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') done(true)
+    if (e.key === 'Escape') done(false)
+  })
+  input.addEventListener('blur', () => done(true))
+  $('chrome').append(input)
+  input.focus()
+  input.select()
+}
+// The group may have just been made: wait for the strip to show it.
+raven.tabs.onRenameGroup((id) => setTimeout(() => askGroupName(id), 50))
+
+// ---------- drag a tab along the strip to reorder it, or out of the toolbar to move it to another window
+// Pointer events rather than HTML drag and drop: pressing a tab activates it, which redraws
+// the strip, and a native drag can't survive its element being replaced.
+
+/** The horizontal middle of something in the strip, where it will be once it stops sliding. */
+const middleOf = (from: HTMLElement, to = from): number =>
+  $('tabs').getBoundingClientRect().left + (from.offsetLeft + from.offsetWidth / 2 + to.offsetLeft + to.offsetWidth / 2) / 2
+const passedBy = (x: number, middle: number): boolean => (document.documentElement.dir === 'rtl' ? x < middle : x > middle)
+
+// Dragging a group's label moves the whole group.
+let draggedGroup = false
+$('tabs').addEventListener('pointerdown', (down) => {
+  draggedGroup = false
+  const chip = (down.target as HTMLElement).closest<HTMLElement>('.group-chip')
+  if (down.button !== 0 || !chip) return
+  const id = Number(chip.dataset.group)
+  const move = (e: PointerEvent): void => {
+    if (!draggedGroup && Math.abs(e.clientX - down.clientX) < 6) return
+    if (!draggedGroup) $('tabs').setPointerCapture(down.pointerId)
+    draggedGroup = true
+    hold((node) => node.dataset.group === String(id) || node.dataset.in === String(id), down, e)
+    // The rest of the strip as blocks: each other tab, or each other group as a whole.
+    const blocks: { group: number | undefined; tabs: number; nodes: HTMLElement[] }[] = []
+    for (const node of $('tabs').children as HTMLCollectionOf<HTMLElement>) {
+      const group = Number(node.dataset.group ?? node.dataset.in) || undefined
+      if (group === id) continue
+      let block = blocks.at(-1)
+      if (!block || group === undefined || block.group !== group) {
+        block = { group, tabs: group === undefined ? 1 : app.state.tabs.filter((t) => t.group === group).length, nodes: [] }
+        blocks.push(block)
+      }
+      block.nodes.push(node)
+    }
+    const index = blocks.filter((b) => passedBy(e.clientX, middleOf(b.nodes[0], b.nodes.at(-1)))).reduce((n, b) => n + b.tabs, 0)
+    void raven.tabs.moveGroup(id, index)
+  }
+  const stop = (): void => {
+    release()
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', stop)
+    window.removeEventListener('pointercancel', stop)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', stop)
+  window.addEventListener('pointercancel', stop)
+})
+
+$('tabs').addEventListener('pointerdown', (down) => {
+  const pressed = (down.target as HTMLElement).closest<HTMLElement>('.tab')
+  if (down.button !== 0 || !pressed || (down.target as HTMLElement).closest('.close')) return
+  const id = Number(pressed.dataset.id)
+  let dragging = false
+  /** Dragged clear of the tab strip: releasing there moves the tab to another window. */
+  const outside = (e: PointerEvent): boolean => e.clientY < -30 || e.clientY > 90 || e.clientX < 0 || e.clientX > window.innerWidth
+  let out = false
+  /** Shows or hides the card that follows the cursor outside the strip. */
+  const setOut = (value: boolean): void => {
+    if (out === value) return
+    out = value
+    document.body.classList.toggle('tab-out', out)
+    void raven.tabs.dragOut(out ? id : null)
+  }
+  const move = (e: PointerEvent): void => {
+    // A few pixels of slack, so a click with a shaky hand stays a click.
+    if (!dragging && Math.abs(e.clientX - down.clientX) < 6 && Math.abs(e.clientY - down.clientY) < 20) return
+    // Keep getting events once the pointer leaves the window (the strip itself is never replaced).
+    if (!dragging) $('tabs').setPointerCapture(down.pointerId)
+    dragging = true
+    setOut(outside(e))
+    // Outside the strip the floating card takes over.
+    if (outside(e)) return release()
+    hold((node) => node.dataset.id === String(id), down, e)
+    // The new position is just after the last visible tab whose middle the pointer has passed.
+    const passed = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => Number(tab.dataset.id) !== id && passedBy(e.clientX, middleOf(tab)))
+    const others = app.state.tabs.map((tab) => tab.id).filter((other) => other !== id)
+    const last = passed.at(-1)
+    const index = last ? others.indexOf(Number(last.dataset.id)) + 1 : 0
+    if (app.state.tabs.findIndex((tab) => tab.id === id) !== index) void raven.tabs.move(id, index)
+  }
+  const stop = (e: PointerEvent): void => {
+    setOut(false)
+    release()
+    if (dragging && e.type === 'pointerup' && outside(e)) void raven.tabs.detach(id, e.screenX, e.screenY)
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', stop)
+    window.removeEventListener('pointercancel', stop)
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', stop)
+  window.addEventListener('pointercancel', stop)
+})
+
+function renderDivider(): void {
+  const { split, activeId } = app.state
+  const shown = !!split && (activeId === split.left || activeId === split.right)
+  $('split-divider').hidden = !shown
+  if (shown) $('split-divider').style.left = `calc(${split.ratio * 100}% - 4px)`
+}
+
+$('split-divider').addEventListener('pointerdown', (down) => {
+  if (down.button !== 0) return
+  const divider = $('split-divider')
+  // Keep getting events while the pointer is over the pages.
+  divider.setPointerCapture(down.pointerId)
+  const move = (e: PointerEvent): void => void raven.tabs.splitRatio(e.clientX / window.innerWidth)
+  const stop = (): void => {
+    divider.removeEventListener('pointermove', move)
+    divider.removeEventListener('lostpointercapture', stop)
+  }
+  divider.addEventListener('pointermove', move)
+  divider.addEventListener('lostpointercapture', stop)
+})
+$('split-divider').addEventListener('dblclick', () => void raven.tabs.splitRatio(0.5))
 
 function render(): void {
   renderTabs()
+  renderDivider()
   const active = activeTab()
   $<HTMLButtonElement>('back').disabled = !active?.canGoBack
   $<HTMLButtonElement>('forward').disabled = !active?.canGoForward
+  $<HTMLButtonElement>('remember').disabled = !active || !/^https?:/i.test(active.url)
   if (document.activeElement !== address) address.value = active?.url ?? ''
   document.title = active ? `${active.title} - RavenBrowser` : 'RavenBrowser'
 
@@ -169,6 +424,7 @@ raven.tabs.onState((s) => {
   app.state = s
   if (switched) {
     closeFind()
+    $('site-box').hidden = true
     // A different tab: forget what was being typed for the previous one.
     if (document.activeElement === address) address.blur()
     $<HTMLInputElement>('newtab-input').value = ''
@@ -395,12 +651,14 @@ void (async () => {
   const reopen = sessionGet('raven.reopen')
   // The tour's language picker reloads the page: the tour continues in the new language.
   const touring = sessionGet('raven.tour')
-  playIntro(app.settings.intro && !reopen && !touring)
+  // A window opened while Raven is already running starts straight away.
+  const extra = location.search === '?extra'
+  playIntro(app.settings.intro && !reopen && !touring && !extra)
   if (reopen === 'settings') openHub('settings')
   sessionSet('raven.reopen', null)
   sessionSet('raven.tour', null)
   // Fresh install: the tour starts once the logo animation is gone.
-  if (touring || (!app.settings.tutorialDone && !reopen)) {
+  if (touring || (!app.settings.tutorialDone && !reopen && !extra)) {
     const waitForIntro = (): void => {
       if (document.getElementById('intro')) setTimeout(waitForIntro, 150)
       else setTimeout(startTour, 300)

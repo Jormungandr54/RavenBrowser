@@ -18,6 +18,7 @@ import {
   type PasswordsInfo,
   type PrivacyReport,
   type Settings,
+  type TabGroup,
   type TabsState,
   type UiLanguage,
   type UpdateInfo
@@ -38,6 +39,16 @@ const api = {
     create: (url?: string): Promise<number> => ipcRenderer.invoke(IPC.tabsNew, url),
     close: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsClose, id),
     activate: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsActivate, id),
+    move: (id: number, index: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMove, id, index),
+    /** The tab was dragged out of the strip and released at this screen position. */
+    detach: (id: number, x: number, y: number): Promise<void> => ipcRenderer.invoke(IPC.tabsDetach, id, x, y),
+    dragOut: (id: number | null): Promise<void> => ipcRenderer.invoke(IPC.tabsDragOut, id),
+    splitRatio: (ratio: number): Promise<void> => ipcRenderer.invoke(IPC.tabsSplitRatio, ratio),
+    moveGroup: (groupId: number, index: number): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupMove, groupId, index),
+    menu: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMenu, id),
+    groupMenu: (groupId: number): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupMenu, groupId),
+    updateGroup: (groupId: number, patch: Partial<TabGroup>): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupUpdate, groupId, patch),
+    onRenameGroup: (fn: (groupId: number) => void) => subscribe(IPC.tabsGroupRename, fn),
     navigate: (id: number, input: string): Promise<void> => ipcRenderer.invoke(IPC.tabsNavigate, id, input),
     back: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsBack, id),
     forward: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsForward, id),
@@ -87,6 +98,9 @@ const api = {
     loadFolder: (): Promise<ExtensionInfo | null> => ipcRenderer.invoke(IPC.extensionsLoadFolder),
     setEnabled: (id: string, enabled: boolean): Promise<void> => ipcRenderer.invoke(IPC.extensionsSetEnabled, id, enabled),
     remove: (id: string): Promise<void> => ipcRenderer.invoke(IPC.extensionsRemove, id)
+  },
+  workspace: {
+    open: (): Promise<void> => ipcRenderer.invoke(IPC.workspaceOpen)
   },
   background: {
     pick: (): Promise<boolean> => ipcRenderer.invoke(IPC.backgroundPick),

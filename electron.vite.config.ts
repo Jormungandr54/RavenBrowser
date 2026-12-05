@@ -20,6 +20,8 @@ export default defineConfig({
           ui: resolve('src/preload/ui.ts'),
           // Preload for the assistant overlay: only what the chat needs.
           assistant: resolve('src/preload/assistant.ts'),
+          // Preload for the workspace window: only its notes.
+          workspace: resolve('src/preload/workspace.ts'),
           // Preload injected into every website (cookie banner rejection).
           page: resolve('src/preload/page.ts')
         }
@@ -33,7 +35,8 @@ export default defineConfig({
       rollupOptions: {
         input: {
           chrome: resolve('src/renderer/chrome/index.html'),
-          assistant: resolve('src/renderer/assistant/index.html')
+          assistant: resolve('src/renderer/assistant/index.html'),
+          workspace: resolve('src/renderer/workspace/index.html')
         }
       }
     }

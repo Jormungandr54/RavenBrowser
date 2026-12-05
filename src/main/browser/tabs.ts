@@ -1,10 +1,11 @@
-import { app, type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { type BrowserWindow, type WebContents, WebContentsView, shell } from 'electron'
 import {
   CHROME_HEIGHT,
+  GROUP_COLORS,
   IPC,
   SEARCH_ENGINES,
+  SPLIT_GAP,
+  type TabGroup,
   type TabInfo,
   type TabsState
 } from '@shared/types'
@@ -16,10 +17,13 @@ import { BROWSING_PARTITION } from '../privacy/session'
 import { applyGoogleSignInFix } from '../privacy/userAgent'
 import { settingsStore } from '../settings/store'
 import { history } from './history'
+import type { SavedSession } from './session'
 import { canSleep, restoreFromSleep, saveForSleep, SLEEP_CHECK_MS, type SleepState } from './tabSleep'
 import { t } from '../i18n'
 
-interface Tab {
+export interface Tab {
+  /** The window the tab is in now; it changes when the tab is dragged to another one. */
+  owner: TabManager
   /** Raven's own tab id. Stable for the tab's life; the WebContents behind it is replaced when it sleeps. */
   id: number
   view: WebContentsView
@@ -30,6 +34,8 @@ interface Tab {
   /** Showing Raven's new tab page (drawn by the chrome UI) instead of a site. */
   isNewTab: boolean
   favicon?: string
+  /** Id of its TabGroup in the owner window. */
+  group?: number
   /** When the tab was last in front (ms since epoch). */
   lastActive: number
   /** When you last switched away from it; unset for tabs never used (opened in the background). */
@@ -76,24 +82,9 @@ function trackUserInput(wc: WebContents): void {
 /** Whether the person has clicked or pressed a key in this page in the last few seconds. */
 const hasRecentInput = (wc: WebContents): boolean => Date.now() - (lastInput.get(wc) ?? 0) <= ACTIVATION_MS
 
-/** Open tabs saved for "continue where you left off". */
-export interface SavedSession {
-  urls: string[]
-  active: number
-}
-
-const sessionFile = (): string => join(app.getPath('userData'), 'session.json')
-
-export function loadSavedSession(): SavedSession | undefined {
-  try {
-    if (!existsSync(sessionFile())) return undefined
-    const data = JSON.parse(readFileSync(sessionFile(), 'utf-8')) as SavedSession
-    const urls = Array.isArray(data.urls) ? data.urls.filter((u) => typeof u === 'string' && /^(https?|file):/i.test(u)) : []
-    return urls.length ? { urls, active: Math.min(Math.max(0, Number(data.active) || 0), urls.length - 1) } : undefined
-  } catch {
-    return undefined
-  }
-}
+/** Tab ids are unique across windows, so a tab keeps its id when it moves. */
+let nextId = 1
+let nextGroupId = 1
 
 /**
  * Each tab is a WebContentsView placed under the chrome UI (tab strip + toolbar).
@@ -103,17 +94,19 @@ export function loadSavedSession(): SavedSession | undefined {
 export class TabManager {
   private tabs = new Map<number, Tab>()
   private order: number[] = []
+  /** Groups of this window. Their tabs are always next to each other in `order`. */
+  private groups = new Map<number, TabGroup>()
   private activeId: number | null = null
   private panelOpen = false
+  /** The pair shown side by side, if any. */
+  private split: TabsState['split']
   /** Recently closed tabs' URLs, newest last (for Ctrl+Shift+T). */
   private closed: string[] = []
   /** Height of the chrome UI above the page (grows with the bookmarks bar, info bars). */
   private chromeH = CHROME_HEIGHT
-  private saveTimer: ReturnType<typeof setTimeout> | undefined
-  /** Stop saving the session once the window is closing (tabs are torn down then). */
-  private closing = false
+  /** The window is closing: its tabs are being torn down. */
+  closing = false
   private broadcastTimer: ReturnType<typeof setTimeout> | undefined
-  private nextId = 1
   /** WebContents id -> tab id, for events that only know the WebContents (page preload, blocker). */
   private byContents = new Map<number, number>()
 
@@ -121,6 +114,10 @@ export class TabManager {
   onTopViews: () => void = () => {}
   /** Called for every new page WebContents (tabs and popups): shortcuts, context menu. */
   onNewContents: (wc: WebContents) => void = () => {}
+  /** Something the saved session depends on may have changed. */
+  onChange: () => void = () => {}
+  /** The last tab went away; returns true when the window is closing because of it. */
+  onEmpty: () => boolean = () => false
   /** Tab lifecycle, for the extension system (chrome.tabs). */
   tabEvents: {
     created?: (wc: WebContents) => void
@@ -130,10 +127,6 @@ export class TabManager {
 
   constructor(private readonly win: BrowserWindow) {
     win.on('resize', () => this.layout())
-    win.on('close', () => {
-      this.saveSession(true)
-      this.closing = true
-    })
     const sleepTimer = setInterval(() => this.sleepIdleTabs(), SLEEP_CHECK_MS)
     win.on('closed', () => clearInterval(sleepTimer))
   }
@@ -157,13 +150,20 @@ export class TabManager {
    */
   restore(saved: SavedSession): void {
     const ids = saved.urls.map((url, i) => this.create(url, { background: true, lazy: i !== saved.active }))
+    const groupIds = (saved.groups ?? []).map((g) => {
+      const id = nextGroupId++
+      this.groups.set(id, { ...g, id })
+      return id
+    })
+    ids.forEach((id, i) => (this.tabs.get(id)!.group = groupIds[saved.tabGroups?.[i] ?? -1]))
     this.activate(ids[saved.active] ?? ids[0])
   }
 
   /** Open a tab. No URL = the new tab page. `lazy` = don't load until activated. */
   create(url?: string, opts: { background?: boolean; lazy?: boolean } = {}): number {
-    const id = this.nextId++
+    const id = nextId++
     const tab = {
+      owner: this as TabManager,
       id,
       bannersRejected: 0,
       trackersBlocked: 0,
@@ -175,8 +175,11 @@ export class TabManager {
     this.tabs.set(id, tab)
     const activeIdx = this.activeId === null ? -1 : this.order.indexOf(this.activeId)
     // Like Chrome: tabs opened from a page go right after the current one.
-    if (url && activeIdx >= 0) this.order.splice(activeIdx + 1, 0, id)
-    else this.order.push(id)
+    if (url && activeIdx >= 0) {
+      this.order.splice(activeIdx + 1, 0, id)
+      // Opened from a grouped tab: it joins that group.
+      tab.group = this.tabs.get(this.activeId!)?.group
+    } else this.order.push(id)
 
     this.attachView(tab)
     if (url && !tab.sleep) void tab.view.webContents.loadURL(url)
@@ -192,9 +195,12 @@ export class TabManager {
     const id = tab.id
     tab.view = view
     this.byContents.set(wc.id, id)
-    wc.once('destroyed', () => this.byContents.delete(wc.id))
+    const wcId = wc.id
+    wc.once('destroyed', () => tab.owner.byContents.delete(wcId))
 
-    const push = (): void => this.broadcast()
+    const push = (): void => tab.owner.broadcast()
+    // In a split view, clicking into the other page makes it the current tab.
+    wc.on('focus', () => tab.owner.focused(tab.id))
     wc.on('page-title-updated', (_e, title) => {
       history().update(wc.getURL(), { title })
       push()
@@ -206,7 +212,7 @@ export class TabManager {
       tab.trackersBlocked = 0
       tab.blockedHosts.clear()
       if (!navUrl.startsWith('data:')) tab.insecureUrl = undefined
-      if (navUrl !== 'about:blank') this.setNewTab(tab, false)
+      if (navUrl !== 'about:blank') tab.owner.setNewTab(tab, false)
       history().visit(navUrl, wc.getTitle())
       push()
     })
@@ -217,8 +223,9 @@ export class TabManager {
       push()
     })
     wc.on('found-in-page', (_e, result) => {
-      if (id === this.activeId && !this.win.isDestroyed())
-        this.win.webContents.send(IPC.tabsFindResult, {
+      const { activeId, win } = tab.owner
+      if (id === activeId && !win.isDestroyed())
+        win.webContents.send(IPC.tabsFindResult, {
           active: result.activeMatchOrdinal,
           matches: result.matches
         })
@@ -236,7 +243,7 @@ export class TabManager {
       // "Continue anyway" on the warning page links to the http URL itself.
       if (tab.insecureUrl && details.url === tab.insecureUrl) allowInsecure(details.url)
     })
-    this.handleWindowOpen(wc)
+    this.handleWindowOpen(wc, () => tab.owner)
     applyGoogleSignInFix(wc)
     this.onNewContents(wc)
     // The extension system marks every tab it learns about as active and asks
@@ -266,7 +273,7 @@ export class TabManager {
   }
 
   /** Popups (e.g. "Sign in with Google") keep their link to the opener; links open as tabs. */
-  private handleWindowOpen(wc: WebContents): void {
+  private handleWindowOpen(wc: WebContents, owner: () => TabManager): void {
     trackUserInput(wc)
     wc.setWindowOpenHandler(({ url, disposition }) => {
       // Without a recent click or key press the page is acting on its own: no popup, tab or program.
@@ -282,29 +289,31 @@ export class TabManager {
             width: 520,
             height: 680,
             autoHideMenuBar: true,
-            parent: this.win,
+            parent: owner().win,
             webPreferences: pageWebPreferences
           }
         }
       }
-      if (/^https?:/i.test(url)) this.create(url, { background: disposition === 'background-tab' })
+      if (/^https?:/i.test(url)) owner().create(url, { background: disposition === 'background-tab' })
       return { action: 'deny' }
     })
     wc.on('did-create-window', (child) => {
-      this.handleWindowOpen(child.webContents)
+      this.handleWindowOpen(child.webContents, owner)
       applyGoogleSignInFix(child.webContents)
-      this.onNewContents(child.webContents)
+      owner().onNewContents(child.webContents)
     })
   }
 
   close(id: number): void {
     const tab = this.tabs.get(id)
     if (!tab) return
+    this.endSplit(id)
     // Forget the tab before telling anyone: the extension system reacts by
     // asking us to close it again, and that second call must be a no-op.
     this.tabs.delete(id)
     const idx = this.order.indexOf(id)
     if (idx >= 0) this.order.splice(idx, 1)
+    this.pruneGroups()
 
     const url = this.tabUrl(tab)
     if (!tab.isNewTab && url) this.closed.push(url)
@@ -317,8 +326,48 @@ export class TabManager {
       this.activeId = null
       if (next !== undefined) this.activate(next)
     }
-    if (this.order.length === 0) this.create()
+    if (this.order.length === 0 && !this.onEmpty()) this.create()
     this.broadcast()
+  }
+
+  get count(): number {
+    return this.order.length
+  }
+
+  /** Takes a tab out of this window without closing its page, to give it to another one. */
+  release(id: number): Tab | undefined {
+    const tab = this.tabs.get(id)
+    if (!tab) return
+    this.endSplit(id)
+    this.tabs.delete(id)
+    const idx = this.order.indexOf(id)
+    this.order.splice(idx, 1)
+    // Groups belong to a window: a tab that leaves is no longer in one.
+    tab.group = undefined
+    this.pruneGroups()
+    const wc = tab.view.webContents
+    this.byContents.delete(wc.id)
+    this.win.contentView.removeChildView(tab.view)
+    this.tabEvents.closed?.(wc)
+    if (this.activeId === id) {
+      this.activeId = null
+      const next = this.order[Math.min(idx, this.order.length - 1)]
+      if (next !== undefined) this.activate(next)
+    }
+    this.broadcast()
+    return tab
+  }
+
+  /** Puts a tab released by another window at the end of this one, in front. */
+  adopt(tab: Tab): void {
+    tab.owner = this
+    this.tabs.set(tab.id, tab)
+    this.order.push(tab.id)
+    const wc = tab.view.webContents
+    this.byContents.set(wc.id, tab.id)
+    tab.view.setVisible(false)
+    this.ignoringSelect(() => this.tabEvents.created?.(wc))
+    this.activate(tab.id)
   }
 
   reopenClosed(): void {
@@ -334,20 +383,192 @@ export class TabManager {
       if (previous) {
         previous.lastActive = Date.now()
         previous.leftAt = previous.lastActive
-        previous.view.setVisible(false)
         previous.view.webContents.stopFindInPage('clearSelection')
       }
     }
     this.activeId = id
     tab.lastActive = Date.now()
+    const group = this.groups.get(tab.group ?? -1)
+    if (group) group.collapsed = false
     if (tab.sleep) this.wake(tab)
     // (Re)adding moves the view to the top; overlays are re-raised after.
-    this.win.contentView.addChildView(tab.view)
+    for (const shown of this.shownIds()) {
+      const other = this.tabs.get(shown)!
+      if (other.sleep) this.wake(other)
+      this.win.contentView.addChildView(other.view)
+    }
     this.updateVisibility()
     this.layout()
     this.onTopViews()
     this.tabEvents.activated?.(tab.view.webContents)
     this.focusActive()
+    this.broadcast()
+  }
+
+  /** Put a tab at another position in the strip (dragging it there). */
+  move(id: number, index: number): void {
+    const from = this.order.indexOf(id)
+    if (from < 0 || !Number.isInteger(index)) return
+    this.order.splice(from, 1)
+    const to = Math.max(0, Math.min(index, this.order.length))
+    this.order.splice(to, 0, id)
+    // Dropped between two tabs of a group: it joins. Dragged away from its group: it leaves.
+    const tab = this.tabs.get(id)!
+    const before = this.tabs.get(this.order[to - 1])?.group
+    const after = this.tabs.get(this.order[to + 1])?.group
+    if (before !== undefined && before === after) tab.group = before
+    else if (tab.group !== before && tab.group !== after && this.members(tab.group).length > 1) tab.group = undefined
+    this.pruneGroups()
+    this.broadcast()
+  }
+
+  // ---------- groups
+
+  private members(group: number | undefined): number[] {
+    return group === undefined ? [] : this.order.filter((id) => this.tabs.get(id)!.group === group)
+  }
+
+  private pruneGroups(): void {
+    for (const id of this.groups.keys()) if (!this.members(id).length) this.groups.delete(id)
+  }
+
+  groupList(): TabGroup[] {
+    return [...this.groups.values()].map((g) => ({ ...g }))
+  }
+
+  groupOf(id: number): number | undefined {
+    return this.tabs.get(id)?.group
+  }
+
+  /** Puts a tab in a group, or in a new one. Returns the group's id. */
+  addToGroup(id: number, groupId?: number): number | undefined {
+    const tab = this.tabs.get(id)
+    if (!tab) return
+    let target = groupId
+    if (target === undefined) {
+      target = nextGroupId++
+      this.groups.set(target, { id: target, name: '', color: GROUP_COLORS[(target - 1) % GROUP_COLORS.length], collapsed: false })
+    } else if (!this.groups.has(target) || tab.group === target) return
+    // Leave the old group first, so its other tabs stay together.
+    this.removeFromGroup(id)
+    const last = this.members(target).at(-1)
+    if (last !== undefined) {
+      this.order.splice(this.order.indexOf(id), 1)
+      this.order.splice(this.order.indexOf(last) + 1, 0, id)
+    }
+    tab.group = target
+    this.pruneGroups()
+    this.broadcast()
+    return target
+  }
+
+  /** Takes a tab out of its group and puts it right after the group. */
+  removeFromGroup(id: number): void {
+    const tab = this.tabs.get(id)
+    if (!tab || tab.group === undefined) return
+    const last = this.members(tab.group).at(-1)!
+    if (last !== id) {
+      this.order.splice(this.order.indexOf(id), 1)
+      this.order.splice(this.order.indexOf(last) + 1, 0, id)
+    }
+    tab.group = undefined
+    this.pruneGroups()
+    this.broadcast()
+  }
+
+  /** Rename, recolor or collapse a group. */
+  updateGroup(groupId: number, patch: Partial<Pick<TabGroup, 'name' | 'color' | 'collapsed'>>): void {
+    const group = this.groups.get(groupId)
+    if (!group || !patch) return
+    if (typeof patch.name === 'string') group.name = patch.name.trim().slice(0, 40)
+    if ((GROUP_COLORS as readonly string[]).includes(patch.color ?? '')) group.color = patch.color!
+    if (typeof patch.collapsed === 'boolean') group.collapsed = patch.collapsed
+    this.broadcast()
+  }
+
+  /** Moves a whole group; `index` counts the tabs outside it that come before. */
+  moveGroup(groupId: number, index: number): void {
+    const members = this.members(groupId)
+    if (!members.length || !Number.isInteger(index)) return
+    const others = this.order.filter((id) => !members.includes(id))
+    let to = Math.max(0, Math.min(index, others.length))
+    // Never inside another group.
+    const groupAt = (i: number): number | undefined => this.tabs.get(others[i])?.group
+    while (to > 0 && to < others.length && groupAt(to) !== undefined && groupAt(to - 1) === groupAt(to)) to++
+    others.splice(to, 0, ...members)
+    if (others.join() === this.order.join()) return
+    this.order = others
+    this.broadcast()
+  }
+
+  /** Keeps the tabs, drops the group. */
+  ungroup(groupId: number): void {
+    for (const id of this.members(groupId)) this.tabs.get(id)!.group = undefined
+    this.pruneGroups()
+    this.broadcast()
+  }
+
+  closeGroup(groupId: number): void {
+    for (const id of this.members(groupId)) this.close(id)
+  }
+
+  // ---------- split view
+
+  /** The tabs on screen: the one in front, plus its partner in a split view. */
+  private shownIds(): number[] {
+    if (this.activeId === null) return []
+    const { left, right } = this.split ?? {}
+    return this.activeId === left || this.activeId === right ? [left!, right!] : [this.activeId]
+  }
+
+  /** Whether a tab can be put beside the current one (both need to be showing a website). */
+  canSplitWith(id: number): boolean {
+    const tab = this.tabs.get(id)
+    const active = this.tabs.get(this.activeId ?? -1)
+    return !!tab && !!active && tab !== active && !tab.isNewTab && !active.isNewTab
+  }
+
+  isSplit(id: number): boolean {
+    return this.split?.left === id || this.split?.right === id
+  }
+
+  /** Shows a tab to the right of the current one. */
+  splitWith(id: number): void {
+    if (!this.canSplitWith(id)) return
+    const left = this.activeId!
+    this.endSplit()
+    // Keep the pair next to each other in the strip.
+    const at = this.order.filter((x) => x !== id).indexOf(left) + 1
+    this.move(id, at)
+    this.split = { left, right: id, ratio: 0.5 }
+    this.activate(left)
+  }
+
+  /** Back to one page (when `id` is given, only if it is part of the pair). */
+  endSplit(id?: number): void {
+    if (!this.split || (id !== undefined && !this.isSplit(id))) return
+    this.split = undefined
+    this.updateVisibility()
+    this.layout()
+    this.broadcast()
+  }
+
+  setSplitRatio(ratio: number): void {
+    if (!this.split || !Number.isFinite(ratio)) return
+    this.split.ratio = Math.min(0.8, Math.max(0.2, ratio))
+    this.layout()
+    this.broadcast()
+  }
+
+  /** A page got the keyboard: if it is the other half of a split view, it becomes the current tab. */
+  focused(id: number): void {
+    if (id === this.activeId || !this.shownIds().includes(id)) return
+    const previous = this.tabs.get(this.activeId!)!
+    previous.lastActive = previous.leftAt = Date.now()
+    this.activeId = id
+    const tab = this.tabs.get(id)!
+    tab.lastActive = Date.now()
+    this.ignoringSelect(() => this.tabEvents.activated?.(tab.view.webContents))
     this.broadcast()
   }
 
@@ -498,7 +719,7 @@ export class TabManager {
     if (!sleepTabs || this.closing) return
     const cutoff = Date.now() - Math.max(1, sleepAfterMinutes) * 60_000
     for (const [id, tab] of this.tabs) {
-      if (id === this.activeId || tab.sleep || tab.isNewTab || tab.lastActive > cutoff) continue
+      if (id === this.activeId || this.isSplit(id) || tab.sleep || tab.isNewTab || tab.lastActive > cutoff) continue
       if (canSleep(tab.view.webContents)) void this.putToSleep(id, tab)
     }
   }
@@ -507,7 +728,7 @@ export class TabManager {
     const wc = tab.view.webContents
     const saved = await saveForSleep(wc, wc.getTitle() || hostOf(wc.getURL()), tab.favicon)
     // The user may have switched to this tab meanwhile.
-    if (id === this.activeId || tab.sleep || wc.isDestroyed() || this.closing) return
+    if (id === this.activeId || this.isSplit(id) || tab.sleep || wc.isDestroyed() || this.closing) return
     tab.sleep = saved
     // Swap in a fresh, empty view and close the old one: its renderer process
     // and all the page's memory go away. History is restored into the new one on wake.
@@ -549,6 +770,7 @@ export class TabManager {
           : wc.getTitle() || url || t('common.loading')
       return {
         id,
+        group: tab.group,
         title: tab.isNewTab ? t('toolbar.newTab') : title,
         url: tab.isNewTab ? '' : url,
         isNewTab: tab.isNewTab,
@@ -567,12 +789,14 @@ export class TabManager {
         zoom: Math.round(wc.getZoomFactor() * 100)
       }
     })
-    return { tabs, activeId: this.activeId }
+    return { tabs, groups: this.groupList(), split: this.split && { ...this.split }, activeId: this.activeId }
   }
 
   private setNewTab(tab: Tab, isNewTab: boolean): void {
     if (tab.isNewTab === isNewTab) return
     tab.isNewTab = isNewTab
+    // The start page is drawn across the whole window, so it can't be half of a split view.
+    if (isNewTab) this.endSplit(tab.id)
     if (isNewTab) tab.favicon = undefined
     this.updateVisibility()
     if (isNewTab && this.tabs.get(this.activeId ?? -1) === tab) this.focusActive()
@@ -591,46 +815,43 @@ export class TabManager {
   }
 
   private updateVisibility(): void {
-    const tab = this.activeId === null ? undefined : this.tabs.get(this.activeId)
-    if (tab) tab.view.setVisible(!this.panelOpen && !tab.isNewTab)
+    const shown = this.shownIds()
+    for (const [id, tab] of this.tabs) tab.view.setVisible(shown.includes(id) && !this.panelOpen && !tab.isNewTab)
   }
 
   private layout(): void {
-    const view = this.active()
-    if (!view) return
+    const shown = this.shownIds()
+    if (!shown.length) return
     const [width, height] = this.win.getContentSize()
-    view.setBounds({ x: 0, y: this.chromeH, width, height: Math.max(0, height - this.chromeH) })
+    const page = { y: this.chromeH, height: Math.max(0, height - this.chromeH) }
+    if (shown.length === 1) return this.tabs.get(shown[0])!.view.setBounds({ x: 0, width, ...page })
+    // The gap between the two is the divider, drawn by the toolbar UI underneath.
+    const left = Math.round(width * this.split!.ratio - SPLIT_GAP / 2)
+    this.tabs.get(shown[0])!.view.setBounds({ x: 0, width: left, ...page })
+    this.tabs.get(shown[1])!.view.setBounds({ x: left + SPLIT_GAP, width: Math.max(0, width - left - SPLIT_GAP), ...page })
   }
 
   private broadcast(): void {
     if (!this.win.isDestroyed()) this.win.webContents.send(IPC.tabsState, this.state())
-    this.saveSession()
+    if (!this.closing) this.onChange()
   }
 
-  /** Remember the open tabs (local file) so the next start can reopen them. */
-  private saveSession(now = false): void {
-    if (this.closing) return
-    clearTimeout(this.saveTimer)
-    const write = (): void => {
-      const tabs = this.order.map((id) => this.tabs.get(id)!)
-      const urls: string[] = []
-      let active = 0
-      for (const tab of tabs) {
-        const url = this.tabUrl(tab)
-        if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
-        if (this.order[tabs.indexOf(tab)] === this.activeId) active = urls.length
-        urls.push(url)
-      }
-      try {
-        const tmp = `${sessionFile()}.tmp`
-        writeFileSync(tmp, JSON.stringify({ urls, active } satisfies SavedSession))
-        renameSync(tmp, sessionFile())
-      } catch {
-        /* not worth crashing over */
-      }
+  /** This window's tabs, as saved for "continue where you left off". */
+  snapshot(): SavedSession {
+    const urls: string[] = []
+    const tabGroups: (number | null)[] = []
+    const groups = this.groupList()
+    let active = 0
+    for (const id of this.order) {
+      const tab = this.tabs.get(id)!
+      const url = this.tabUrl(tab)
+      if (tab.isNewTab || !/^(https?|file):/i.test(url)) continue
+      if (id === this.activeId) active = urls.length
+      urls.push(url)
+      const group = groups.findIndex((g) => g.id === tab.group)
+      tabGroups.push(group < 0 ? null : group)
     }
-    if (now) write()
-    else this.saveTimer = setTimeout(write, 1000)
+    return { urls, active, groups: groups.map(({ name, color, collapsed }) => ({ name, color, collapsed })), tabGroups }
   }
 }
 
