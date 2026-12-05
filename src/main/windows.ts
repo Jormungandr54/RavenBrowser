@@ -132,6 +132,7 @@ export function createWindow(start: (tabs: TabManager) => void, at?: { x: number
   const tabs = new TabManager(win)
   const assistant = new AssistantOverlay(win)
   const ctx: RavenWindow = { win, tabs, assistant }
+  const extra = windows.length > 0
   windows.push(ctx)
   tabs.onTopViews = () => assistant.raise()
   assistant.chromeHeight = () => tabs.chromeHeight
@@ -176,7 +177,7 @@ export function createWindow(start: (tabs: TabManager) => void, at?: { x: number
   win.webContents.on('will-navigate', (e) => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 
-  void loadUiPage(win.webContents, 'chrome').then(() => start(tabs))
+  void loadUiPage(win.webContents, 'chrome', extra ? '?extra' : '').then(() => start(tabs))
   return ctx
 }
 

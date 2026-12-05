@@ -5,7 +5,7 @@ Downloads for every version are on the [Releases page](https://github.com/Jormun
 ## Next version (in progress)
 
 - **Tab groups.** Right-click a tab to group it; click the group label to collapse it, right-click it to rename, recolor or close it.
-- **Several windows.** Ctrl+N opens one; drag a tab out of the tab bar to give it its own window, or onto another window to move it there.
+- **Several windows.** Ctrl+N opens one; drag a tab out of the tab bar to give it its own window, or onto another window to move it there. A card follows the cursor while you drag it out.
 - Drag tabs along the strip to reorder them.
 - Google sign-in asks for your password instead of a passkey or security key.
 

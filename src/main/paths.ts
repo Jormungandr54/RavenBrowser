@@ -38,8 +38,8 @@ export function handleUiScheme(): void {
 }
 
 /** Load one of Raven's own UI pages (dev server in `npm run dev`, raven-ui:// when built). */
-export function loadUiPage(wc: WebContents, page: 'chrome' | 'assistant'): Promise<void> {
+export function loadUiPage(wc: WebContents, page: 'chrome' | 'assistant', query = ''): Promise<void> {
   const devUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devUrl) return wc.loadURL(`${devUrl}/${page}/index.html`)
-  return wc.loadURL(`${UI_SCHEME}://app/${page}/index.html`)
+  if (!app.isPackaged && devUrl) return wc.loadURL(`${devUrl}/${page}/index.html${query}`)
+  return wc.loadURL(`${UI_SCHEME}://app/${page}/index.html${query}`)
 }

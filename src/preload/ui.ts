@@ -42,6 +42,7 @@ const api = {
     move: (id: number, index: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMove, id, index),
     /** The tab was dragged out of the strip and released at this screen position. */
     detach: (id: number, x: number, y: number): Promise<void> => ipcRenderer.invoke(IPC.tabsDetach, id, x, y),
+    dragOut: (id: number | null): Promise<void> => ipcRenderer.invoke(IPC.tabsDragOut, id),
     menu: (id: number): Promise<void> => ipcRenderer.invoke(IPC.tabsMenu, id),
     groupMenu: (groupId: number): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupMenu, groupId),
     updateGroup: (groupId: number, patch: Partial<TabGroup>): Promise<void> => ipcRenderer.invoke(IPC.tabsGroupUpdate, groupId, patch),

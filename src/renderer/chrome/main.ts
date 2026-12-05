@@ -145,13 +145,21 @@ $('tabs').addEventListener('pointerdown', (down) => {
   let dragging = false
   /** Dragged clear of the tab strip: releasing there moves the tab to another window. */
   const outside = (e: PointerEvent): boolean => e.clientY < -30 || e.clientY > 90 || e.clientX < 0 || e.clientX > window.innerWidth
+  let out = false
+  /** Shows or hides the card that follows the cursor outside the strip. */
+  const setOut = (value: boolean): void => {
+    if (out === value) return
+    out = value
+    document.body.classList.toggle('tab-out', out)
+    void raven.tabs.dragOut(out ? id : null)
+  }
   const move = (e: PointerEvent): void => {
     // A few pixels of slack, so a click with a shaky hand stays a click.
     if (!dragging && Math.abs(e.clientX - down.clientX) < 6 && Math.abs(e.clientY - down.clientY) < 20) return
     // Keep getting events once the pointer leaves the window (the strip itself is never replaced).
     if (!dragging) $('tabs').setPointerCapture(down.pointerId)
     dragging = true
-    document.body.classList.toggle('tab-out', outside(e))
+    setOut(outside(e))
     if (outside(e)) return
     // The new position is just after the last visible tab whose middle the pointer has passed.
     const passed = [...$('tabs').querySelectorAll<HTMLElement>('.tab')].filter((tab) => {
@@ -165,7 +173,7 @@ $('tabs').addEventListener('pointerdown', (down) => {
     if (app.state.tabs.findIndex((tab) => tab.id === id) !== index) void raven.tabs.move(id, index)
   }
   const stop = (e: PointerEvent): void => {
-    document.body.classList.remove('tab-out')
+    setOut(false)
     if (dragging && e.type === 'pointerup' && outside(e)) void raven.tabs.detach(id, e.screenX, e.screenY)
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', stop)
@@ -504,12 +512,14 @@ void (async () => {
   const reopen = sessionGet('raven.reopen')
   // The tour's language picker reloads the page: the tour continues in the new language.
   const touring = sessionGet('raven.tour')
-  playIntro(app.settings.intro && !reopen && !touring)
+  // A window opened while Raven is already running starts straight away.
+  const extra = location.search === '?extra'
+  playIntro(app.settings.intro && !reopen && !touring && !extra)
   if (reopen === 'settings') openHub('settings')
   sessionSet('raven.reopen', null)
   sessionSet('raven.tour', null)
   // Fresh install: the tour starts once the logo animation is gone.
-  if (touring || (!app.settings.tutorialDone && !reopen)) {
+  if (touring || (!app.settings.tutorialDone && !reopen && !extra)) {
     const waitForIntro = (): void => {
       if (document.getElementById('intro')) setTimeout(waitForIntro, 150)
       else setTimeout(startTour, 300)

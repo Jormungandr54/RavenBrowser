@@ -429,6 +429,8 @@ export const IPC = {
   tabsActivate: 'tabs:activate',
   tabsMove: 'tabs:move',
   tabsDetach: 'tabs:detach',
+  /** chrome -> main: a tab is being dragged outside its strip (its id), or no longer (null). */
+  tabsDragOut: 'tabs:drag-out',
   tabsMenu: 'tabs:menu',
   tabsGroupMenu: 'tabs:group-menu',
   tabsGroupUpdate: 'tabs:group-update',
