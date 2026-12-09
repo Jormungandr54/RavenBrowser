@@ -22,7 +22,7 @@
     "@ghostery/adblocker-electron": "^2.20.3",
     "electron-chrome-extensions": "^4.10.0",
     "electron-updater": "6.8.11",
-    "tldts-experimental": "^7.6.4"
+    "tldts-experimental": "^7.6.5"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",
