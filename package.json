@@ -18,7 +18,7 @@
     "check:locales": "node scripts/check-locales.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
+    "@anthropic-ai/sdk": "^1.17.0",
     "@ghostery/adblocker-electron": "^2.20.3",
     "electron-chrome-extensions": "^4.10.0",
     "electron-updater": "6.8.11",
